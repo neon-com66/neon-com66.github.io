@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>エンピツケズリ</title>
+<meta name="description" content="カッターで鉛筆をとがらせる、スマホで遊べる無料ブラウザゲーム。左右で回して、上にスワイプで削る。">
+<meta property="og:title" content="エンピツケズリ｜てざわり堂">
+<meta property="og:description" content="カッターで、鉛筆をとがらせる。登録なし・無料でスマホからすぐ遊べます。">
+<meta property="og:image" content="https://neon-com66.github.io/enpitsu/ogp.png">
+<meta property="og:url" content="https://neon-com66.github.io/enpitsu/">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Klee+One:wght@600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--desk:#c9a46a;--ink:#2a2a2a;--green:#2e6b3a}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#d8c39a;color:var(--ink);font:600 16px/1.6 "Klee One",system-ui,sans-serif;overflow:hidden;overscroll-behavior:none;user-select:none;-webkit-user-select:none}
+h1,.big{font-family:"Dela Gothic One",system-ui,sans-serif;font-weight:400;line-height:1.05;margin:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#gl,#hud{position:fixed;inset:0;width:100%;height:100%;display:block}
+#hud{touch-action:none}
+.ov{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;text-align:center}
+.ov[hidden]{display:none}
+/* タイトル：学習机の天板と、えんぴつの形のボタン */
+#title{background:linear-gradient(#e7cf9f,#c9a46a);}
+#title h1{font-size:46px;color:#2a2a2a;letter-spacing:.02em}
+#title .note{max-width:300px;background:#fffdf5;border:1px solid #c9b68e;padding:12px 16px;text-align:left;font-size:15px;line-height:1.9;
+  background-image:repeating-linear-gradient(#fffdf5 0 29px,#9ec3e6 29px 30px);box-shadow:0 6px 0 #0002;transform:rotate(-1deg)}
+#start{border:0;cursor:pointer;height:58px;width:240px;position:relative;background:none;padding:0;font:400 22px "Dela Gothic One";color:#fff}
+#start span{position:absolute;inset:0 44px 0 0;background:var(--green);display:grid;place-items:center;border-radius:4px 0 0 4px;
+  background-image:linear-gradient(#ffffff30 0 30%,transparent 30% 70%,#00000020 70%)}
+#start::after{content:"";position:absolute;right:0;top:0;border-left:44px solid #e2b27a;border-top:29px solid transparent;border-bottom:29px solid transparent}
+#start::before{content:"";position:absolute;right:0;top:21px;border-left:14px solid #2b2b2e;border-top:8px solid transparent;border-bottom:8px solid transparent;z-index:1}
+#start:active{transform:translateY(2px)}
+#start:focus-visible{outline:3px solid #2a2a2a;outline-offset:4px}
+/* 結果：通知表 */
+#result{background:#00000055}
+#card{width:min(340px,100%);background:#fbf7ea;border:2px solid #6b5b3a;padding:16px 16px 14px;text-align:left;box-shadow:0 10px 0 #0003}
+#card .t{display:flex;justify-content:space-between;align-items:baseline;border-bottom:2px solid #6b5b3a;padding-bottom:6px}
+#card .t b{font:400 22px "Dela Gothic One"}
+#rows{margin-top:6px}
+#rows div{display:grid;grid-template-columns:1fr auto;gap:8px;padding:6px 0;border-bottom:1px dashed #b9a979}
+#rows div span:last-child{font:400 18px "Dela Gothic One"}
+#stamp{margin:12px auto 0;width:150px;height:150px;border-radius:50%;border:4px solid #d23a4b;color:#d23a4b;display:grid;place-items:center;
+  font:400 20px/1.25 "Dela Gothic One";text-align:center;white-space:pre-line;transform:rotate(-12deg);background:radial-gradient(#fff0 60%,#d23a4b10)}
+#comment{text-align:center;margin-top:8px;font-size:15px}
+#coll{font-size:13px;color:#fff}
+.row{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+.row button,.row a{font:600 16px "Klee One";min-height:50px;padding:0 22px;border:0;cursor:pointer;display:inline-flex;align-items:center;text-decoration:none;border-radius:2px}
+#again{background:var(--green);color:#fff}
+#share{background:#111;color:#fff}
+</style>
+<canvas id="gl"></canvas>
+<canvas id="hud"></canvas>
+
+<div class="ov" id="title">
+  <h1>エンピツケズリ</h1>
+  <div class="note">左右にスワイプで、えんぴつを回す。<br>上にスワイプで、手前の面をけずる。<br>速くけずるほど、深く入る。<br>芯が出たところを強くけずると、折れる。</div>
+  <button id="start"><span>けずる</span></button>
+</div>
+
+<div class="ov" id="result" hidden>
+  <div id="card">
+    <div class="t"><b>つうしんぼ</b><span>図画工作</span></div>
+    <div id="rows"></div>
+    <div id="stamp"></div>
+    <div id="comment"></div>
+  </div>
+  <div id="coll"></div>
+  <div class="row">
+    <button id="again">新しい鉛筆でもう一回</button>
+    <a id="share" href="#" target="_blank" rel="noopener">Xでシェア</a>
+  </div>
+</div>
+
+<script>
+{
+const GAME_URL = 'https://neon-com66.github.io/enpitsu/';
+const glc = document.getElementById('gl'), hud = document.getElementById('hud'), $ = id => document.getElementById(id);
+const cx = hud.getContext('2d');
+let W, H, D;
+
+/* =========================================================
+   音（すべてその場で合成。電子音は使わない）
+   ========================================================= */
+const A = {};
+function audioInit(){
+  if (A.ctx) { if (A.ctx.state === 'suspended') A.ctx.resume(); return; }
+  try {
+    const c = A.ctx = new (window.AudioContext || window.webkitAudioContext)();
+    A.out = c.createDynamicsCompressor(); A.out.threshold.value = -14; A.out.ratio.value = 4; A.out.connect(c.destination);
+    A.master = c.createGain(); A.master.gain.value = .9; A.master.connect(A.out);
+    // 部屋の残響（減衰ノイズでインパルスを作る）
+    const ir = c.createBuffer(2, c.sampleRate * 1.3, c.sampleRate);
+    for (let ch = 0; ch < 2; ch++){ const d = ir.getChannelData(ch); for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / d.length, 3.2); }
+    A.rev = c.createConvolver(); A.rev.buffer = ir; A.revGain = c.createGain(); A.revGain.gain.value = .28; A.rev.connect(A.revGain).connect(A.out);
+    // 白色ノイズ素材
+    A.noise = c.createBuffer(1, c.sampleRate * 2, c.sampleRate);
+    const n = A.noise.getChannelData(0); for (let i = 0; i < n.length; i++) n[i] = Math.random() * 2 - 1;
+    // ペリペリ（連続音）
+    const src = c.createBufferSource(); src.buffer = A.noise; src.loop = true;
+    A.peelF = c.createBiquadFilter(); A.peelF.type = 'bandpass'; A.peelF.frequency.value = 1800; A.peelF.Q.value = 1.2;
+    A.peelG = c.createGain(); A.peelG.gain.value = 0;
+    src.connect(A.peelF).connect(A.peelG).connect(A.master); src.start();
+    A.lastGrain = 0; A.lastClick = 0;
+  } catch(e) {}
+}
+function noiseHit({t = 0, dur = .03, f = 3000, q = 1.5, type = 'bandpass', gain = .3, rev = .2, curve = 2}){
+  if (!A.ctx) return;
+  const c = A.ctx, now = c.currentTime + t;
+  const s = c.createBufferSource(); s.buffer = A.noise;
+  const fl = c.createBiquadFilter(); fl.type = type; fl.frequency.value = f; fl.Q.value = q;
+  const g = c.createGain(); g.gain.setValueAtTime(gain, now); g.gain.exponentialRampToValueAtTime(.0008, now + dur);
+  s.connect(fl).connect(g); g.connect(A.master);
+  if (rev){ const r = c.createGain(); r.gain.value = rev; g.connect(r).connect(A.rev); }
+  s.start(now, Math.random() * 1.5, dur + .02);
+}
+function tone({t = 0, f = 440, f2, dur = .2, type = 'sine', gain = .3, rev = .3}){
+  if (!A.ctx) return;
+  const c = A.ctx, now = c.currentTime + t, o = c.createOscillator(), g = c.createGain();
+  o.type = type; o.frequency.setValueAtTime(f, now); if (f2) o.frequency.exponentialRampToValueAtTime(f2, now + dur);
+  g.gain.setValueAtTime(gain, now); g.gain.exponentialRampToValueAtTime(.0008, now + dur);
+  o.connect(g).connect(A.master); if (rev){ const r = c.createGain(); r.gain.value = rev; g.connect(r).connect(A.rev); }
+  o.start(now); o.stop(now + dur + .02);
+}
+/* ---- ことば：端末の言語で日本語／英語を切り替える（#en・#ja で強制） ---- */
+const LANG = /#en/.test(location.hash) ? 'en' : /#ja/.test(location.hash) ? 'ja' : (navigator.language || 'ja').toLowerCase().startsWith('ja') ? 'ja' : 'en';
+const L = (ja, en) => LANG === 'ja' ? ja : en;
+if (LANG === 'en'){
+  document.documentElement.lang = 'en'; document.title = 'Pencil Whittle';
+  $('title').querySelector('h1').textContent = 'Pencil Whittle';
+  $('title').querySelector('.note').innerHTML = 'Swipe sideways to roll the pencil.<br>Swipe up to shave the face toward you.<br>The faster you swipe, the deeper it cuts.<br>Shave bare lead too hard and it snaps.';
+  $('start').querySelector('span').textContent = 'SHARPEN';
+  $('card').querySelector('.t b').textContent = 'REPORT CARD'; $('card').querySelector('.t span').textContent = 'Arts & Crafts';
+  $('again').textContent = 'Try a new pencil'; $('share').textContent = 'Share on X';
+}
+/* ---- 物の音（立ち上がりをなだらかにして「チッ」を出さない） ---- */
+function softHit({t = 0, dur = .05, f = 1000, q = 1, type = 'bandpass', gain = .2, rev = .1, att}){
+  if (!A.ctx) return;
+  const c = A.ctx, now = c.currentTime + t, a = att ?? Math.min(.02, dur * .35);
+  const s = c.createBufferSource(); s.buffer = A.noise;
+  const fl = c.createBiquadFilter(); fl.type = type; fl.frequency.value = f; fl.Q.value = q;
+  const g = c.createGain(); g.gain.setValueAtTime(.0001, now); g.gain.linearRampToValueAtTime(gain, now + a); g.gain.exponentialRampToValueAtTime(.0008, now + a + dur);
+  s.connect(fl).connect(g); g.connect(A.master);
+  if (rev){ const r = c.createGain(); r.gain.value = rev; g.connect(r).connect(A.rev); }
+  s.start(now, Math.random() * 1.5, a + dur + .03);
+}
+const SND = {
+  init(){
+    if (!A.ctx || A.sh) return;
+    const c = A.ctx, s = c.createBufferSource(); s.buffer = A.noise; s.loop = true;
+    const f = c.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 1400; f.Q.value = .8;
+    const g = c.createGain(); g.gain.value = 0; s.connect(f).connect(g).connect(A.master);
+    const r = c.createGain(); r.gain.value = .1; g.connect(r).connect(A.rev); s.start();
+    A.sh = {f, g};
+  },
+  roll(){ softHit({dur: .045, f: 650, type: 'lowpass', q: .7, gain: .3, rev: .04, att: .004}); softHit({dur: .03, f: 1200, q: 1, gain: .07, rev: 0, att: .006}); },
+  shave(rate, lead){                                 // 削っている間の「シュッ…ショリ…」（粒は入れない）
+    if (!A.sh) return;
+    const now = A.ctx.currentTime, lvl = Math.min(1, rate);
+    A.sh.g.gain.setTargetAtTime(lvl > .02 ? (.06 + lvl * .26) * (.75 + Math.random() * .5) : 0, now, .03);
+    A.sh.f.frequency.setTargetAtTime((lead ? 2100 : 1150) + Math.random() * 500, now, .05);
+    if (lvl > .1 && Math.random() < .08) softHit({dur: .08, f: lead ? 1900 : 1300, q: .8, gain: lvl * .12, rev: .05, att: .02});
+  },
+  slip(){ softHit({dur: .12, f: 2000, q: .7, gain: .1, rev: .1, att: .03}); },
+  snap(){ softHit({dur: .05, f: 1100, q: 1.2, gain: .45, rev: .12, att: .003}); softHit({t: .01, dur: .08, f: 420, type: 'lowpass', q: .7, gain: .3, rev: .05, att: .005}); },
+  land(){ softHit({dur: .07 + Math.random() * .05, f: 650 + Math.random() * 400, type: 'lowpass', q: .7, gain: .07 + Math.random() * .05, rev: .05, att: .015}); },
+  open(){ softHit({dur: .04, f: 1500, q: 1, gain: .14, rev: .08, att: .006}); softHit({t: .05, dur: .06, f: 480, type: 'lowpass', q: .7, gain: .22, rev: .05, att: .006}); },
+  stamp(){ softHit({dur: .09, f: 260, type: 'lowpass', q: .8, gain: .5, rev: .08, att: .004}); softHit({dur: .04, f: 900, q: .8, gain: .1, rev: .05, att: .006}); },
+  undo(){ softHit({dur: .09, f: 900, q: .8, gain: .12, rev: .08, att: .02}); },
+  clap(n = 30, len = 1.6){ for (let i = 0; i < n; i++){ const t = Math.random() * len * (Math.random() < .7 ? .6 : 1); softHit({t, dur: .03 + Math.random() * .03, f: 900 + Math.random() * 1100, q: 1, gain: (.12 + Math.random() * .18) * (1 - t / len * .6), rev: .35, att: .004}); } },
+  sigh(){ if (!A.ctx) return; const c = A.ctx, now = c.currentTime, s = c.createBufferSource(); s.buffer = A.noise;
+    const f = c.createBiquadFilter(); f.type = 'lowpass'; f.frequency.setValueAtTime(1800, now); f.frequency.exponentialRampToValueAtTime(200, now + .8);
+    const g = c.createGain(); g.gain.setValueAtTime(.0001, now); g.gain.linearRampToValueAtTime(.2, now + .08); g.gain.exponentialRampToValueAtTime(.001, now + .9); s.connect(f).connect(g).connect(A.master); s.start(now, 0, .95); }
+};
+const buzz = p => { try { navigator.vibrate && navigator.vibrate(p); } catch(e) {} };
+
+/* =========================================================
+   えんぴつ（ステージ）
+   ========================================================= */
+const PENCILS = [
+  {name:L('HBえんぴつ','HB pencil'), hint:L('六角形の面をひとつずつ。ゆっくりでいい','One face at a time. No rush.'), paint:[.18,.42,.24], lead:[.16,.16,.18], hex:true, rl:.11, brk:.8, mark:'HB'}
+];
+const STAMPS = [
+  {min:90, t:L('たいへん\nよく\nできました','EXCEL-\nLENT'), c:L('先生が名前を覚えてくれた。','Your teacher finally remembers your name.')},
+  {min:75, t:L('よく\nできました','GREAT\nJOB'), c:L('クラスで一番とがってる。','Sharpest pencil in class.')},
+  {min:55, t:L('がんばり\nました','GOOD\nEFFORT'), c:L('書ければよし。','It writes. That counts.')},
+  {min:0, t:L('もうすこし\nがんばり\nましょう','TRY\nAGAIN'), c:L('鉛筆けずり器を買おう。','Maybe buy a sharpener.')}
+];
+let save = {best:0, got:[]};
+try { save = Object.assign(save, JSON.parse(localStorage.getItem('enpitsu') || '{}')); } catch(e) {}
+const store = () => { try { localStorage.setItem('enpitsu', JSON.stringify(save)); } catch(e) {} };
+const FONTS = ['400 20px "Dela Gothic One"', '600 20px "Klee One"'];
+
+/* =========================================================
+   WebGL
+   ========================================================= */
+const gl = glc.getContext('webgl', {antialias: true, alpha: false});
+const VS = `attribute vec3 p; attribute vec3 n; attribute vec3 c;
+uniform mat4 uVP; uniform mat4 uM; varying vec3 vN; varying vec3 vC; varying vec3 vW;
+void main(){ vec4 w = uM * vec4(p, 1.0); vW = w.xyz; vN = mat3(uM) * n; vC = c; gl_Position = uVP * w; }`;
+const FS = `precision mediump float; uniform vec3 uL; uniform vec3 uEye; uniform float uSpec;
+varying vec3 vN; varying vec3 vC; varying vec3 vW;
+void main(){ vec3 N = normalize(vN); vec3 V = normalize(uEye - vW); if (dot(N, V) < 0.0) N = -N;
+  float d = max(dot(N, uL), 0.0); float s = pow(max(dot(reflect(-uL, N), V), 0.0), 28.0) * uSpec;
+  float rim = pow(1.0 - max(dot(N, V), 0.0), 3.0) * 0.12;
+  vec3 col = vC * (0.38 + 0.72 * d) + vec3(s) + vec3(1.0, 0.95, 0.85) * rim;
+  gl_FragColor = vec4(pow(col, vec3(0.95)), 1.0); }`;
+function sh(type, src){ const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); return s; }
+const prog = gl.createProgram(); gl.attachShader(prog, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(prog); gl.useProgram(prog);
+const LOC = {p: gl.getAttribLocation(prog, 'p'), n: gl.getAttribLocation(prog, 'n'), c: gl.getAttribLocation(prog, 'c'),
+  uVP: gl.getUniformLocation(prog, 'uVP'), uM: gl.getUniformLocation(prog, 'uM'), uL: gl.getUniformLocation(prog, 'uL'), uEye: gl.getUniformLocation(prog, 'uEye'), uSpec: gl.getUniformLocation(prog, 'uSpec')};
+gl.enable(gl.DEPTH_TEST);
+function mesh(){ return {vb: gl.createBuffer(), ib: gl.createBuffer(), n: 0}; }
+function upload(m, verts, idx, dyn){
+  gl.bindBuffer(gl.ARRAY_BUFFER, m.vb); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(verts), dyn ? gl.DYNAMIC_DRAW : gl.STATIC_DRAW);
+  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, m.ib); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(idx), dyn ? gl.DYNAMIC_DRAW : gl.STATIC_DRAW); m.n = idx.length;
+}
+function drawMesh(m, model, spec){
+  if (!m.n) return;
+  gl.bindBuffer(gl.ARRAY_BUFFER, m.vb); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, m.ib);
+  const st = 36;
+  gl.enableVertexAttribArray(LOC.p); gl.vertexAttribPointer(LOC.p, 3, gl.FLOAT, false, st, 0);
+  gl.enableVertexAttribArray(LOC.n); gl.vertexAttribPointer(LOC.n, 3, gl.FLOAT, false, st, 12);
+  gl.enableVertexAttribArray(LOC.c); gl.vertexAttribPointer(LOC.c, 3, gl.FLOAT, false, st, 24);
+  gl.uniformMatrix4fv(LOC.uM, false, model); gl.uniform1f(LOC.uSpec, spec);
+  gl.drawElements(gl.TRIANGLES, m.n, gl.UNSIGNED_SHORT, 0);
+}
+/* 行列 */
+const I4 = () => new Float32Array([1,0,0,0, 0,1,0,0, 0,0,1,0, 0,0,0,1]);
+function mul(a, b){ const o = new Float32Array(16); for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++){ let s = 0; for (let k = 0; k < 4; k++) s += a[k * 4 + j] * b[i * 4 + k]; o[i * 4 + j] = s; } return o; }
+function persp(fov, asp, n, f){ const t = 1 / Math.tan(fov / 2), o = new Float32Array(16); o[0] = t / asp; o[5] = t; o[10] = (f + n) / (n - f); o[11] = -1; o[14] = 2 * f * n / (n - f); return o; }
+function lookAt(e, t, u){
+  const z = nrm([e[0] - t[0], e[1] - t[1], e[2] - t[2]]), x = nrm(crs(u, z)), y = crs(z, x);
+  return new Float32Array([x[0], y[0], z[0], 0, x[1], y[1], z[1], 0, x[2], y[2], z[2], 0, -dot(x, e), -dot(y, e), -dot(z, e), 1]);
+}
+function rotY(a){ const c = Math.cos(a), s = Math.sin(a), o = I4(); o[0] = c; o[2] = -s; o[8] = s; o[10] = c; return o; }
+const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+const crs = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+const nrm = a => { const l = Math.hypot(a[0], a[1], a[2]) || 1; return [a[0] / l, a[1] / l, a[2] / l]; };
+let VP = I4(); const EYE = [0, 3.3, 7.4], TGT = [0, 1.05, 0];
+function toScreen(p){                                // 世界座標→画面(px)
+  const x = VP[0] * p[0] + VP[4] * p[1] + VP[8] * p[2] + VP[12], y = VP[1] * p[0] + VP[5] * p[1] + VP[9] * p[2] + VP[13], w = VP[3] * p[0] + VP[7] * p[1] + VP[11] * p[2] + VP[15];
+  return [(x / w * .5 + .5) * W, (1 - (y / w * .5 + .5)) * H];
+}
+function resize(){
+  D = Math.min(devicePixelRatio || 1, 2.5); W = innerWidth; H = innerHeight;
+  glc.width = W * D; glc.height = H * D; hud.width = W * D; hud.height = H * D;
+  gl.viewport(0, 0, glc.width, glc.height);
+  const asp = W / H, fov = asp < .7 ? .78 : .62;
+  VP = mul(persp(fov, asp, .1, 60), lookAt(EYE, TGT, [0, 1, 0]));
+}
+addEventListener('resize', resize); resize();
+const LIGHT = nrm([-.5, .75, .65]);
+gl.uniform3fv(LOC.uL, LIGHT); gl.uniform3fv(LOC.uEye, EYE);
+
+/* =========================================================
+   えんぴつの形（角度×高さごとの半径）
+   ========================================================= */
+const NA = 72, NY = 56, Z = 2.6, DESK = -1.5, R0 = .42;
+let P, rad, pencilMesh = mesh(), shavMesh = mesh(), deskMesh = mesh(), bladeMesh = mesh(), dirty = true;
+const angOf = i => i / NA * Math.PI * 2, yOf = j => j / (NY - 1) * Z;
+function base(a){ if (!P.hex) return R0; const s = Math.PI / 3, t = ((a % s) + s) % s - s / 2; return R0 * Math.cos(Math.PI / 6) / Math.cos(t); }
+const cone = y => (Z - y) * .2 + .005;
+function newPencil(spec){
+  P = Object.assign({}, spec, {rot: Math.PI / 6 * (spec.hex ? 1 : 0) + .001, rotV: 0, breaks: 0, shavings: 0, cutStart: Z, top: Z, hist: []});
+  rad = []; for (let i = 0; i < NA; i++){ rad.push(new Float32Array(NY)); for (let j = 0; j < NY; j++) rad[i][j] = base(angOf(i)); }
+  S.shavs = S.shavs.filter(s => s.state === 'rest'); S.shavN = -1;
+  dirty = true;
+}
+function woodEnd(){                                   // 木がまだ残っている一番上の高さ
+  for (let j = NY - 1; j >= 0; j--){ let s = 0; for (let i = 0; i < NA; i++) s += rad[i][j]; if (s / NA > P.rl * 1.08) return yOf(j); }
+  return 0;
+}
+function topY(){ for (let j = NY - 1; j >= 0; j--){ for (let i = 0; i < NA; i += 6) if (rad[i][j] > .004) return yOf(j); } return 0; }
+function buildPencil(){
+  const v = [], idx = [], wood = [.88, .7, .47], paint = P.paint, lead = P.lead, k = Math.max(S.danger, S.longWarn) * .85, leadCol = lead.map((c, i) => c * (1 - k) + [.9, .15, .1][i] * k);
+  const pos = (i, j) => { const a = angOf(i), r = rad[i % NA][j]; return [r * Math.sin(a), yOf(j), r * Math.cos(a)]; };
+  // けずる部分
+  for (let j = 0; j < NY; j++) for (let i = 0; i <= NA; i++){
+    const p = pos(i, j), pa = pos(i + 1, j), pb = pos((i - 1 + NA) % NA, j), pu = pos(i, Math.min(NY - 1, j + 1)), pd = pos(i, Math.max(0, j - 1));
+    let n = nrm(crs([pa[0] - pb[0], pa[1] - pb[1], pa[2] - pb[2]], [pu[0] - pd[0], pu[1] - pd[1] + 1e-4, pu[2] - pd[2]]));
+    const r = rad[i % NA][j], b = base(angOf(i));
+    let col;
+    if (r <= P.rl * 1.03) col = leadCol;
+    else if (r >= b * .996) col = paint;
+    else { const g = .96 + .04 * Math.sin(i * .9 + Math.sin(j * .4) * 2); col = [wood[0] * g, wood[1] * g, wood[2] * g]; }
+    v.push(...p, ...n, ...col);
+  }
+  for (let j = 0; j < NY - 1; j++) for (let i = 0; i < NA; i++){ const a = j * (NA + 1) + i, b = a + 1, c = a + NA + 1, d = c + 1; idx.push(a, b, d, a, d, c); }
+  // 胴体（下は机まで）
+  const o = v.length / 9;
+  for (const y of [DESK, 0]) for (let i = 0; i <= NA; i++){
+    const a = angOf(i), r = base(a), t = Math.PI / 3, k = P.hex ? Math.round((a - t / 2) / t) * t + t / 2 - t / 2 : a;
+    const na = P.hex ? Math.floor(a / t) * t + t / 2 : a;
+    v.push(r * Math.sin(a), y, r * Math.cos(a), Math.sin(na), 0, Math.cos(na), ...paint);
+  }
+  for (let i = 0; i < NA; i++){ const a = o + i, b = a + 1, c = a + NA + 1, d = c + 1; idx.push(a, b, d, a, d, c); }
+  // 一番上のふた（切り口）：外側は木、真ん中は芯
+  const jt = NY - 1, oc = v.length / 9;
+  for (let i = 0; i <= NA; i++){ const a = angOf(i), r = rad[i % NA][jt]; v.push(r * Math.sin(a), Z, r * Math.cos(a), 0, 1, 0, ...(r <= P.rl * 1.03 ? lead : wood)); }
+  for (let i = 0; i <= NA; i++){ const a = angOf(i), r = Math.min(rad[i % NA][jt], P.rl); v.push(r * Math.sin(a), Z, r * Math.cos(a), 0, 1, 0, ...lead); }
+  v.push(0, Z, 0, 0, 1, 0, ...lead);
+  const ctr = oc + (NA + 1) * 2;
+  for (let i = 0; i < NA; i++){ const a = oc + i, b = a + 1, c = oc + NA + 1 + i, d = c + 1; idx.push(a, b, d, a, d, c, c, d, ctr); }
+  upload(pencilMesh, v, idx, true); dirty = false;
+}
+function buildDesk(){
+  const v = [], idx = [], N = 22, x0 = -6, x1 = 6, z0 = -6, z1 = 8;
+  for (let j = 0; j <= N; j++) for (let i = 0; i <= N; i++){
+    const x = x0 + (x1 - x0) * i / N, z = z0 + (z1 - z0) * j / N, g = .9 + .06 * Math.sin(z * 3.1 + Math.sin(x * .7) * 2) + .03 * Math.sin(z * 11);
+    v.push(x, DESK - .01, z, 0, 1, 0, .78 * g, .6 * g, .38 * g);
+  }
+  for (let j = 0; j < N; j++) for (let i = 0; i < N; i++){ const a = j * (N + 1) + i, b = a + 1, c = a + N + 1, d = c + 1; idx.push(a, b, d, a, d, c); }
+  // 削りくずを受けるノートの紙
+  const quad = (xa, za, xb, zb, y, col) => { const o = v.length / 9; v.push(xa, y, za, 0, 1, 0, ...col, xb, y, za, 0, 1, 0, ...col, xb, y, zb, 0, 1, 0, ...col, xa, y, zb, 0, 1, 0, ...col); idx.push(o, o + 1, o + 2, o, o + 2, o + 3); };
+  quad(-2.2, -1.6, 2.4, 3.6, DESK, [.97, .96, .92]);
+  for (let k = 0; k < 9; k++){ const z = -1.2 + k * .55; quad(-2.2, z, 2.4, z + .03, DESK + .002, [.62, .76, .9]); }
+  quad(-1.7, -1.6, -1.66, 3.6, DESK + .003, [.9, .6, .6]);
+  upload(deskMesh, v, idx, false);
+}
+
+/* ---- けずる ---- */
+function cutRow(j, dep, st){                          // 刃は斜めに入る：先へ行くほど深い面でけずる
+  const a0 = ((-P.rot) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2), y = yOf(j);
+  const i0 = Math.round(a0 / (Math.PI * 2) * NA) % NA;
+  const cur = rad[i0][j], floor = Math.max(0, cone(y) - dep * .1);
+  let avg = 0; for (let i = 0; i < NA; i++) avg += rad[i][j]; avg /= NA;
+  const bare = avg <= P.rl * 1.08;
+  if (st.entryY === undefined){ if (cur <= floor + .004) return 0; st.entryY = y; }
+  // 刃が入った所は浅く、先へ行くほど深くけずれる
+  const take = .045 + dep * .05 + (y - st.entryY) * (.065 + dep * .09) + Math.max(0, y - (Z - .75)) * .07;
+  const rNew = Math.max(floor, cur - take);
+  let removed = 0, maxR = 0;
+  for (let k = -16; k <= 16; k++){
+    const i = (i0 + k + NA) % NA, d = k / NA * Math.PI * 2, lim = rNew / Math.cos(d);
+    if (rad[i][j] > lim){ removed += rad[i][j] - lim; maxR = Math.max(maxR, rad[i][j]); rad[i][j] = lim; }
+  }
+  if (removed < .002) return 0;                      // 向きによっては、もう削る所がない
+  P.cutStart = Math.min(P.cutStart, y);
+  return {removed, width: Math.min(.7, 2 * Math.sqrt(Math.max(0, maxR * maxR - rNew * rNew))), lead: rNew < P.rl, bare: bare && rNew < P.rl * .8, wasPaint: cur >= base(angOf(i0)) * .996};
+}
+function breakLead(){
+  const we = woodEnd(), yb = Math.min(topY(), we + .06 + Math.random() * .08), jb = Math.ceil(yb / Z * (NY - 1));
+  if (jb >= NY - 1) return;
+  for (let i = 0; i < NA; i++) for (let j = jb; j < NY; j++) rad[i][j] = 0;
+  P.breaks++; dirty = true; SND.snap(); buzz([20, 15, 40]); S.shake = 6;
+  const tp = toScreen([0, yb, 0]);
+  S.dust.push(...Array.from({length: 14}, () => ({x: tp[0], y: tp[1], vx: (Math.random() - .5) * 260, vy: -Math.random() * 200, life: 1, big: Math.random() < .3})));
+  word(L('ポキッ','SNAP!'), tp[0] + 40, tp[1] - 10, 36, '#c8281e');
+  S.leadPiece = {x: tp[0], y: tp[1], vx: 120, vy: -260, a: 0, life: 1.2};
+}
+
+/* =========================================================
+   状態と入力
+   ========================================================= */
+const S = {phase:'idle', idx:0, results:[], shavs:[], dust:[], words:[], shake:0, t:0, danger:0, dep:0, longWarn:0};
+function word(txt, x, y, size, col){ S.words.push({txt, x, y, size, col, rot: (Math.random() - .5) * .25, life: 1, s: 0}); }
+async function startRun(){
+  audioInit(); SND.init();
+  try { await Promise.race([Promise.all(FONTS.map(f => document.fonts.load(f, 'えんぴつけずる'))), new Promise(r => setTimeout(r, 2500))]); } catch(e) {}
+  Object.assign(S, {idx:0, results:[], shavs:[], dust:[], words:[]});
+  $('title').hidden = true; $('result').hidden = true; nextPencil();
+}
+function nextPencil(){
+  newPencil(PENCILS[S.idx]);
+  Object.assign(S, {phase:'intro', introT:1.3, g:null, blade: Z * .5, t:0, leadPiece:null});
+  SND.open();
+}
+let G = null;
+hud.addEventListener('pointerdown', e => {
+  audioInit(); SND.init();
+  if (S.phase !== 'play') return;
+  const x = e.clientX, y = e.clientY;
+  for (const b of S.btns || []){
+    if (x > b.x && x < b.x + b.w && y > b.y && y < b.y + b.h){ if (b.on){ b.fn(); } return; }
+  }
+  G = {x0: x, y0: y, lx: x, ly: y, lt: performance.now(), mode: null, v: 0};
+  hud.setPointerCapture(e.pointerId);
+});
+function screenToY(sy){                                // 画面の高さ→えんぴつの高さ
+  const a = toScreen([0, 0, R0]), b = toScreen([0, Z, R0]);
+  return (sy - a[1]) / (b[1] - a[1]) * Z;
+}
+hud.addEventListener('pointermove', e => {
+  if (!G || S.phase !== 'play') return;
+  const x = e.clientX, y = e.clientY, now = performance.now(), dt = Math.max(8, now - G.lt) / 1000;
+  if (!G.mode){
+    const dx = x - G.x0, dy = y - G.y0;
+    if (Math.hypot(dx, dy) > 9){
+      if (Math.abs(dx) > Math.abs(dy)) G.mode = 'rot';
+      else if (dy < 0){ S.bladeHome = false; pushHist(); G.lastJ = -1; G.mode = 'shave'; G.yw = Math.max(0, Math.min(Z, screenToY(G.y0))); G.cur = null; SND.shave(.2, false); }
+      else G.mode = 'none';
+    }
+  }
+  if (G.mode === 'rot'){
+    const sc = toScreen([R0, 0, 0])[0] - toScreen([0, 0, 0])[0];
+    P.rotV = (x - G.lx) / Math.max(20, sc) / dt * .6;
+    P.rot += (x - G.lx) / Math.max(20, sc);
+  }
+  if (G.mode === 'shave'){
+    G.v = G.v * .5 + Math.max(0, G.ly - y) / dt * .5;
+    const dep = Math.max(0, Math.min(1, (G.v - 420) / 1500)); S.dep = dep;
+    const yt = Math.min(Z + .2, screenToY(y));
+    shaveTo(yt, dep);
+    if (yt > topY() + .15 && G.mode === 'shave'){ G.mode = 'none'; SND.slip(); }
+  }
+  G.lx = x; G.ly = y; G.lt = now;
+});
+const up = () => {
+  if (G && G.mode === 'rot') P.rotV *= 1; else if (P) P.rotV = 0;
+  if (G && G.cur){ G.cur.state = 'fall'; G.cur.vy = .8; G.cur.vz = .35 + Math.random() * .5; G.cur.spin = (Math.random() - .5) * 6; }
+  G = null; SND.shave(0, false); S.bladeHome = true;
+};
+hud.addEventListener('pointerup', up); hud.addEventListener('pointercancel', up);
+
+function pushHist(){
+  P.hist.push({rad: rad.map(r => r.slice()), breaks: P.breaks, shavings: P.shavings, cutStart: P.cutStart, n: S.shavs.length});
+  if (P.hist.length > 40) P.hist.shift();
+}
+function undo(){
+  const h = P.hist.pop(); if (!h) return;
+  rad = h.rad; P.breaks = h.breaks; P.shavings = h.shavings; P.cutStart = h.cutStart;
+  S.shavs.length = Math.min(S.shavs.length, h.n); S.shavN = -1; dirty = true;
+  SND.undo(); buzz(8);
+}
+function restart(){ newPencil(PENCILS[0]); S.shavs = []; S.shavN = -1; S.phase = 'play'; SND.open(); }
+function shaveTo(yt, dep){
+    const j0 = Math.max(G.lastJ + 1, Math.ceil(G.yw / Z * (NY - 1))), j1 = Math.floor(Math.min(Z, yt) / Z * (NY - 1));
+    let got = 0, lead = false, wsum = 0, n = 0, paint = false;
+    for (let j = Math.max(0, j0); j <= j1; j++){
+      const r = cutRow(j, dep, G); G.lastJ = j;
+      if (r){ got += r.removed; lead = lead || r.lead; wsum += r.width; n++; paint = paint || r.wasPaint; }
+      // 折れるのは、木がもう残っていない芯だけの所を、速くけずったときだけ
+      if (r && r.bare){ S.danger = Math.max(S.danger, Math.min(1, dep / P.brk)); if (dep > P.brk){ breakLead(); G.mode = 'none'; break; } }
+    }
+    if (yt > G.yw) G.yw = Math.max(G.yw, Math.min(Z, yt));
+    S.blade = Math.min(Z, Math.max(0, yt));
+    if (got > 0){
+      dirty = true;
+      if (!G.cur){ G.cur = {state:'grow', y: S.blade, len: 0, w: wsum / n, rho: .06 + dep * .16, paint, lead, rot: P.rot, born: S.t}; S.shavs.push(G.cur); P.shavings++; }
+      G.cur.len += (j1 - j0 + 1) / (NY - 1) * Z; G.cur.y = S.blade; G.cur.w = G.cur.w * .7 + (wsum / n) * .3; G.cur.lead = G.cur.lead || lead;
+      SND.shave(Math.min(1, .25 + (G.v || 600) / 1400), lead);
+      if (dep > .6 && Math.random() < .3){ S.shake = 2; buzz(8); }
+    } else SND.shave(0, false);
+}
+/* ---- 採点 ---- */
+function measure(){
+  const we = woodEnd(), tp = topY(), leadLen = Math.max(0, tp - we);
+  // かたより：けずった部分の断面の中心がどれだけずれているか
+  let off = 0, cnt = 0;
+  for (let j = 0; j < NY; j++){ const y = yOf(j); if (y < P.cutStart + .1 || y > we) continue;
+    let sx = 0, sz = 0, sr = 0; for (let i = 0; i < NA; i++){ const a = angOf(i), r = rad[i][j]; sx += r * Math.sin(a); sz += r * Math.cos(a); sr += r; }
+    off += Math.hypot(sx, sz) / Math.max(.01, sr); cnt++; }
+  off = cnt ? off / cnt : .3;
+  const coneLen = Math.max(0, we - P.cutStart);
+  return {leadLen, off, coneLen, tip: tp};
+}
+function judge(){
+  const m = measure();
+  let s = 100 - Math.abs(m.leadLen - .65) * 50 - m.off * 280 - P.breaks * 16 - Math.abs(m.coneLen - 1.7) * 14;
+  if (m.leadLen < .08) s -= 25;
+  s = Math.max(0, Math.min(100, Math.round(s)));
+  const mm = (m.leadLen * 8).toFixed(1);
+  S.results.push({name: P.name, score: s, mm, breaks: P.breaks, shavings: P.shavings, off: m.off, m});
+  S.phase = 'judged'; S.wait = 1.8;
+  const msg = s >= 90 ? L('ピンピン！','Needle sharp!') : s >= 75 ? L('いい感じ','Nice!') : s >= 55 ? L('まあまあ','Not bad') : m.leadLen < .08 ? L('芯が出てない','No lead showing') : L('ガタガタ','Wobbly');
+  const tp = toScreen([0, m.tip, 0]);
+  word(msg, W / 2, Math.max(70, tp[1] - 40), 40, s >= 75 ? '#2e6b3a' : '#c8281e');
+  word(L(`芯 ${mm}mm`, `Lead ${mm} mm`), W / 2, Math.max(110, tp[1]), 22, '#2a2a2a');
+  SND.stamp(); if (s >= 85) SND.clap(18, 1); else if (s < 50) SND.sigh();
+}
+function finish(){
+  S.phase = 'idle';
+  const r = S.results[S.results.length - 1], m = r.m, st = STAMPS.find(x => r.score >= x.min);
+  const leadMM = m.leadLen * 8, coneMM = m.coneLen * 8;
+  const mk = (v, good, ok) => v <= good ? '◎' : v <= ok ? '○' : '△';
+  const rows = [
+    [L('芯の長さ','Lead length'), `${leadMM.toFixed(1)}mm`, mk(Math.abs(leadMM - 5.5), 1.5, 3)],
+    [L('まっすぐ','Centered'), m.off < .02 ? L('ぴったり','perfect') : m.off < .05 ? L('ちょっとずれ','a bit off') : L('かたよってる','lopsided'), mk(m.off, .02, .05)],
+    [L('けずった長さ','Cone length'), `${coneMM.toFixed(1)}mm`, mk(Math.abs(coneMM - 14), 3, 6)],
+    [L('芯を折った','Lead snapped'), L(`${r.breaks}回`, `${r.breaks}×`), r.breaks === 0 ? '◎' : r.breaks === 1 ? '○' : '△'],
+    [L('けずりくず','Shavings'), L(`${r.shavings}まい`, `${r.shavings}`), '']
+  ];
+  $('rows').innerHTML = rows.map(([a, b, c]) => `<div><span>${a}　${b}</span><span>${c}</span></div>`).join('');
+  $('stamp').textContent = st.t;
+  $('comment').textContent = L(`${r.score}点　${st.c}`, `${r.score} pts — ${st.c}`);
+  if (!save.got.includes(st.min)) save.got.push(st.min);
+  save.best = Math.max(save.best, r.score); store();
+  $('coll').textContent = L(`もらったハンコ ${save.got.length} / ${STAMPS.length}　ベスト ${save.best}点`, `Stamps ${save.got.length} / ${STAMPS.length} · Best ${save.best}`);
+  const text = L(`カッターで鉛筆をけずったら【${st.t.replace(/\n/g, '')}】\n芯 ${leadMM.toFixed(1)}mm・${r.score}点\n#エンピツケズリ`, `I sharpened a pencil with a knife and got【${st.t.replace(/[\n-]/g, '')}】\nLead ${leadMM.toFixed(1)} mm · ${r.score} pts\n#PencilWhittle`);
+  $('share').href = 'https://x.com/intent/post?text=' + encodeURIComponent(text + (GAME_URL ? '\n' + GAME_URL : ''));
+  $('result').hidden = false;
+  setTimeout(() => { SND.stamp(); if (r.score >= 75) SND.clap(36, 2); }, 250);
+}
+/* ---- 1フレーム ---- */
+function update(dt){
+  S.t += dt; S.shake *= Math.pow(.003, dt);
+  if (S.bladeHome && !G){ S.blade += (Z * .45 - S.blade) * Math.min(1, dt * 6); }   // 刃は先端からどいて、先が見えるように
+  if (!P) return;
+  if (S.phase === 'intro'){ S.introT -= dt; if (S.introT <= 0) S.phase = 'play'; }
+  // 指を離したあとも少し転がる
+  if (!G || G.mode !== 'rot'){ P.rot += P.rotV * dt; P.rotV *= Math.pow(.02, dt); }
+  const face = Math.floor(P.rot / (Math.PI / 3));
+  if (P.lastFace !== undefined && face !== P.lastFace){ if (P.hex) { SND.roll(); buzz(4); } else if (Math.random() < .4) SND.roll(); }
+  P.lastFace = face;
+  // 芯を出しすぎると勝手に折れる
+  const lim = 1.25 + (1 - P.brk) * .1, ex = topY() - woodEnd();
+  const lw = S.phase === 'play' ? Math.max(0, Math.min(1, (ex - (lim - .3)) / .3)) : 0;
+  if (Math.abs(lw - S.longWarn) > .02){ S.longWarn = lw; dirty = true; }
+  if (S.phase === 'play' && ex > lim){ breakLead(); word(L('出しすぎて折れた','Too long — snapped'), W / 2, H * .25, 26, '#c8281e'); }
+  const dg = (G && G.mode === 'shave') ? S.danger : 0;
+  if (!G || G.mode !== 'shave'){ if (S.danger > 0){ S.danger = Math.max(0, S.danger - dt * 2); dirty = true; } }
+  else if (dg > .02) dirty = true;
+  if (S.phase === 'judged'){ S.wait -= dt; if (S.wait <= 0){ S.idx++; if (S.idx >= PENCILS.length) setTimeout(finish, 150), S.phase = 'idle'; else nextPencil(); } }
+  // 削りくず
+  for (const s of S.shavs){
+    if (s.state === 'fall'){
+      s.vy -= 9 * dt; s.fy = (s.fy ?? 0) + s.vy * dt; s.fz = (s.fz ?? 0) + s.vz * dt; s.fa = (s.fa ?? 0) + s.spin * dt;
+      if (s.y + s.fy < DESK + .08){ s.state = 'rest'; s.fy = DESK + .08 - s.y; SND.land(); }
+    }
+  }
+  if (S.shavs.length > 60) S.shavs.splice(0, S.shavs.length - 60);
+  for (const d of S.dust){ d.vy += 900 * dt; d.x += d.vx * dt; d.y += d.vy * dt; d.life -= dt; }
+  S.dust = S.dust.filter(d => d.life > 0);
+  if (S.leadPiece){ const l = S.leadPiece; l.vy += 1400 * dt; l.x += l.vx * dt; l.y += l.vy * dt; l.a += 10 * dt; l.life -= dt; if (l.life <= 0) S.leadPiece = null; }
+  for (const w of S.words){ w.s = Math.min(1, w.s + dt * 9); w.life -= dt * .8; w.y -= 14 * dt; }
+  S.words = S.words.filter(w => w.life > 0);
+}
+
+/* ---- 削りくずのメッシュ（丸まったリボン） ---- */
+function buildShavings(){
+  const v = [], idx = [], wood = [.92, .76, .54], woodIn = [.85, .66, .43];
+  for (const s of S.shavs){
+    const seg = Math.max(2, Math.min(22, Math.round(s.len * 14))), o = v.length / 9;
+    const ang = s.state === 'grow' ? 0 : (s.fa || 0), ca = Math.cos(ang), sa = Math.sin(ang);
+    const r0 = R0 + .02, by = s.y + (s.fy || 0), bz = r0 + (s.fz || 0);
+    const tw = Math.atan2(Math.sin(s.rot - P.rot), 1) * 0;  // 手前の面で生まれる
+    for (let k = 0; k <= seg; k++){
+      const L = s.len * k / seg, rho = s.rho * (1 + L * .9), ph = L / rho;
+      let y = -rho * Math.sin(ph), z = rho * (1 - Math.cos(ph));
+      if (s.state === 'rest'){ const yy = y * .35; y = yy; }
+      for (const side of [-1, 1]){
+        let x = side * Math.max(.12, s.w * .75) * (1 - .25 * k / seg);
+        // 落ちている間は全体を回す
+        const rx = x * ca - z * sa, rz = x * sa + z * ca;
+        const px = s.state === 'grow' ? x + .05 : rx + .05, pz = s.state === 'grow' ? z : rz;
+        const edge = s.paint && side === 1 && k > 0;
+        const col = s.lead && k < 2 ? [.25, .25, .27] : edge ? P.paint.map(c => c * 1.05) : (k % 2 ? wood : woodIn);
+        v.push(px, by + y, bz + pz, 0, Math.cos(ph) * .6 + .3, Math.sin(ph) + .2, ...col);
+      }
+    }
+    for (let k = 0; k < seg; k++){ const a = o + k * 2; idx.push(a, a + 1, a + 3, a, a + 3, a + 2); }
+    if (v.length / 9 > 60000) break;
+  }
+  upload(shavMesh, v, idx, true);
+}
+function buildBlade(){
+  const y = S.blade, z = R0 + .07, v = [], idx = [];
+  const quad = (pts, n, col) => { const o = v.length / 9; pts.forEach(p => v.push(...p, ...n, ...col)); idx.push(o, o + 1, o + 2, o, o + 2, o + 3); };
+  // 刃先は手前の面にななめに当たる
+  quad([[-.5, y + .02, z], [.62, y + .1, z + .02], [.66, y - .05, z + .12], [-.46, y - .13, z + .1]], [0, .55, .83], [.8, .82, .86]);
+  quad([[-.5, y + .02, z + .002], [.62, y + .1, z + .022], [.62, y + .08, z + .03], [-.5, y, z + .01]], [0, .3, .95], [1, 1, 1]);
+  quad([[.6, y + .1, z + .02], [1.5, y + .26, z + .16], [1.52, y + .04, z + .3], [.64, y - .05, z + .12]], [0, .5, .86], [.93, .74, .12]);
+  upload(bladeMesh, v, idx, true);
+}
+/* ---- 描く ---- */
+function render(){
+  gl.clearColor(.85, .76, .6, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+  const shx = (Math.random() - .5) * S.shake * .01;
+  gl.uniformMatrix4fv(LOC.uVP, false, shx ? mul(VP, (() => { const o = I4(); o[12] = shx; return o; })()) : VP);
+  drawMesh(deskMesh, I4(), .05);
+  if (!P) return;
+  if (dirty) buildPencil();
+  const tr = Math.max(S.danger > .6 ? (S.danger - .6) * 2.5 : 0, S.longWarn);
+  const M4 = rotY(P.rot + (tr ? (Math.random() - .5) * .04 * tr : 0)); if (tr){ M4[12] = (Math.random() - .5) * .025 * tr; }
+  drawMesh(pencilMesh, M4, .35);
+  if (S.shavs.some(s => s.state !== 'rest') || S.shavN !== S.shavs.length){ buildShavings(); S.shavN = S.shavs.length; }
+  drawMesh(shavMesh, I4(), .08);
+  if (S.phase === 'play' || S.phase === 'intro'){ buildBlade(); drawMesh(bladeMesh, I4(), 1.2); }
+}
+function drawHUD(){
+  cx.setTransform(D, 0, 0, D, 0, 0); cx.clearRect(0, 0, W, H);
+  if (!P || S.phase === 'idle') return;
+  for (const d of S.dust){ cx.fillStyle = P.lead.map(c => c * 255 | 0).reduce((s, c, i) => s + (i ? ',' : 'rgba(') + c, '') + `,${d.life})`; cx.fillRect(d.x, d.y, d.big ? 4 : 2, d.big ? 4 : 2); }
+  if (S.leadPiece){ const l = S.leadPiece; cx.save(); cx.translate(l.x, l.y); cx.rotate(l.a); cx.fillStyle = `rgb(${P.lead.map(c => c * 255 | 0).join(',')})`; cx.beginPath(); cx.moveTo(0, -8); cx.lineTo(4, 6); cx.lineTo(-4, 6); cx.fill(); cx.restore(); }
+  cx.textAlign = 'left'; cx.fillStyle = '#2a2a2a'; cx.font = '600 15px "Klee One"';
+  cx.fillText(P.name, 16, 30);
+  // 断面ゲージ（方眼ノート風）
+  const we = woodEnd(), yg = Math.max(P.cutStart + .05, Math.min(we - .15, Z * .55)), jg = Math.round(yg / Z * (NY - 1));
+  const gx = W - 62, gy = 64, gr = 40;
+  cx.fillStyle = '#fffdf5'; cx.fillRect(gx - 50, gy - 46, 100, 108); cx.strokeStyle = '#c9dcef'; cx.lineWidth = 1;
+  for (let k = -50; k <= 50; k += 10){ cx.beginPath(); cx.moveTo(gx + k, gy - 46); cx.lineTo(gx + k, gy + 62); cx.stroke(); }
+  for (let k = -46; k <= 62; k += 10){ cx.beginPath(); cx.moveTo(gx - 50, gy + k); cx.lineTo(gx + 50, gy + k); cx.stroke(); }
+  cx.strokeStyle = '#8a7a5a'; cx.strokeRect(gx - 50, gy - 46, 100, 108);
+  cx.beginPath();
+  for (let i = 0; i <= NA; i++){ const a = angOf(i) + P.rot, r = rad[i % NA][jg] / R0 * gr; const px = gx + r * Math.sin(a), py = gy - r * Math.cos(a) * -1; i ? cx.lineTo(px, py) : cx.moveTo(px, py); }
+  cx.closePath(); cx.fillStyle = 'rgba(226,178,122,.8)'; cx.fill(); cx.strokeStyle = '#6b4a22'; cx.lineWidth = 1.5; cx.stroke();
+  cx.fillStyle = `rgb(${P.lead.map(c => c * 255 | 0).join(',')})`; cx.beginPath(); cx.arc(gx, gy, P.rl / R0 * gr, 0, 7); cx.fill();
+  cx.fillStyle = '#c8281e'; cx.beginPath(); cx.moveTo(gx, gy + gr + 4); cx.lineTo(gx - 6, gy + gr + 14); cx.lineTo(gx + 6, gy + gr + 14); cx.fill();
+  cx.fillStyle = '#2a2a2a'; cx.font = '600 11px "Klee One"'; cx.textAlign = 'center'; cx.fillText(L('断面','cross-section'), gx, gy + 58);
+  // 文字
+  cx.textAlign = 'center';
+  const hint = t => { cx.font = '600 16px "Klee One"'; cx.lineJoin = 'round'; cx.strokeStyle = '#fffdf5'; cx.lineWidth = 5; cx.strokeText(t, W / 2, H * .94); cx.fillStyle = '#2a2a2a'; cx.fillText(t, W / 2, H * .94); };
+  if (S.phase === 'intro' || (S.phase === 'play' && S.t < 2.4)){
+    cx.font = '400 26px "Dela Gothic One"'; cx.lineJoin = 'round'; cx.strokeStyle = '#fffdf5'; cx.lineWidth = 7; cx.strokeText(P.name, W / 2, H * .17); cx.fillStyle = '#2a2a2a'; cx.fillText(P.name, W / 2, H * .17);
+    cx.font = '600 15px "Klee One"'; cx.lineWidth = 5; cx.strokeText(P.hint, W / 2, H * .17 + 26); cx.fillText(P.hint, W / 2, H * .17 + 26);
+  }
+  if (S.phase === 'play'){
+    const ll = topY() - woodEnd();
+    hint(G && G.mode === 'shave' ? (S.danger > .6 ? L('ゆっくり！','Slow down!') : G.v > 900 ? L('えぐれる！','Too deep!') : L('ショリ…ショリ…','shff… shff…')) : G && G.mode === 'rot' ? L('くるっ','roll') : ll < .05 ? L('上にスワイプでけずる、左右で回す','Swipe up to shave, sideways to roll') : L(`芯 ${(ll * 8).toFixed(1)}mm　芯が出たら、ゆっくり`, `Lead ${(ll * 8).toFixed(1)} mm — go slow now`));
+    const gap = 8, bw = (W - 28 - gap * 2) / 3, bh = 44, by = H * .94 - 72;
+    S.btns = [
+      {t:L('ひとつ戻す','Undo'), on: P.hist.length > 0, fn: undo},
+      {t:L('最初から','Restart'), on: P.shavings > 0, fn: restart},
+      {t:L('できた','Done'), on: ll > .05, fn: judge, main: true}
+    ].map((b, i) => Object.assign(b, {x: 14 + i * (bw + gap), y: by, w: bw, h: bh}));
+    for (const b of S.btns){
+      cx.globalAlpha = b.on ? 1 : .35;
+      cx.fillStyle = b.main ? '#2e6b3a' : '#fffdf5'; cx.fillRect(b.x, b.y, b.w, b.h);
+      cx.strokeStyle = '#2e6b3a'; cx.lineWidth = 2; cx.strokeRect(b.x + 1, b.y + 1, b.w - 2, b.h - 2);
+      cx.fillStyle = b.main ? '#fff' : '#2e6b3a'; cx.font = b.main ? '400 17px "Dela Gothic One"' : '600 15px "Klee One"'; cx.fillText(b.t, b.x + b.w / 2, b.y + 28);
+    }
+    cx.globalAlpha = 1;
+  }
+  if (S.phase === 'play' && G && G.mode === 'shave'){
+    cx.textAlign = 'center';
+    if (S.danger > .6){ cx.font = '400 20px "Dela Gothic One"'; cx.lineJoin = 'round'; cx.strokeStyle = '#fffdf5'; cx.lineWidth = 6; const t = L('芯があぶない！','Careful, the lead!'); cx.strokeText(t, W / 2, H * .3); cx.fillStyle = '#c8281e'; cx.fillText(t, W / 2, H * .3); }
+  }
+  if (S.phase === 'play' && S.longWarn > .05){ cx.textAlign = 'center'; cx.font = '400 18px "Dela Gothic One"'; cx.lineJoin = 'round'; cx.strokeStyle = '#fffdf5'; cx.lineWidth = 6; const t = L('芯、出しすぎ注意','Lead too long!'); cx.strokeText(t, W / 2, H * .3 + 28); cx.fillStyle = '#c8281e'; cx.fillText(t, W / 2, H * .3 + 28); }
+  for (const w of S.words){
+    cx.save(); cx.translate(w.x, w.y); cx.rotate(w.rot); const s = .6 + .4 * Math.sin(w.s * Math.PI / 2) + (1 - w.s) * .5; cx.scale(s, s);
+    cx.globalAlpha = Math.min(1, w.life * 2); cx.font = `400 ${w.size}px "Dela Gothic One"`; cx.lineJoin = 'round';
+    cx.strokeStyle = '#fffdf5'; cx.lineWidth = w.size * .2; cx.strokeText(w.txt, 0, 0); cx.fillStyle = w.col; cx.fillText(w.txt, 0, 0); cx.restore();
+  }
+}
+buildDesk();
+let last = performance.now();
+function loop(now){ const dt = Math.min(1 / 30, (now - last) / 1000); last = now; update(dt); render(); drawHUD(); requestAnimationFrame(loop); }
+window.__e = {S, get P(){ return P; }, get rad(){ return rad; }, toScreen, measure, woodEnd, topY, finish, screenToY, sim(y0, dep){ const st = {lastJ: -1, yw: y0, cur: null}; const keep = G; G = Object.assign({mode:'shave', v: 600}, st); for (let y = y0; y <= Z + .1; y += .04){ if (!G || G.mode !== 'shave') break; shaveTo(y, dep); } const b = P.breaks; G = keep; return b; }, rotate(a){ P.rot += a; }, reset(){ newPencil(PENCILS[0]); }};
+requestAnimationFrame(loop);
+$('start').onclick = startRun; $('again').onclick = startRun;
+}
+</script>
+</body>
+</html>

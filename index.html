@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>てざわり堂｜手ざわりのいいミニゲーム</title>
+<meta name="description" content="てざわり堂は、削る・むく・ちぎる、手ざわりが気持ちいいミニゲームの店です。登録なし・無料でスマホからすぐ遊べます。">
+<meta property="og:title" content="てざわり堂">
+<meta property="og:description" content="手ざわりが気持ちいいミニゲームの店。登録なし・無料でスマホからすぐ遊べます。">
+<meta property="og:image" content="https://neon-com66.github.io/enpitsu/ogp.png">
+<meta property="og:url" content="https://neon-com66.github.io/">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Klee+One:wght@600&display=swap" rel="stylesheet">
+<style>
+:root{--paper:#f6ecd6;--ink:#2a2a2a;--red:#b6372a;--line:#e2d3b0}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--paper);color:var(--ink);font:600 16px/1.7 "Klee One",system-ui,sans-serif;
+  background-image:repeating-linear-gradient(transparent 0 31px,var(--line) 31px 32px)}
+a{color:inherit}
+header{padding:48px 20px 12px;text-align:center}
+.sign{display:inline-block;border:4px solid var(--ink);padding:10px 26px 6px;background:#fffaf0;box-shadow:6px 6px 0 var(--ink)}
+.sign h1{margin:0;font:400 44px/1.1 "Dela Gothic One",sans-serif;letter-spacing:.06em}
+.sign small{display:block;font:600 13px "Klee One";letter-spacing:.2em;color:#6b5b3a}
+header p{margin:22px auto 0;max-width:30em}
+main{max-width:980px;margin:0 auto;padding:24px 16px 56px;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:22px}
+.game{display:block;text-decoration:none;background:#fffdf7;border:2px solid var(--ink);transform:rotate(-.6deg);transition:transform .15s}
+.game:nth-child(2n){transform:rotate(.7deg)}
+.game:hover,.game:focus-visible{transform:rotate(0) translateY(-3px)}
+.game:focus-visible{outline:3px solid var(--red);outline-offset:4px}
+.game img{display:block;width:100%;aspect-ratio:1200/630;object-fit:cover;border-bottom:2px solid var(--ink)}
+.game div{padding:12px 14px 14px}
+.game h2{margin:0;font:400 22px "Dela Gothic One",sans-serif}
+.game span{display:inline-block;margin-top:6px;font-size:13px;background:var(--red);color:#fff;padding:0 8px}
+.soon{border-style:dashed;display:grid;place-items:center;min-height:200px;color:#8a7a5a;transform:none;text-align:center;padding:16px}
+footer{text-align:center;font-size:13px;color:#6b5b3a;padding:0 16px 40px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <div class="sign"><h1>てざわり堂</h1><small>TEZAWARI-DO</small></div>
+  <p id="lead">削る、むく、ちぎる。手ざわりが気持ちいいミニゲームの店です。登録なし・無料で、スマホからすぐ遊べます。</p>
+</header>
+<main id="list"></main>
+<footer id="foot">© てざわり堂</footer>
+<script>
+{
+  const ja = (navigator.language || 'ja').toLowerCase().startsWith('ja');
+  // ゲームはここに足していく（新しいものを上に）
+  const GAMES = [
+    {path: 'enpitsu/', img: 'enpitsu/ogp.png', ja: ['エンピツケズリ', 'カッターで、鉛筆をとがらせる。'], en: ['Pencil Whittle', 'Sharpen a pencil with a knife.'], date: '2026-12-19'}
+  ];
+  const isNew = d => (Date.now() - new Date(d)) / 864e5 < 7;
+  const list = document.getElementById('list');
+  for (const g of GAMES){
+    const [name, desc] = ja ? g.ja : g.en;
+    const a = document.createElement('a'); a.className = 'game'; a.href = g.path;
+    const img = document.createElement('img'); img.src = g.img; img.alt = name; img.loading = 'lazy';
+    const box = document.createElement('div');
+    const h = document.createElement('h2'); h.textContent = name;
+    const p = document.createElement('p'); p.style.margin = '4px 0 0'; p.textContent = desc;
+    box.append(h, p);
+    if (isNew(g.date)){ const s = document.createElement('span'); s.textContent = ja ? 'あたらしい' : 'NEW'; box.append(s); }
+    a.append(img, box); list.append(a);
+  }
+  const soon = document.createElement('div'); soon.className = 'game soon';
+  soon.textContent = ja ? 'つぎのゲームを準備中…' : 'Next game coming soon…';
+  list.append(soon);
+  if (!ja){
+    document.documentElement.lang = 'en';
+    document.getElementById('lead').textContent = 'Shave, peel, tear. A little shop of mini games that feel good in your hands. Free, no sign-up, made for your phone.';
+    document.title = 'TEZAWARI-DO — tactile mini games';
+  }
+}
+</script>
+</body>
+</html>

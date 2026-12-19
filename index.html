@@ -3,47 +3,60 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>てざわり堂｜手ざわりのいいミニゲーム</title>
-<meta name="description" content="てざわり堂は、削る・むく・ちぎる、手ざわりが気持ちいいミニゲームの店です。登録なし・無料でスマホからすぐ遊べます。">
-<meta property="og:title" content="てざわり堂">
+<title>NEON GAMES｜手ざわりのいいミニゲーム</title>
+<meta name="description" content="NEON GAMESは、削る・むく・ちぎる、手ざわりが気持ちいいミニゲームの店です。登録なし・無料でスマホからすぐ遊べます。">
+<meta property="og:title" content="NEON GAMES">
 <meta property="og:description" content="手ざわりが気持ちいいミニゲームの店。登録なし・無料でスマホからすぐ遊べます。">
 <meta property="og:image" content="https://neon-com66.github.io/enpitsu/ogp.png">
 <meta property="og:url" content="https://neon-com66.github.io/">
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary_large_image">
-<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Klee+One:wght@600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Monoton&family=Dela+Gothic+One&family=Klee+One:wght@600&display=swap" rel="stylesheet">
 <style>
-:root{--paper:#f6ecd6;--ink:#2a2a2a;--red:#b6372a;--line:#e2d3b0}
+:root{--wall:#1a1420;--brick:#231a2a;--pink:#ff5caa;--cyan:#5ef2ff;--warm:#ffe2a8;--ink:#f4ecf7}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--paper);color:var(--ink);font:600 16px/1.7 "Klee One",system-ui,sans-serif;
-  background-image:repeating-linear-gradient(transparent 0 31px,var(--line) 31px 32px)}
+body{margin:0;color:var(--ink);font:600 16px/1.7 "Klee One",system-ui,sans-serif;background:var(--wall);
+  background-image:linear-gradient(var(--brick) 2px,transparent 2px),linear-gradient(90deg,var(--brick) 2px,transparent 2px);
+  background-size:64px 32px,64px 32px;background-position:0 0,32px 16px}
 a{color:inherit}
-header{padding:48px 20px 12px;text-align:center}
-.sign{display:inline-block;border:4px solid var(--ink);padding:10px 26px 6px;background:#fffaf0;box-shadow:6px 6px 0 var(--ink)}
-.sign h1{margin:0;font:400 44px/1.1 "Dela Gothic One",sans-serif;letter-spacing:.06em}
-.sign small{display:block;font:600 13px "Klee One";letter-spacing:.2em;color:#6b5b3a}
-header p{margin:22px auto 0;max-width:30em}
-main{max-width:980px;margin:0 auto;padding:24px 16px 56px;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:22px}
-.game{display:block;text-decoration:none;background:#fffdf7;border:2px solid var(--ink);transform:rotate(-.6deg);transition:transform .15s}
-.game:nth-child(2n){transform:rotate(.7deg)}
-.game:hover,.game:focus-visible{transform:rotate(0) translateY(-3px)}
-.game:focus-visible{outline:3px solid var(--red);outline-offset:4px}
-.game img{display:block;width:100%;aspect-ratio:1200/630;object-fit:cover;border-bottom:2px solid var(--ink)}
-.game div{padding:12px 14px 14px}
-.game h2{margin:0;font:400 22px "Dela Gothic One",sans-serif}
-.game span{display:inline-block;margin-top:6px;font-size:13px;background:var(--red);color:#fff;padding:0 8px}
-.soon{border-style:dashed;display:grid;place-items:center;min-height:200px;color:#8a7a5a;transform:none;text-align:center;padding:16px}
-footer{text-align:center;font-size:13px;color:#6b5b3a;padding:0 16px 40px}
-@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
+<style>
+header{padding:56px 16px 18px;text-align:center}
+/* ネオン管の看板 */
+.neon{display:inline-block;padding:18px 26px 12px;border-radius:14px;border:3px solid #ff9ccc;
+  box-shadow:0 0 6px var(--pink),0 0 22px #ff5caa99,inset 0 0 14px #ff5caa66;background:#ffffff06}
+.neon h1{margin:0;font:400 clamp(44px,12vw,88px)/1 "Monoton",sans-serif;color:#ffe3f1;letter-spacing:.04em;
+  text-shadow:0 0 4px #fff,0 0 12px var(--pink),0 0 28px var(--pink),0 0 48px #ff5caa88;animation:flick 6s infinite}
+.neon small{display:block;margin-top:8px;font:600 14px "Klee One";letter-spacing:.3em;color:var(--cyan);text-shadow:0 0 8px var(--cyan)}
+@keyframes flick{0%,92%,100%{opacity:1}93%{opacity:.55}94%{opacity:1}96%{opacity:.7}97%{opacity:1}}
+header p{margin:24px auto 0;max-width:30em;color:#e8dcee}
+</style>
 <header>
-  <div class="sign"><h1>てざわり堂</h1><small>TEZAWARI-DO</small></div>
-  <p id="lead">削る、むく、ちぎる。手ざわりが気持ちいいミニゲームの店です。登録なし・無料で、スマホからすぐ遊べます。</p>
+  <div class="neon"><h1>NEON GAMES</h1><small id="sub">手ざわりのいいミニゲーム</small></div>
+  <p id="lead">削る、むく、ちぎる。指先が気持ちいいミニゲームを、毎日ひとつずつ。登録なし・無料で、スマホからすぐ遊べます。</p>
 </header>
+
+<style>
+main{max-width:1000px;margin:0 auto;padding:20px 16px 56px;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:24px}
+/* 店のショーウィンドウ */
+.game{display:block;text-decoration:none;background:#120e16;border-radius:10px;overflow:hidden;border:2px solid #3a2f44;
+  box-shadow:0 0 0 1px #000,0 10px 30px #0008;transition:transform .15s,box-shadow .15s}
+.game:hover,.game:focus-visible{transform:translateY(-4px);box-shadow:0 0 0 2px var(--cyan),0 0 26px #5ef2ff55}
+.game:focus-visible{outline:none}
+.game img{display:block;width:100%;aspect-ratio:1200/630;object-fit:cover}
+.game div{padding:12px 16px 16px;background:linear-gradient(#1d1624,#120e16)}
+.game h2{margin:0;font:400 22px "Dela Gothic One",sans-serif;color:var(--warm)}
+.game p{margin:2px 0 0;color:#cfc3d6}
+.game span{display:inline-block;margin-top:8px;font-size:12px;padding:0 10px;border-radius:999px;color:#0b0b0b;background:var(--cyan);box-shadow:0 0 10px var(--cyan)}
+.soon{display:grid;place-items:center;min-height:210px;border-style:dashed;color:#8f7f9b;text-align:center;padding:18px}
+footer{text-align:center;font-size:13px;color:#8f7f9b;padding:0 16px 40px}
+</style>
 <main id="list"></main>
-<footer id="foot">© てざわり堂</footer>
+<footer>© NEON GAMES</footer>
+
 <script>
 {
   const ja = (navigator.language || 'ja').toLowerCase().startsWith('ja');
@@ -59,9 +72,9 @@ footer{text-align:center;font-size:13px;color:#6b5b3a;padding:0 16px 40px}
     const img = document.createElement('img'); img.src = g.img; img.alt = name; img.loading = 'lazy';
     const box = document.createElement('div');
     const h = document.createElement('h2'); h.textContent = name;
-    const p = document.createElement('p'); p.style.margin = '4px 0 0'; p.textContent = desc;
+    const p = document.createElement('p'); p.textContent = desc;
     box.append(h, p);
-    if (isNew(g.date)){ const s = document.createElement('span'); s.textContent = ja ? 'あたらしい' : 'NEW'; box.append(s); }
+    if (isNew(g.date)){ const s = document.createElement('span'); s.textContent = ja ? 'NEW' : 'NEW'; box.append(s); }
     a.append(img, box); list.append(a);
   }
   const soon = document.createElement('div'); soon.className = 'game soon';
@@ -69,8 +82,9 @@ footer{text-align:center;font-size:13px;color:#6b5b3a;padding:0 16px 40px}
   list.append(soon);
   if (!ja){
     document.documentElement.lang = 'en';
-    document.getElementById('lead').textContent = 'Shave, peel, tear. A little shop of mini games that feel good in your hands. Free, no sign-up, made for your phone.';
-    document.title = 'TEZAWARI-DO — tactile mini games';
+    document.getElementById('sub').textContent = 'mini games that feel good';
+    document.getElementById('lead').textContent = 'Shave, peel, tear. Little games that feel good under your fingertips — a new one every day. Free, no sign-up, made for your phone.';
+    document.title = 'NEON GAMES — tactile mini games';
   }
 }
 </script>

@@ -62,6 +62,7 @@ footer{text-align:center;font-size:13px;color:#8f7f9b;padding:0 16px 40px}
   const ja = (navigator.language || 'ja').toLowerCase().startsWith('ja');
   // ゲームはここに足していく（新しいものを上に）
   const GAMES = [
+    {path: 'tawaman/', img: 'tawaman/ogp.png', ja: ['タワマン★クライム', '素手でタワマンを登れ。捕まるな。'], en: ['Tower Climb', 'Climb a high-rise bare-handed. (Japanese only)'], date: '2026-12-19'},
     {path: 'enpitsu/', img: 'enpitsu/ogp.png', ja: ['エンピツケズリ', 'カッターで、鉛筆をとがらせる。'], en: ['Pencil Whittle', 'Sharpen a pencil with a knife.'], date: '2026-12-19'}
   ];
   const isNew = d => (Date.now() - new Date(d)) / 864e5 < 7;

@@ -11,52 +11,75 @@
 <meta property="og:url" content="https://neon-games.app/">
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary_large_image">
-<link href="https://fonts.googleapis.com/css2?family=Monoton&family=Dela+Gothic+One&family=Klee+One:wght@600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Mochiy+Pop+One&family=Hachi+Maru+Pop&family=Zen+Maru+Gothic:wght@700;900&display=swap" rel="stylesheet">
 <style>
-:root{--wall:#1a1420;--brick:#231a2a;--pink:#ff5caa;--cyan:#5ef2ff;--warm:#ffe2a8;--ink:#f4ecf7}
+:root{--pink:#ff4fa3;--pink2:#ff8cc6;--baby:#ffd6ea;--lav:#c9b6ff;--mint:#a8f0e0;--ink:#5a2342;--gold:#ffd86b}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;color:var(--ink);font:600 16px/1.7 "Klee One",system-ui,sans-serif;background:var(--wall);
-  background-image:linear-gradient(var(--brick) 2px,transparent 2px),linear-gradient(90deg,var(--brick) 2px,transparent 2px);
-  background-size:64px 32px,64px 32px;background-position:0 0,32px 16px}
+html{background:#ffe3f1}
+body{margin:0;color:var(--ink);font:700 16px/1.75 "Zen Maru Gothic",system-ui,sans-serif;min-height:100vh;overflow-x:hidden;
+  background:
+    radial-gradient(circle at 12px 12px,#fff 1.6px,transparent 2.4px) 0 0/48px 48px,
+    radial-gradient(circle at 36px 36px,#ffffffaa 1.2px,transparent 2px) 0 0/48px 48px,
+    linear-gradient(160deg,#ffd1ea 0%,#ffe9f5 30%,#e8dcff 62%,#d6f6ff 100%) fixed}
 a{color:inherit}
+/* キラキラ */
+.spark{position:fixed;pointer-events:none;color:#fff;text-shadow:0 0 8px #fff,0 0 16px var(--pink2);animation:tw 2.6s ease-in-out infinite;z-index:0}
+@keyframes tw{0%,100%{opacity:.25;transform:scale(.6) rotate(0)}50%{opacity:1;transform:scale(1.1) rotate(20deg)}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
+<span class="spark" style="left:6%;top:9%;font-size:22px">✦</span><span class="spark" style="right:8%;top:16%;font-size:16px;animation-delay:.8s">✧</span>
+<span class="spark" style="left:12%;top:46%;font-size:14px;animation-delay:1.4s">✦</span><span class="spark" style="right:5%;top:58%;font-size:24px;animation-delay:.4s">✦</span>
+<span class="spark" style="left:4%;top:82%;font-size:18px;animation-delay:2s">✧</span><span class="spark" style="right:14%;top:88%;font-size:13px;animation-delay:1.1s">✦</span>
 <style>
-header{padding:56px 16px 18px;text-align:center}
-/* ネオン管の看板 */
-.neon{display:inline-block;padding:18px 26px 12px;border-radius:14px;border:3px solid #ff9ccc;
-  box-shadow:0 0 6px var(--pink),0 0 22px #ff5caa99,inset 0 0 14px #ff5caa66;background:#ffffff06}
-.neon h1{margin:0;font:400 clamp(44px,12vw,88px)/1 "Monoton",sans-serif;color:#ffe3f1;letter-spacing:.04em;
-  text-shadow:0 0 4px #fff,0 0 12px var(--pink),0 0 28px var(--pink),0 0 48px #ff5caa88;animation:flick 6s infinite}
-.neon small{display:block;margin-top:8px;font:600 14px "Klee One";letter-spacing:.3em;color:var(--cyan);text-shadow:0 0 8px var(--cyan)}
-@keyframes flick{0%,92%,100%{opacity:1}93%{opacity:.55}94%{opacity:1}96%{opacity:.7}97%{opacity:1}}
-header p{margin:24px auto 0;max-width:30em;color:#e8dcee}
+header{position:relative;z-index:1;padding:42px 16px 6px;text-align:center}
+/* ロゴ：ぷっくりシール */
+.logo{display:inline-block;position:relative;transform:rotate(-3deg)}
+.logo h1{margin:0;font:400 clamp(48px,14vw,96px)/1.02 "Mochiy Pop One",sans-serif;letter-spacing:.02em;
+  background:linear-gradient(100deg,#ff4fa3 0%,#ff9ad5 25%,#c79bff 50%,#7fd8ff 75%,#ff4fa3 100%);background-size:200% 100%;
+  -webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-stroke:2px #fff;paint-order:stroke fill;
+  filter:drop-shadow(0 4px 0 #fff) drop-shadow(0 6px 0 #ff8cc6) drop-shadow(0 10px 14px #ff4fa366);animation:holo 6s linear infinite}
+@keyframes holo{to{background-position:200% 0}}
+.logo .heart{position:absolute;right:-26px;top:-14px;font-size:34px;transform:rotate(18deg);filter:drop-shadow(0 2px 0 #fff)}
+.logo .star{position:absolute;left:-22px;bottom:-6px;font-size:26px;color:var(--gold);text-shadow:0 2px 0 #fff;transform:rotate(-14deg)}
+.bubble{display:inline-block;margin:26px auto 0;max-width:30em;padding:14px 22px;border-radius:26px;background:#fffffff2;
+  border:3px solid var(--pink2);box-shadow:0 6px 0 #ffb3d9,0 12px 26px #ff4fa333;font:400 17px/1.8 "Hachi Maru Pop","Zen Maru Gothic",sans-serif;color:#7a2a55;position:relative}
+.bubble::after{content:"";position:absolute;left:50%;top:-14px;margin-left:-10px;border:10px solid transparent;border-bottom-color:var(--pink2);border-top:0}
 </style>
 <header>
-  <div class="neon"><h1>NEON GAMES</h1></div>
-  <p id="lead">かわいいの盛って、映えたらシェアするだけ💅<br>登録なし・ぜんぶタダで、スマホからすぐ遊べるよ〜✨</p>
+  <div class="logo"><span class="star">★</span><h1>NEON<br>GAMES</h1><span class="heart">💖</span></div><br>
+  <p class="bubble" id="lead">かわいいの盛って、映えたらシェアするだけ💅<br>登録なし・ぜんぶタダで、スマホからすぐ遊べるよ〜✨</p>
 </header>
 
 <style>
-main{max-width:1000px;margin:0 auto;padding:20px 16px 56px;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:24px}
-/* 店のショーウィンドウ */
-.game{display:block;text-decoration:none;background:#120e16;border-radius:10px;overflow:hidden;border:2px solid #3a2f44;
-  box-shadow:0 0 0 1px #000,0 10px 30px #0008;transition:transform .15s,box-shadow .15s}
-.game:hover,.game:focus-visible{transform:translateY(-4px);box-shadow:0 0 0 2px var(--cyan),0 0 26px #5ef2ff55}
+main{position:relative;z-index:1;max-width:1000px;margin:0 auto;padding:30px 20px 56px;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:34px 26px}
+/* プリ帳みたいなカード */
+.game{position:relative;display:block;text-decoration:none;background:#fff;border-radius:22px;padding:10px 10px 0;border:3px solid #fff;
+  box-shadow:0 0 0 3px var(--pink2),0 10px 0 #ffb3d9,0 18px 30px #c0408833;transform:rotate(-1.4deg);transition:transform .18s}
+.game:nth-child(even){transform:rotate(1.6deg)}
+.game:nth-child(3n){box-shadow:0 0 0 3px var(--lav),0 10px 0 #d9c9ff,0 18px 30px #7a50c033}
+.game:hover,.game:focus-visible{transform:rotate(0) translateY(-6px) scale(1.02)}
 .game:focus-visible{outline:none}
-.game img{display:block;width:100%;aspect-ratio:1200/630;object-fit:cover}
-.game div{padding:12px 16px 16px;background:linear-gradient(#1d1624,#120e16)}
-.game h2{margin:0;font:400 22px "Dela Gothic One",sans-serif;color:var(--warm)}
-.game p{margin:2px 0 0;color:#cfc3d6}
-.game span{display:inline-block;margin-top:8px;font-size:12px;padding:0 10px;border-radius:999px;color:#0b0b0b;background:var(--cyan);box-shadow:0 0 10px var(--cyan)}
-.soon{display:grid;place-items:center;min-height:210px;border-style:dashed;color:#8f7f9b;text-align:center;padding:18px}
-footer{text-align:center;font-size:13px;color:#8f7f9b;padding:0 16px 40px;line-height:2.2}
-footer a{color:#b9a9c6}
+/* マステ */
+.game::before{content:"";position:absolute;top:-12px;left:50%;width:96px;height:26px;margin-left:-48px;transform:rotate(-4deg);z-index:2;
+  background:repeating-linear-gradient(45deg,#ffffffaa 0 6px,#ff9ad5aa 6px 12px);border-radius:3px;box-shadow:0 2px 4px #0001}
+.game:nth-child(even)::before{background:repeating-linear-gradient(45deg,#ffffffaa 0 6px,#9fe3ffaa 6px 12px);transform:rotate(5deg)}
+.game img{display:block;width:100%;aspect-ratio:1200/630;object-fit:cover;border-radius:14px}
+.game div{padding:10px 8px 18px}
+.game h2{margin:0;font:400 23px/1.4 "Mochiy Pop One",sans-serif;color:var(--pink);text-shadow:0 2px 0 #ffe0ef}
+.game p{margin:4px 0 0;font:400 15px/1.8 "Hachi Maru Pop","Zen Maru Gothic",sans-serif;color:#6b3352}
+/* NEWシール */
+.game span{position:absolute;top:-18px;right:-12px;z-index:3;display:grid;place-items:center;width:62px;height:62px;border-radius:50%;
+  font:400 14px "Mochiy Pop One",sans-serif;color:#fff;background:radial-gradient(circle at 35% 30%,#ff9ad5,#ff3d97);
+  border:3px solid #fff;box-shadow:0 4px 10px #ff3d9766;transform:rotate(14deg)}
+.soon{display:grid;place-items:center;min-height:200px;padding:18px;text-align:center;border-radius:22px;background:#ffffffb3;
+  border:3px dashed var(--pink2);font:400 17px "Hachi Maru Pop",sans-serif;color:#b0507f}
+footer{position:relative;z-index:1;text-align:center;font-size:13px;color:#a04b78;padding:0 16px 44px;line-height:2.3}
+footer a{color:#c2307a;text-decoration:none;border-bottom:2px dotted #ff9ad5}
 </style>
 <main id="list"></main>
-<footer><a href="/about/">NEON GAMESについて</a> ・ <a href="/privacy/">プライバシーポリシー</a> ・ <a href="/contact/">お問い合わせ</a><br>© NEON GAMES</footer>
+<footer><a href="/about/">NEON GAMESについて</a> ♡ <a href="/privacy/">プライバシーポリシー</a> ♡ <a href="/contact/">お問い合わせ</a><br>© NEON GAMES</footer>
 
 <script>
 {
@@ -77,7 +100,7 @@ footer a{color:#b9a9c6}
     const h = document.createElement('h2'); h.textContent = name;
     const p = document.createElement('p'); p.textContent = desc;
     box.append(h, p);
-    if (isNew(g.date)){ const s = document.createElement('span'); s.textContent = ja ? 'NEW' : 'NEW'; box.append(s); }
+    if (isNew(g.date)){ const s = document.createElement('span'); s.textContent = 'NEW♡'; box.append(s); }
     a.append(img, box); list.append(a);
   }
   const soon = document.createElement('div'); soon.className = 'game soon';

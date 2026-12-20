@@ -1,0 +1,1221 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>カサネパフェ｜NEON GAMES</title>
+<meta name="description" content="グラスに重ねて、上に盛って、あなただけのパフェを。店主が名前と値段をつけてくれる。">
+<meta property="og:title" content="カサネパフェ｜NEON GAMES">
+<meta property="og:description" content="重ねて、盛って、あなたのセンスのパフェを。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://neon-com66.github.io/parfait/">
+<meta property="og:image" content="https://neon-com66.github.io/parfait/ogp.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#3a2618">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@600;800&family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#2b1c12;touch-action:none;user-select:none;-webkit-user-select:none;font-family:'Zen Maru Gothic','Hiragino Maru Gothic ProN',sans-serif}
+#cv{position:fixed;inset:0;width:100%;height:100%;display:block}
+.bar{position:fixed;left:0;right:0;display:flex;justify-content:center;gap:8px;padding:0 10px;z-index:3;pointer-events:none}
+.bar.top{top:calc(10px + env(safe-area-inset-top))}
+.bar.bottom{bottom:calc(14px + env(safe-area-inset-bottom))}
+.b{pointer-events:auto;border:0;border-radius:999px;padding:9px 15px;font:700 14px 'Zen Maru Gothic',sans-serif;color:#4a2e1c;background:#f7ead6;box-shadow:0 3px 0 #bf9f78,0 6px 14px rgba(0,0,0,.3);white-space:nowrap}
+.b:active{transform:translateY(2px);box-shadow:0 1px 0 #bf9f78}
+.b.main{background:#d9534f;color:#fff8ef;box-shadow:0 3px 0 #8e2a26,0 6px 14px rgba(0,0,0,.3);font-size:16px;padding:11px 20px}
+.b.small{padding:7px 11px;font-size:12.5px}
+.hide{display:none!important}
+#title{position:fixed;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:0 24px calc(54px + env(safe-area-inset-bottom));background:linear-gradient(180deg,rgba(43,28,18,0) 40%,rgba(43,28,18,.86) 74%)}
+#title h1{font-family:'Shippori Mincho',serif;font-weight:800;font-size:clamp(40px,12.5vw,62px);margin:0;color:#fff6ea;letter-spacing:.06em;text-shadow:0 4px 18px rgba(0,0,0,.5)}
+#title p{color:#f3e1c6;margin:10px 0 22px;font-size:15px;line-height:1.75;text-align:center}
+#lang{position:fixed;top:calc(10px + env(safe-area-inset-top));right:10px;z-index:6;-webkit-appearance:none;appearance:none;padding-right:28px;background:#f7ead6 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%234a2e1c'/%3E%3C/svg%3E") no-repeat right 11px center;cursor:pointer}
+</style>
+</head>
+<body>
+<canvas id="cv"></canvas>
+<div id="title"><h1 id="tName"></h1><p id="tSub"></p><button class="b main" id="startBtn"></button></div>
+<select class="b small" id="lang" aria-label="Language"></select>
+<div class="bar top hide" id="topBar"><button class="b small" id="undoBtn"></button><button class="b small" id="resetBtn"></button><button class="b small main" id="doneBtn"></button></div>
+<div class="bar bottom hide" id="endBar"><button class="b" id="againBtn"></button><button class="b" id="saveBtn"></button><button class="b main" id="shareBtn"></button></div>
+<script>
+'use strict';
+if (!CanvasRenderingContext2D.prototype.roundRect) CanvasRenderingContext2D.prototype.roundRect = function (x, y, w, h, r) { this.moveTo(x + r, y); this.arcTo(x + w, y, x + w, y + h, r); this.arcTo(x + w, y + h, x, y + h, r); this.arcTo(x, y + h, x, y, r); this.arcTo(x, y, x + w, y, r); this.closePath(); };
+{
+// ===== 言語：基本は日本語。タイトルのボタンで英語（選んだ方を覚える） =====
+const LANGS = ['ja', 'en', 'ko', 'tw', 'zh'], LANG_NAME = { ja: '日本語', en: 'English', ko: '한국어', tw: '繁體中文', zh: '简体中文' };
+// 繁体字（台湾）：簡体字の訳から、台湾の言い方に直してから字を置きかえる
+const TW_MAP = {"与": "與", "笔": "筆", "猫": "貓", "确": "確", "够": "夠", "东": "東", "为": "為", "么": "麼", "从": "從", "价": "價", "会": "會", "体": "體", "侧": "側", "倾": "傾", "兰": "蘭", "冻": "凍", "动": "動", "势": "勢", "单": "單", "卫": "衛", "厌": "厭", "双": "雙", "变": "變", "叠": "疊", "后": "後", "园": "園", "图": "圖", "层": "層", "师": "師", "带": "帶", "干": "乾", "开": "開", "当": "當", "择": "擇", "担": "擔", "挤": "擠", "换": "換", "摆": "擺", "数": "數", "来": "來", "极": "極", "樱": "櫻", "欢": "歡", "气": "氣", "浓": "濃", "满": "滿", "炼": "煉", "点": "點", "爱": "愛", "猕": "獼", "画": "畫", "着": "著", "简": "簡", "级": "級", "红": "紅", "绵": "綿", "绿": "綠", "缎": "緞", "网": "網", "耸": "聳", "节": "節", "苏": "蘇", "荐": "薦", "萝": "蘿", "蓝": "藍", "装": "裝", "让": "讓", "讨": "討", "评": "評", "诱": "誘", "诺": "諾", "质": "質", "贪": "貪", "贴": "貼", "达": "達", "过": "過", "还": "還", "这": "這", "进": "進", "选": "選", "酱": "醬", "里": "裡", "针": "針", "银": "銀", "销": "銷", "镜": "鏡", "长": "長", "闪": "閃", "间": "間", "颗": "顆", "颜": "顏", "风": "風", "饰": "飾", "饼": "餅", "马": "馬", "鲜": "鮮", "龙": "龍", "黄": "黃", "边": "邊", "赶": "趕", "紧": "緊", "没": "沒", "对": "對", "舍": "捨", "统": "統", "铺": "鋪"}, TW_PH = [["网红爆款级", "網美爆紅級"], ["制作", "製作"], ["精致", "精緻"], ["“", "「"], ["”", "」"], ["芝士", "起司"], ["曲奇", "餅乾"], ["菠萝", "鳳梨"], ["猕猴桃", "奇異果"], ["蜜瓜", "哈密瓜"], ["格兰诺拉", "穀麥"], ["卡仕达", "卡士達"], ["意式奶冻", "義式奶酪"], ["撤销", "復原"], ["保存图片", "儲存圖片"], ["日元", "日圓"], ["白玉团子", "白玉湯圓"], ["蛋筒", "甜筒"], ["彩针糖", "彩色巧克力米"], ["店主点评", "店主評語"], ["咖啡店", "咖啡廳"]], twMemo = {};
+function toTW(z) { if (z == null) return z; if (twMemo[z]) return twMemo[z]; let t = z; for (const [a, b] of TW_PH) t = t.split(a).join(b); t = [...t].map(ch => TW_MAP[ch] || ch).join(''); return twMemo[z] = t; }
+let LANG = 'ja'; try { const hl = location.hash.slice(1); LANG = LANGS.includes(hl) ? hl : (localStorage.getItem('parfait_lang') || 'ja'); if (!LANGS.includes(LANG)) LANG = 'ja'; } catch (_) { }
+const DICT = {"2本指で動かせる": ["두 손가락으로 이동", "双指可移动"], "SNSでバズる級": ["SNS 대박 급", "网红爆款级"], "↶ ひとつ戻す": ["↶ 되돌리기", "↶ 撤销"], "✎ 変える": ["✎ 수정", "✎ 修改"], "⟲ 最初から": ["⟲ 처음부터", "⟲ 重来"], "「カラー」の材料は、好きな色を選べる": ["‘컬러’ 재료는 원하는 색을 고를 수 있어요", "“彩色”材料可以选喜欢的颜色"], "「奥・手前」で、どの列のアイスにかざるか選べる": ["‘뒤·앞’으로 어느 줄을 꾸밀지 골라요", "用“后·前”选择装饰哪一排"], "「奥・手前」を切りかえると前後に盛れる": ["‘뒤·앞’을 바꾸면 앞뒤로 올릴 수 있어요", "切换“后·前”就能前后摆放"], "かざる": ["꾸미기", "装饰"], "つくる": ["만들기", "开始制作"], "とろりとかかったソースが、たまらない。": ["걸쭉하게 뿌린 소스가 최고다.", "淋得浓浓的酱汁，太诱人了。"], "のせすぎ。でも、その勢いは嫌いじゃない。": ["너무 많이 올렸다. 그래도 그 기세는 싫지 않다.", "放太多了。不过这股气势我不讨厌。"], "まん中": ["가운데", "中间"], "もう一杯": ["한 잔 더", "再来一杯"], "やめる": ["취소", "取消"], "アイスの近くをタップしよう": ["아이스크림 근처를 탭하세요", "点一下冰淇淋附近"], "カサネパフェ": ["카사네 파르페", "层层芭菲"], "グラスがいっぱい！ 上に盛ろう": ["잔이 가득 찼어요! 위에 올려 봐요", "杯子满了！往上面装饰吧"], "グラスに貼ったフルーツが効いている。": ["잔에 붙인 과일이 포인트다.", "贴在杯壁上的水果很加分。"], "グラスに重ねて、上に盛って、かざって。<br>あなたのセンスのパフェに、店主が名前をつけます。": ["잔에 쌓고, 위에 올리고, 꾸며 보세요.<br>당신만의 파르페에 사장님이 이름을 붙여 줘요.", "在杯中层层叠放，往上装饰。<br>店主会为你的芭菲取名字。"], "グラスの上にのせよう": ["잔 위에 올려 주세요", "放到杯子上面吧"], "グラスの上のほうが空いている。": ["잔 위쪽이 비어 있다.", "杯子上面还空着。"], "ソースは指でかける。アイスの上で長押しでとろーり": ["소스는 손가락으로 뿌려요. 아이스크림 위에서 길게 누르면 주르륵", "用手指淋酱汁。在冰淇淋上长按会流下来"], "タップでのせる。ソフトは長押しで絞る": ["탭해서 올려요. 소프트와 휘핑은 길게 눌러 짜요", "点一下放上去。长按挤出霜淇淋和奶油"], "チョコペンの絵に、店主も思わず笑った。": ["초코펜 그림에 사장님도 웃음이 났다.", "巧克力笔画的图，让店主也忍不住笑了。"], "バランスのいい、喫茶店らしい一杯。": ["균형 잡힌, 카페다운 한 잔.", "均衡得当，很有咖啡店风格的一杯。"], "パフェの名前": ["파르페 이름", "芭菲名字"], "ミルク": ["우유", "牛奶"], "ミントの緑で、全体が締まった。": ["민트의 초록색이 전체를 잡아 준다.", "薄荷的绿色让整体更精致。"], "上が少し寂しい。何かのせたい。": ["위가 조금 허전하다. 뭔가 올리고 싶다.", "上面有点空，想再放点什么。"], "上に盛る": ["위에 올리기", "往上装饰"], "下の棚から選んで、グラスを押す": ["아래 선반에서 골라 잔을 누르세요", "从下面的架子选材料，按住杯子"], "中に重ねる": ["안에 쌓기", "层层叠放"], "値段（円）": ["가격 (엔)", "价格（日元）"], "先に何か入れよう": ["먼저 뭔가 넣어 주세요", "先放点东西进去吧"], "前衛パティシエ": ["전위적인 파티시에", "前卫甜点师"], "口まで生クリームで満たしたよ": ["생크림으로 가득 채웠어요", "用鲜奶油填满到杯口了"], "名前と値段を変える": ["이름과 가격 바꾸기", "修改名字和价格"], "喫茶店の日替わり級": ["카페 오늘의 메뉴 급", "咖啡店每日推荐级"], "奥": ["뒤", "后"], "完成！": ["완성!", "完成！"], "家のおやつ級": ["집 간식 급", "家常点心级"], "層が多くて、どこから食べるか迷う。": ["층이 많아서 어디부터 먹을지 고민된다.", "层数好多，不知道从哪里吃起。"], "層の色が似ていて、断面が少しぼやけている。": ["층의 색이 비슷해서 단면이 조금 흐릿하다.", "各层颜色太像，切面有点模糊。"], "店主より：": ["사장님 한마디: ", "店主点评："], "手前": ["앞", "前"], "断面の色の切り替えが見事。横から撮りたくなる。": ["단면의 색 변화가 훌륭하다. 옆에서 찍고 싶어진다.", "切面的颜色变化很漂亮，让人想从侧面拍照。"], "映え度": ["감성 점수", "上镜度"], "決定": ["확인", "确定"], "潔い。でも、断面にもう一層ほしい。": ["깔끔하다. 하지만 단면에 한 층 더 있으면 좋겠다.", "很干脆。不过切面再多一层就好了。"], "画像を保存": ["이미지 저장", "保存图片"], "看板メニュー級": ["간판 메뉴 급", "招牌菜单级"], "金箔で、急に高級店の顔になった。": ["금박 덕분에 단숨에 고급 가게 느낌이 났다.", "金箔一放，立刻有了高级店的气质。"], "高い。スプーンが届くか心配。": ["높다. 숟가락이 닿을지 걱정이다.", "好高！担心勺子够不着。"], "𝕏 でシェア": ["𝕏에 공유", "分享到 𝕏"], "季節の": ["계절의 ", "季节的"], "どうぶつ園の": ["동물원 ", "动物园的"], "おめかしした": ["한껏 꾸민 ", "盛装的"], "十二単の": ["열두 겹 ", "十二层的"], "そびえ立つ": ["우뚝 솟은 ", "高耸的"], "傾いた": ["기울어진 ", "倾斜的"], "とろける": ["사르르 녹는 ", "融化的"], "盛りすぎた": ["너무 많이 올린 ", "堆太满的"], "引き算の": ["미니멀 ", "极简的"], "金色に輝く": ["황금빛 ", "金光闪闪的"], "欲ばりな": ["욕심쟁이 ", "贪心的"], "端正な": ["단정한 ", "端正的"], "看板の": ["간판 ", "招牌"], "あんこ": ["팥", "红豆沙"], "いちご": ["딸기", "草莓"], "いちごアイス": ["딸기 아이스", "草莓冰淇淋"], "いちごペン": ["딸기 펜", "草莓笔"], "うさ耳": ["토끼 귀", "兔耳朵"], "お花": ["식용 꽃", "食用花"], "くま耳": ["곰 귀", "熊耳朵"], "さくらんぼ": ["체리", "樱桃"], "ねこ耳": ["고양이 귀", "猫耳朵"], "ほうじ茶": ["호지차", "焙茶"], "ほうじ茶アイス": ["호지차 아이스", "焙茶冰淇淋"], "ほっぺ": ["볼터치", "腮红"], "もも": ["복숭아", "桃子"], "アラザン": ["아라잔", "银珠糖"], "ウエハース": ["웨하스", "威化饼"], "オレンジ": ["오렌지", "橙子"], "カスタード": ["커스터드", "卡仕达"], "カラーアイス": ["컬러 아이스", "彩色冰淇淋"], "カラークリーム": ["컬러 크림", "彩色奶油"], "カラーゼリー": ["컬러 젤리", "彩色果冻"], "カラーソース": ["컬러 소스", "彩色酱"], "カラーハート": ["컬러 하트", "彩色爱心"], "カラーペン": ["컬러 펜", "彩色笔"], "カラーホイップ": ["컬러 휘핑", "彩色奶油花"], "カラー板": ["컬러 판", "彩色巧克力片"], "キウイ": ["키위", "猕猴桃"], "キャラメル": ["캐러멜", "焦糖"], "クッキー": ["쿠키", "曲奇"], "グラノーラ": ["그래놀라", "格兰诺拉"], "コーヒーゼリー": ["커피 젤리", "咖啡冻"], "コーン": ["와플콘", "蛋筒"], "コーン帽子": ["콘 모자", "蛋筒帽"], "コーン耳": ["콘 귀", "蛋筒耳朵"], "スプレー": ["스프링클", "彩针糖"], "スポンジ": ["스펀지", "海绵蛋糕"], "ゼリーキューブ": ["젤리 큐브", "果冻丁"], "ソフト": ["소프트", "霜淇淋"], "ソーダ": ["소다", "苏打"], "ソーダゼリー": ["소다 젤리", "苏打果冻"], "チョコ": ["초코", "巧克力"], "チョコの目": ["초코 눈", "巧克力眼睛"], "チョコアイス": ["초코 아이스", "巧克力冰淇淋"], "チョコソース": ["초코 소스", "巧克力酱"], "チョコペン": ["초코펜", "巧克力笔"], "チョコ板": ["초코 판", "巧克力片"], "チョコ棒": ["초코 스틱", "巧克力棒"], "チーズケーキ": ["치즈케이크", "芝士蛋糕"], "ドラゴンフルーツ": ["용과", "火龙果"], "ナタデココ": ["나타데코코", "椰果"], "ハートチョコ": ["하트 초코", "爱心巧克力"], "バナナ": ["바나나", "香蕉"], "バニラ": ["바닐라", "香草"], "バニラアイス": ["바닐라 아이스", "香草冰淇淋"], "パイン": ["파인애플", "菠萝"], "パンナコッタ": ["판나코타", "意式奶冻"], "フレーク": ["콘플레이크", "玉米片"], "ブラウニー": ["브라우니", "布朗尼"], "ブルーベリー": ["블루베리", "蓝莓"], "ベリー": ["베리", "莓果"], "ベリーソース": ["베리 소스", "莓果酱"], "ホイップ": ["휘핑크림", "奶油花"], "ホワイト": ["화이트 펜", "白色笔"], "マカロン": ["마카롱", "马卡龙"], "マシュマロ": ["마시멜로", "棉花糖"], "マスカット": ["샤인머스캣", "麝香葡萄"], "マンゴー": ["망고", "芒果"], "マンゴーアイス": ["망고 아이스", "芒果冰淇淋"], "マンゴーソース": ["망고 소스", "芒果酱"], "マンゴー角": ["망고 큐브", "芒果丁"], "ミント": ["민트", "薄荷"], "メロン": ["멜론", "蜜瓜"], "メロンゼリー": ["멜론 젤리", "蜜瓜果冻"], "ラズベリー": ["라즈베리", "覆盆子"], "リボン": ["리본", "缎带"], "切りいちご": ["딸기 슬라이스", "草莓切片"], "半分いちご": ["반쪽 딸기", "半颗草莓"], "巨峰": ["거봉", "巨峰葡萄"], "抹茶": ["말차", "抹茶"], "抹茶アイス": ["말차 아이스", "抹茶冰淇淋"], "星チョコ": ["별 초코", "星星巧克力"], "生クリーム": ["생크림", "鲜奶油"], "白玉": ["찹쌀경단", "白玉团子"], "練乳": ["연유", "炼乳"], "苺ゼリー": ["딸기 젤리", "草莓果冻"], "苺ソース": ["딸기 소스", "草莓酱"], "金箔": ["금박", "金箔"], "ぶどう": ["포도", "葡萄"], "コーヒー": ["커피", "咖啡"], "チーズ": ["치즈", "芝士"], "桃": ["복숭아", "桃子"], "苺": ["딸기", "草莓"]};
+
+const L = (j, e) => { if (LANG === 'ja') return j; if (LANG === 'en') return e; const d = DICT[j]; if (!d) return e; return LANG === 'ko' ? d[0] : LANG === 'tw' ? toTW(d[1]) : d[1]; };
+const L4 = (j, e, k, z) => LANG === 'ja' ? j : LANG === 'en' ? e : LANG === 'ko' ? k : LANG === 'tw' ? toTW(z) : z;
+const GAME_URL = 'https://neon-com66.github.io/parfait/';
+let UI, MIN;
+function setFonts() {
+  if (LANG === 'ko') { UI = "'Apple SD Gothic Neo','Noto Sans KR','Malgun Gothic',sans-serif"; MIN = "'AppleMyungjo','Noto Serif KR','Batang',serif"; }
+  else if (LANG === 'zh') { UI = "'PingFang SC','Noto Sans SC','Microsoft YaHei',sans-serif"; MIN = "'Songti SC','Noto Serif SC','SimSun',serif"; }
+  else if (LANG === 'tw') { UI = "'PingFang TC','Noto Sans TC','Microsoft JhengHei',sans-serif"; MIN = "'Songti TC','Noto Serif TC','PMingLiU',serif"; }
+  else { UI = "'Zen Maru Gothic','Hiragino Maru Gothic ProN',sans-serif"; MIN = "'Shippori Mincho','Hiragino Mincho ProN',serif"; }
+  let st = document.getElementById('langFont'); if (!st) { st = document.createElement('style'); st.id = 'langFont'; document.head.appendChild(st); }
+  st.textContent = `.b,body{font-family:${UI}!important}#title h1{font-family:${MIN}!important}`;
+  document.documentElement.lang = LANG === 'zh' ? 'zh-Hans' : LANG === 'tw' ? 'zh-Hant-TW' : LANG;
+}
+setFonts();
+const $ = id => document.getElementById(id);
+const clamp = (v, a, b) => v < a ? a : v > b ? b : v, lerp = (a, b, t) => a + (b - a) * t;
+function rng(seed) { let s = (Math.floor(seed) * 9301 + 49297) % 233280 || 1; return () => (s = (s * 16807) % 2147483647) / 2147483647; }
+const hex = h => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
+const rgb = (c, k = 1, a = 1) => `rgba(${Math.round(clamp(c[0] * k, 0, 255))},${Math.round(clamp(c[1] * k, 0, 255))},${Math.round(clamp(c[2] * k, 0, 255))},${a})`;
+
+// ===== 画面 =====
+const cv = $('cv'), ctx = cv.getContext('2d');
+let W = 0, H = 0, DPR = 1;
+const ROWS = 3, CELL = 58, SHELF_H = 40 + ROWS * CELL + 6;
+let G = { u: 3, cx: 200, rimY: 200, botY: 500, footY: 560 };
+const V = { s: 1, tx: 0, ty: 0 }; // 盛り付け中は上を拡大
+function resize() { DPR = Math.min(devicePixelRatio || 1, 3); W = innerWidth; H = innerHeight; cv.width = W * DPR; cv.height = H * DPR; layout(); }
+function layout() {
+  const u = Math.min((H - SHELF_H - 70) / 205, W / 92);
+  const rimY = 58 + 70 * u, botY = rimY + 100 * u;
+  G = { u, cx: W / 2, rimY, botY, footY: botY + 26 * u };
+}
+addEventListener('resize', resize);
+function viewTarget() {
+  if (S.phase !== 'make' || S.tab === 0) return { s: 1, tx: 0, ty: 0 };
+  const top = 60, bot = H - SHELF_H - 8, F = Math.min(100, fillTop());
+  let hc = Math.max(F + 25, 112); for (let i = 0; i < SURF_N; i++) if (surf[i] > -500) hc = Math.max(hc, surf[i] + 8);
+  for (const t of S.tops) { const T = TOP[t.k]; if (T.stick) hc = Math.max(hc, t.y + 30 * Math.cos(t.a)); if (T.ear && T.ear !== 'kuma') hc = Math.max(hc, t.h + t.br * 2 * Math.sin(t.a)); }
+  hc = Math.min(hc, 175); const hb = F - (S.tab === 1 ? 22 : 14);
+  const want = S.tab === 1 ? 1.4 : 1.7, s = Math.max(1, Math.min(want, W * .985 / (94 * G.u), (bot - top) / ((hc - hb) * G.u)));
+  const mid = (yOf(hc) + yOf(hb)) / 2, midY = (top + bot) / 2, ty = midY - mid * s, tx = W / 2 - G.cx * s;
+  if (S.tab === 2 && (ZM.z > 1.001 || ZM.px || ZM.py)) { // かざる：アップ
+    const wcx = (W / 2 - tx) / s + ZM.px, wcy = (midY - ty) / s + ZM.py, sF = s * ZM.z;
+    return { s: sF, tx: W / 2 - wcx * sF, ty: midY - wcy * sF };
+  }
+  return { s, tx, ty };
+}
+const ZM = { z: 1, px: 0, py: 0 };
+function zoomBy(f) { ZM.z = clamp(ZM.z * f, 1, 4); if (ZM.z <= 1.001) { ZM.z = 1; ZM.px = ZM.py = 0; } clampPan(); }
+function clampPan() { const u = G.u; ZM.px = clamp(ZM.px, -40 * u, 40 * u); ZM.py = clamp(ZM.py, -55 * u, 35 * u); }
+const toWorld = (x, y) => [(x - V.tx) / V.s, (y - V.ty) / V.s];
+
+// ===== 材料 =====
+// 中に重ねる（押している長さで注ぐ）
+const FILL = {
+  corn: { ja: 'フレーク', en: 'Cornflakes', col: '#e2a548', kind: 'grain', rate: 15 },
+  granola: { ja: 'グラノーラ', en: 'Granola', col: '#b9833f', kind: 'grain', rate: 15 },
+  brownie: { ja: 'ブラウニー', en: 'Brownie', col: '#4b2b1c', kind: 'grain', rate: 13, fl: ['チョコ', 'Chocolate'] },
+  anko: { ja: 'あんこ', en: 'Red bean', col: '#5a2a30', kind: 'grain', rate: 13, fl: ['あんこ', 'Red bean'] },
+  shiratama: { ja: '白玉', en: 'Mochi balls', col: '#efe6d6', kind: 'balls', rate: 12, fl: ['白玉', 'Mochi'] },
+  cream: { ja: '生クリーム', en: 'Cream', col: '#fbf5ea', kind: 'cream', rate: 17 },
+  custard: { ja: 'カスタード', en: 'Custard', col: '#f3cf5c', kind: 'cream', rate: 16, fl: ['カスタード', 'Custard'] },
+  panna: { ja: 'パンナコッタ', en: 'Panna cotta', col: '#f4ecdc', kind: 'jelly', rate: 14, fl: ['ミルク', 'Milk'] },
+  sponge: { ja: 'スポンジ', en: 'Sponge', col: '#f0cd7c', kind: 'sponge', rate: 13 },
+  cheese: { ja: 'チーズケーキ', en: 'Cheesecake', col: '#f3e0a4', kind: 'sponge', rate: 13, fl: ['チーズ', 'Cheese'] },
+  vanilla: { ja: 'バニラアイス', en: 'Vanilla', col: '#f6ecca', kind: 'ice', rate: 15, fl: ['バニラ', 'Vanilla'] },
+  choco: { ja: 'チョコアイス', en: 'Choco ice', col: '#70432b', kind: 'ice', rate: 15, fl: ['チョコ', 'Chocolate'] },
+  matcha: { ja: '抹茶アイス', en: 'Matcha ice', col: '#8fad58', kind: 'ice', rate: 15, fl: ['抹茶', 'Matcha'] },
+  berryice: { ja: 'いちごアイス', en: 'Berry ice', col: '#f1a3b3', kind: 'ice', rate: 15, fl: ['苺', 'Strawberry'] },
+  mangoice: { ja: 'マンゴーアイス', en: 'Mango ice', col: '#f5ae3a', kind: 'ice', rate: 15, fl: ['マンゴー', 'Mango'] },
+  hojiice: { ja: 'ほうじ茶アイス', en: 'Hojicha ice', col: '#b88b63', kind: 'ice', rate: 15, fl: ['ほうじ茶', 'Hojicha'] },
+  iceX: { ja: 'カラーアイス', en: 'Color ice', col: '#f27aa6', kind: 'ice', rate: 15, pick: 1 },
+  creamX: { ja: 'カラークリーム', en: 'Color cream', col: '#f27aa6', kind: 'cream', rate: 16, pick: 1 },
+  jellyX: { ja: 'カラーゼリー', en: 'Color jelly', col: '#9b5cd0', kind: 'jelly', rate: 15, pick: 1 },
+  jellyR: { ja: '苺ゼリー', en: 'Berry jelly', col: '#d6334a', kind: 'jelly', rate: 15, fl: ['苺', 'Strawberry'] },
+  jellyB: { ja: 'ソーダゼリー', en: 'Soda jelly', col: '#47a6df', kind: 'jelly', rate: 15, fl: ['ソーダ', 'Soda'] },
+  melonJ: { ja: 'メロンゼリー', en: 'Melon jelly', col: '#7cc35e', kind: 'jelly', rate: 15, fl: ['メロン', 'Melon'] },
+  coffee: { ja: 'コーヒーゼリー', en: 'Coffee jelly', col: '#3b2415', kind: 'jelly', rate: 15, fl: ['コーヒー', 'Coffee'] },
+  sauceC: { ja: 'チョコソース', en: 'Choco sauce', col: '#3c2117', kind: 'sauce', rate: 7, fl: ['チョコ', 'Chocolate'] },
+  sauceB: { ja: '苺ソース', en: 'Berry sauce', col: '#b81e36', kind: 'sauce', rate: 7, fl: ['苺', 'Strawberry'] },
+  caramel: { ja: 'キャラメル', en: 'Caramel', col: '#b9742b', kind: 'sauce', rate: 7, fl: ['キャラメル', 'Caramel'] },
+  blueS: { ja: 'ベリーソース', en: 'Blueberry sauce', col: '#4a2768', kind: 'sauce', rate: 7, fl: ['ベリー', 'Berry'] },
+  mangoS: { ja: 'マンゴーソース', en: 'Mango sauce', col: '#f29a1d', kind: 'sauce', rate: 7, fl: ['マンゴー', 'Mango'] },
+  milkS: { ja: '練乳', en: 'Condensed milk', col: '#f8f1e2', kind: 'sauce', rate: 7, fl: ['ミルク', 'Milk'] },
+};
+// グラスに貼るフルーツ（断面を見せる）
+const FRUIT = {
+  fStraw: { ja: '切りいちご', en: 'Berry slice', fl: ['苺', 'Strawberry'] },
+  fBanana: { ja: 'バナナ', en: 'Banana', fl: ['バナナ', 'Banana'] },
+  fKiwi: { ja: 'キウイ', en: 'Kiwi', fl: ['キウイ', 'Kiwi'] },
+  fOrange: { ja: 'オレンジ', en: 'Orange', fl: ['オレンジ', 'Orange'] },
+  fMango: { ja: 'マンゴー', en: 'Mango', fl: ['マンゴー', 'Mango'] },
+  fGrape: { ja: 'マスカット', en: 'Muscat', fl: ['マスカット', 'Muscat'] },
+  fPeach: { ja: 'もも', en: 'Peach', fl: ['桃', 'Peach'] },
+  fBlue: { ja: 'ブルーベリー', en: 'Blueberries', fl: ['ベリー', 'Berry'] },
+  fKyoho: { ja: '巨峰', en: 'Kyoho grape', fl: ['ぶどう', 'Grape'] },
+  fPine: { ja: 'パイン', en: 'Pineapple', fl: ['パイン', 'Pineapple'] },
+  fDragon: { ja: 'ドラゴンフルーツ', en: 'Dragon fruit', fl: ['ドラゴンフルーツ', 'Dragon fruit'] },
+};
+// 上に盛る・かざる
+const TOP = {
+  soft: { ja: 'ソフト', en: 'Soft serve', hold: true, fl: ['ミルク', 'Milk'] },
+  scoopV: { ja: 'バニラ', en: 'Vanilla', r: 12.5, col: '#f6ecca', fl: ['バニラ', 'Vanilla'] },
+  scoopC: { ja: 'チョコ', en: 'Choco', r: 12.5, col: '#6e412a', fl: ['チョコ', 'Chocolate'] },
+  scoopM: { ja: '抹茶', en: 'Matcha', r: 12.5, col: '#8fad58', fl: ['抹茶', 'Matcha'] },
+  scoopB: { ja: 'いちご', en: 'Berry', r: 12.5, col: '#f3a7b7', fl: ['苺', 'Strawberry'] },
+  scoopMg: { ja: 'マンゴー', en: 'Mango', r: 12.5, col: '#f6b444', fl: ['マンゴー', 'Mango'] },
+  scoopS: { ja: 'ソーダ', en: 'Soda', r: 12.5, col: '#9fd6ee', fl: ['ソーダ', 'Soda'] },
+  scoopH: { ja: 'ほうじ茶', en: 'Hojicha', r: 12.5, col: '#b88b63', fl: ['ほうじ茶', 'Hojicha'] },
+  scoopX: { ja: 'カラーアイス', en: 'Color scoop', r: 12.5, col: '#f27aa6', pick: 1, fl: null },
+  whipX: { ja: 'カラーホイップ', en: 'Color whip', r: 7, hold: true, pick: 1, fl: null },
+  cubes: { ja: 'ゼリーキューブ', en: 'Jelly cubes', r: 4.5, pick: 1, fl: null },
+  nata: { ja: 'ナタデココ', en: 'Nata de coco', r: 4.5, fl: ['ナタデココ', 'Nata de coco'] },
+  whip: { ja: 'ホイップ', en: 'Whip', r: 7, hold: true, fl: null },
+  strawberry: { ja: 'いちご', en: 'Strawberry', r: 7.5, fl: ['苺', 'Strawberry'] },
+  halfStraw: { ja: '半分いちご', en: 'Half berry', r: 7, fl: ['苺', 'Strawberry'] },
+  cherry: { ja: 'さくらんぼ', en: 'Cherry', r: 5, fl: ['さくらんぼ', 'Cherry'] },
+  rasp: { ja: 'ラズベリー', en: 'Raspberry', r: 4.6, fl: ['ベリー', 'Berry'] },
+  blueberry: { ja: 'ブルーベリー', en: 'Blueberry', r: 3.6, fl: ['ベリー', 'Berry'] },
+  grape: { ja: 'マスカット', en: 'Muscat', r: 5, fl: ['マスカット', 'Muscat'] },
+  melon: { ja: 'メロン', en: 'Melon ball', r: 6.5, fl: ['メロン', 'Melon'] },
+  banana: { ja: 'バナナ', en: 'Banana', r: 7, fl: ['バナナ', 'Banana'] },
+  kiwi: { ja: 'キウイ', en: 'Kiwi', r: 7, fl: ['キウイ', 'Kiwi'] },
+  orangeW: { ja: 'オレンジ', en: 'Orange', r: 8, fl: ['オレンジ', 'Orange'] },
+  peach: { ja: 'もも', en: 'Peach', r: 8, fl: ['桃', 'Peach'] },
+  mangoC: { ja: 'マンゴー角', en: 'Mango cube', r: 5, fl: ['マンゴー', 'Mango'] },
+  kyoho: { ja: '巨峰', en: 'Kyoho grape', r: 5.2, fl: ['ぶどう', 'Grape'] },
+  pine: { ja: 'パイン', en: 'Pineapple', r: 7, stand: 1, fl: ['パイン', 'Pineapple'] },
+  dragon: { ja: 'ドラゴンフルーツ', en: 'Dragon fruit', r: 6, fl: ['ドラゴンフルーツ', 'Dragon fruit'] },
+  wafer: { ja: 'ウエハース', en: 'Wafer', stick: 1, fl: null },
+  pocky: { ja: 'チョコ棒', en: 'Choco stick', stick: 2, fl: ['チョコ', 'Chocolate'] },
+  wcone: { ja: 'コーン', en: 'Waffle cone', stick: 3, fl: null },
+  cookie: { ja: 'クッキー', en: 'Cookie', r: 8, fl: null },
+  macaron: { ja: 'マカロン', en: 'Macaron', r: 8, pick: 1, fl: null },
+  marsh: { ja: 'マシュマロ', en: 'Marshmallow', r: 5, pick: 1, fl: null },
+  plate: { ja: 'チョコ板', en: 'Choco plate', r: 11, fl: ['チョコ', 'Chocolate'] },
+  heart: { ja: 'ハートチョコ', en: 'Heart choco', r: 7, stand: 1, fl: ['チョコ', 'Chocolate'] },
+  heartX: { ja: 'カラーハート', en: 'Color heart', r: 7, stand: 1, pick: 1, fl: null },
+  star: { ja: '星チョコ', en: 'Star choco', r: 7, stand: 1, pick: 1, fl: null },
+  plateX: { ja: 'カラー板', en: 'Color plate', r: 11, pick: 1, fl: null },
+  ribbon: { ja: 'リボン', en: 'Ribbon', r: 6, flat: 1, pick: 1, fl: null },
+  mint: { ja: 'ミント', en: 'Mint', r: 5, flat: 1, fl: null },
+  flower: { ja: 'お花', en: 'Edible flower', r: 5, flat: 1, fl: null },
+  gold: { ja: '金箔', en: 'Gold leaf', scatter: 1, fl: null },
+  pearl: { ja: 'アラザン', en: 'Silver pearls', scatter: 1, fl: null },
+  sprinkle: { ja: 'スプレー', en: 'Sprinkles', scatter: 1, fl: null },
+  // かざる
+  capC: { ja: 'チョコ', en: 'Choco', sauce: '#3c2117', fl: ['チョコ', 'Chocolate'] },
+  capB: { ja: 'いちご', en: 'Berry', sauce: '#c4223b', fl: ['苺', 'Strawberry'] },
+  capK: { ja: 'キャラメル', en: 'Caramel', sauce: '#b8702a', fl: ['キャラメル', 'Caramel'] },
+  capW: { ja: '練乳', en: 'Milk', sauce: '#fbf5e8', fl: ['ミルク', 'Milk'] },
+  capM: { ja: '抹茶', en: 'Matcha', sauce: '#6f9a3c', fl: ['抹茶', 'Matcha'] },
+  capBl: { ja: 'ベリー', en: 'Blueberry', sauce: '#4f2a70', fl: ['ベリー', 'Berry'] },
+  capX: { ja: 'カラーソース', en: 'Color sauce', sauce: '#f27aa6', pick: 1, fl: null },
+  usaW: { ja: 'うさ耳', en: 'Bunny ears', ear: 'usa', fl: null },
+  usaC: { ja: 'コーン耳', en: 'Cone ears', ear: 'usaC', fl: null },
+  kuma: { ja: 'くま耳', en: 'Bear ears', ear: 'kuma', fl: null },
+  neko: { ja: 'ねこ耳', en: 'Cat ears', ear: 'neko', fl: null },
+  hat: { ja: 'コーン帽子', en: 'Cone hat', ear: 'hat', fl: null },
+  eye: { ja: 'チョコの目', en: 'Choco eyes', face: 'eye', fl: null },
+  cheek: { ja: 'ほっぺ', en: 'Blush', face: 'cheek', fl: null },
+  penC: { ja: 'チョコペン', en: 'Choco pen', pen: '#3a2016', fl: null },
+  penW: { ja: 'ホワイト', en: 'White pen', pen: '#fffaf0', fl: null },
+  penP: { ja: 'いちごペン', en: 'Pink pen', pen: '#ef7896', fl: null },
+  penX: { ja: 'カラーペン', en: 'Color pen', pen: '#9b5cd0', pick: 1, fl: null },
+};
+// 色パレット
+const PAL = [['赤', 'Red', '#e8384f', '빨강', '红色'], ['ピンク', 'Pink', '#f27aa6', '핑크', '粉色'], ['オレンジ', 'Orange', '#f39a2e', '주황', '橙色'], ['黄', 'Yellow', '#f6d03c', '노랑', '黄色'], ['黄緑', 'Lime', '#9ccc3e', '연두', '黄绿色'], ['緑', 'Green', '#2f9e57', '초록', '绿色'],
+  ['水色', 'Sky blue', '#5cc6ee', '하늘색', '天蓝色'], ['青', 'Blue', '#3a6fd8', '파랑', '蓝色'], ['紫', 'Purple', '#9b5cd0', '보라', '紫色'], ['ラベンダー', 'Lavender', '#c3a6ec', '라벤더', '薰衣草紫'], ['白', 'White', '#fbf7f0', '하양', '白色'], ['黒', 'Black', '#2b2326', '검정', '黑色']];
+const colName = p => L4(p[0], p[1].toLowerCase(), p[3], p[4]);
+const palCol = () => PAL[S.colI][2];
+const PEN_W = [.2, .42, .78], SAUCE_W = [.6, 1, 1.65];
+const TAB_IN = ['corn', 'granola', 'brownie', 'anko', 'shiratama', 'cream', 'custard', 'panna', 'sponge', 'cheese', 'vanilla', 'choco', 'matcha', 'berryice', 'mangoice', 'hojiice', 'jellyR', 'jellyB', 'melonJ', 'coffee', 'jellyX', 'iceX', 'creamX', 'sauceC', 'sauceB', 'caramel', 'blueS', 'mangoS', 'milkS', 'fStraw', 'fBanana', 'fKiwi', 'fOrange', 'fMango', 'fGrape', 'fPeach', 'fBlue', 'fKyoho', 'fPine', 'fDragon'];
+const TAB_TOP = ['soft', 'scoopV', 'scoopC', 'scoopM', 'scoopB', 'scoopMg', 'scoopS', 'scoopH', 'scoopX', 'whip', 'whipX', 'strawberry', 'halfStraw', 'cherry', 'rasp', 'blueberry', 'grape', 'melon', 'banana', 'kiwi', 'orangeW', 'peach', 'mangoC', 'kyoho', 'pine', 'dragon', 'cubes', 'nata', 'wafer', 'pocky', 'wcone', 'cookie', 'macaron', 'marsh', 'plate', 'plateX', 'heart', 'heartX', 'star', 'ribbon', 'mint', 'flower', 'gold', 'pearl', 'sprinkle'];
+const TAB_DECO = ['capC', 'capB', 'capK', 'capW', 'capM', 'capBl', 'capX', 'usaW', 'usaC', 'kuma', 'neko', 'hat', 'eye', 'cheek', 'penC', 'penW', 'penP', 'penX'];
+const TABS = [TAB_IN, TAB_TOP, TAB_DECO];
+const nameOf = k => { const d = FILL[k] || FRUIT[k] || TOP[k]; return L(d.ja, d.en); };
+
+// ===== 状態 =====
+const S = { colI: 1, penI: 1, row: 1, phase: 'title', tab: 0, sel: 'corn', layers: [], fruits: [], drips: [], tops: [], hist: [], msg: '', msgT: 0, t: 0, pour: null, shelfX: [0, 0, 0], photoT: 0, result: null, hintT: 0, hint: null, seen: {} };
+let seedN = 1;
+const fillTop = () => S.layers.reduce((a, l) => a + l.h, 0);
+function hw(h) { const t = clamp(h / 100, 0, 1); let w = 13 + 24 * Math.pow(t, .95); if (h < 7) w *= .45 + .55 * Math.sqrt(h / 7); return w; }
+const yOf = h => G.botY - h * G.u;
+const SURF_N = 121; let surf = new Float32Array(SURF_N); const surfR = [0, 1, 2].map(() => new Float32Array(SURF_N));
+const ROW_OFF = [6.5, 0, -5], ROW_SC = [.84, 1, 1.1, 1];
+const rowOf = it => it.row !== undefined ? it.row : (TOP[it.k] && TOP[it.k].pen) || it.line ? 3 : 1;
+const DOME = 4;
+function rebuildSurface() {
+  const F = fillTop(), base = Math.min(100, F + 1.5), full = F >= 99.5;
+  for (let r = 0; r < 3; r++) for (let i = 0; i < SURF_N; i++) { const x = i - 60, q = x / hw(100); surfR[r][i] = Math.abs(x) <= hw(base) + 1 ? (full ? 100 + DOME * Math.sqrt(Math.max(0, 1 - q * q)) + .5 + ROW_OFF[r] : base) : -999; }
+  for (const it of S.tops) applyTop(it);
+  for (let i = 0; i < SURF_N; i++) surf[i] = Math.max(surfR[0][i], surfR[1][i], surfR[2][i]);
+}
+const surfAt = (x, row = 1) => surfR[row][clamp(Math.round(x + 60), 0, SURF_N - 1)];
+function snapshot() { return JSON.stringify({ l: S.layers, f: S.fruits, d: S.drips, t: S.tops }); }
+function pushHist() { S.hist.push(snapshot()); if (S.hist.length > 120) S.hist.shift(); }
+function restore(s) { const o = JSON.parse(s); S.layers = o.l; S.fruits = o.f; S.drips = o.d; S.tops = o.t; rebuildSurface(); }
+function clearAll() { S.layers = []; S.fruits = []; S.drips = []; S.tops = []; rebuildSurface(); }
+
+// ===== 音（電子音なし。ノイズを整えた物の音） =====
+let AC = null, NB = null, OUT = null, pourG = null, pourF = null;
+function audioInit() {
+  if (AC) { if (AC.state === 'suspended') AC.resume(); return; }
+  try {
+    AC = new (window.AudioContext || window.webkitAudioContext)();
+    NB = AC.createBuffer(1, AC.sampleRate * 2, AC.sampleRate); const d = NB.getChannelData(0); let b = 0;
+    for (let i = 0; i < d.length; i++) { const w = Math.random() * 2 - 1; b = .96 * b + .04 * w; d[i] = w * .6 + b * 2.4; }
+    const comp = AC.createDynamicsCompressor(); comp.threshold.value = -14; comp.connect(AC.destination);
+    OUT = AC.createGain(); OUT.gain.value = .9; OUT.connect(comp);
+    const rev = AC.createConvolver(), ir = AC.createBuffer(2, AC.sampleRate * .7, AC.sampleRate);
+    for (let c = 0; c < 2; c++) { const x = ir.getChannelData(c); for (let i = 0; i < x.length; i++) x[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / x.length, 3) * .5; }
+    rev.buffer = ir; const rg = AC.createGain(); rg.gain.value = .14; rev.connect(rg); rg.connect(OUT); OUT.rev = rev;
+    const s = AC.createBufferSource(); s.buffer = NB; s.loop = true;
+    pourF = AC.createBiquadFilter(); pourF.type = 'bandpass'; pourF.frequency.value = 500; pourF.Q.value = .8;
+    const lp = AC.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 1600;
+    pourG = AC.createGain(); pourG.gain.value = 0; s.connect(pourF); pourF.connect(lp); lp.connect(pourG); pourG.connect(OUT); s.start();
+  } catch (_) { AC = null; }
+}
+function snd(dur, type, f, v, f2, q, att, delay) {
+  if (!AC) return; const t = AC.currentTime + (delay || 0), s = AC.createBufferSource(); s.buffer = NB;
+  const fl = AC.createBiquadFilter(); fl.type = type; fl.frequency.setValueAtTime(f, t); if (f2) fl.frequency.exponentialRampToValueAtTime(f2, t + dur); fl.Q.value = q || .8;
+  const g = AC.createGain(); g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(v, t + (att || .014)); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+  s.connect(fl); fl.connect(g); g.connect(OUT); g.connect(OUT.rev); s.start(t, Math.random() * 1.5); s.stop(t + dur + .05);
+}
+const SFX = {
+  pick: () => snd(.1, 'bandpass', 800, .12, 500, 1.2, .015),
+  plop: (v = 1) => { snd(.2, 'lowpass', 420, .55 * v, 150, .9, .012); snd(.16, 'bandpass', 260, .3 * v, 0, 2.5, .012); },
+  peta: () => { snd(.14, 'lowpass', 700, .45, 260, .9, .012); snd(.18, 'bandpass', 380, .22, 0, 3, .015); },
+  stick: () => { snd(.12, 'bandpass', 900, .25, 500, 1.5, .012); snd(.2, 'lowpass', 300, .4, 120, .9, .01, .02); },
+  sprinkle: () => { for (let i = 0; i < 14; i++) snd(.05, 'bandpass', 1000 + Math.random() * 500, .07, 0, 2, .01, i * .018); },
+  shutter: () => { snd(.07, 'bandpass', 1400, .5, 900, 1.2, .01); snd(.1, 'bandpass', 1100, .45, 700, 1.2, .012, .09); snd(.25, 'lowpass', 300, .3, 0, .8, .01, .02); },
+  clap: () => { for (let i = 0; i < 30; i++) { const dl = .05 + Math.random() * 1.4 * Math.pow(Math.random(), .6); snd(.09, 'bandpass', 900 + Math.random() * 800, .13 + Math.random() * .1, 0, 1.1, .012, dl); } },
+  swish: () => snd(.3, 'bandpass', 600, .16, 1300, .7, .05),
+};
+function pourSound(on, kind) {
+  if (!AC) return; const t = AC.currentTime;
+  const p = { grain: [1500, .5, .5], balls: [700, .8, .45], cream: [420, .9, .4], ice: [360, .9, .45], sponge: [600, .8, .35], jelly: [300, 1.6, .5], sauce: [260, 2.2, .5], soft: [900, .7, .3], pen: [1200, 1.2, .1] }[kind] || [500, .8, .4];
+  pourF.frequency.setTargetAtTime(p[0], t, .05); pourF.Q.value = p[1];
+  pourG.gain.setTargetAtTime(on ? p[2] : 0, t, on ? .04 : .08);
+}
+
+// ===== 置く・注ぐ =====
+const FULL_MSG = () => L('グラスがいっぱい！ 上に盛ろう', 'The glass is full — decorate the top!');
+const NEED_MSG = () => L('まずグラスを7分目まで満たそう', 'Fill the glass at least 70% first');
+function inGlass(x, y) { const h = (G.botY - y) / G.u; return h > -4 && h < 108 && Math.abs(x - G.cx) / G.u < hw(clamp(h, 0, 100)) + 6; }
+function gotoTop() { setTab(1); }
+function startPour(k, x) {
+  const d = FILL[k], top = fillTop(); if (top >= 99.5) { flash(FULL_MSG()); gotoTop(); return; }
+  pushHist();
+  const last = S.layers[S.layers.length - 1];
+  let layer; if (last && last.k === k && last.col === (d.pick ? palCol() : undefined) && S.t - (last.at || 0) < .6) layer = last; else { layer = { k, h: 0, seed: seedN++, at: S.t }; if (d.pick) layer.col = palCol(); S.layers.push(layer); }
+  S.pour = { k, layer, x: clamp((x - G.cx) / G.u, -hw(top) * .7, hw(top) * .7), t: 0 };
+  pourSound(true, d.kind);
+}
+function pourStep(dt) {
+  const p = S.pour; if (!p) return; const d = FILL[p.k];
+  const top = fillTop(), add = Math.min(d.rate * dt, 100 - top);
+  p.layer.h += add; p.layer.at = S.t; p.t += dt;
+  if (top + add >= 99.9) { endPour(); flash(FULL_MSG()); gotoTop(); }
+}
+function endPour() { if (!S.pour) return; if (S.pour.layer.h < .4) S.layers.splice(S.layers.indexOf(S.pour.layer), 1); S.pour = null; pourSound(false); rebuildSurface(); }
+function placeFruit(k, x) {
+  const top = fillTop(), ux = (x - G.cx) / G.u; if (top < 3) { flash(L('先に何か入れよう', 'Put something in first')); return; }
+  if (Math.abs(ux) > hw(top) - 3) return;
+  pushHist(); S.fruits.push({ k, x: ux, h: Math.max(4, top - 1), r: 6.5 + Math.random(), a: Math.random() * 6.28, seed: seedN++ }); SFX.peta();
+}
+const topReady = () => fillTop() >= 70;
+const pipeW = it => it.k === 'soft' ? 14 : Math.min(9, 6.2 + (it.hgt || 10) * .12);
+function applyTop(it) {
+  const T = TOP[it.k], surf = surfR[Math.min(2, rowOf(it))];
+  if (T.hold) { const r = pipeW(it) + 1; for (let dx = -r; dx <= r; dx++) { const i = Math.round(it.x + dx + 60); if (i < 0 || i >= SURF_N || surf[i] < -500) continue; const f = 1 - (dx / r) ** 2; surf[i] = Math.max(surf[i], it.y + (it.hgt || 10) * Math.pow(f, .7)); } return; }
+  if (!T.r || T.flat || T.stick) return;
+  const r = T.r * (it.s || 1), k = it.k === 'plate' || it.k === 'plateX' ? .5 : it.k === 'cookie' || T.stand || it.k === 'orangeW' || it.k === 'peach' ? 1.3 : .92;
+  for (let dx = -r; dx <= r; dx++) { const i = Math.round(it.x + dx + 60); if (i < 0 || i >= SURF_N || surf[i] < -500) continue; surf[i] = Math.max(surf[i], it.y + Math.sqrt(Math.max(0, r * r - dx * dx)) * k); }
+}
+// アイスなど「顔」にできる丸いもの
+function bodyOf(it) {
+  const b = bodyRaw(it); if (!b) return null; const sc = ROW_SC[rowOf(it)];
+  return { x: b.x, h: it.y + (b.h - it.y) * sc, r: b.r * sc, r0: b.r, row: rowOf(it) };
+}
+function bodyRaw(it) {
+  const T = TOP[it.k]; if (!T) return null;
+  if (T.col) return { x: it.x, h: it.y, r: T.r * it.s };
+  if (it.k === 'whip' || it.k === 'whipX') { const h = it.hgt || 10; return { x: it.x, h: it.y + h * .42, r: clamp(h * .35 + 2, 4, 7.5) }; }
+  if (it.k === 'soft') { const h = it.hgt; return { x: it.x, h: it.y + h * .5, r: Math.max(5, Math.min(11, h * .42)) }; }
+  if (it.k === 'melon' || it.k === 'macaron' || it.k === 'marsh') return { x: it.x, h: it.y, r: T.r };
+  return null;
+}
+function findBody(ux, uh, reach, row) {
+  let best = null, bd = 1e9;
+  for (let i = S.tops.length - 1; i >= 0; i--) { const b = bodyOf(S.tops[i]); if (!b || (row !== undefined && b.row !== row)) continue; const d = Math.hypot(ux - b.x, uh - b.h), sc = d / b.r - b.row * .25; if (d < b.r * reach && sc < bd) { bd = sc; best = { b, i }; } }
+  return best;
+}
+function topUp() { // 盛る前に、足りない分を生クリームで口まで満たす
+  const F = fillTop(); if (F >= 99.5) return;
+  S.layers.push({ k: 'cream', h: 100 - F, seed: seedN++ }); rebuildSurface(); SFX.plop(.8);
+  flash(L('口まで生クリームで満たしたよ', 'Topped up with cream to the rim'));
+}
+function placeTop(k, wx, wy) {
+  const T = TOP[k], x = clamp((wx - G.cx) / G.u, -44, 44);
+  let base = -999; const r = T.r || 6;
+  const row = S.row; const probe = () => { base = -999; for (let dx = -r * .3; dx <= r * .3; dx++) base = Math.max(base, surfAt(x + dx, row)); };
+  probe(); if (base < -500 && Math.abs(x) > hw(100) + 2) { flash(L('グラスの上にのせよう', 'Place it over the glass')); return null; }
+  pushHist(); topUp(); probe();
+  const it = { k, x, y: base + (T.r || 0) * (T.col ? .5 : .38), a: (Math.random() - .5) * .5, s: .94 + Math.random() * .12, seed: seedN++, row }; if (T.pick) it.col = palCol();
+  if (T.hold) { it.y = base - .5; it.hgt = k === 'soft' ? 4 : 3; }
+  if (k === 'cubes' || k === 'nata') it.y = base - .3;
+  if (T.stick) { it.a = (x / 44) * .55 + (Math.random() - .5) * .25; it.y = base - 3; }
+  if (k === 'plate') { it.a = (Math.random() - .5) * .5; it.y = base - 1.5; }
+  if (T.flat) it.y = base;
+  if (k === 'cookie' || T.stand || k === 'orangeW' || k === 'peach') it.y = base + 1;
+  if (k === 'plateX') { it.a = (Math.random() - .5) * .5; it.y = base - 1.5; }
+  if (T.scatter) { it.dots = []; const R = rng(it.seed); const n = k === 'gold' ? 7 : k === 'pearl' ? 22 : 28; for (let i = 0; i < n; i++) { const dx = (R() - .5) * (k === 'gold' ? 22 : 26); it.dots.push([x + dx, surfAt(x + dx, row) + R() * 1.2 - .3, R() * 6.28, Math.floor(R() * 5), .7 + R() * .6]); } SFX.sprinkle(); }
+  S.tops.push(it); applyTop(it);
+  if (!T.hold && !T.scatter) (T.stick ? SFX.stick : T.flat ? SFX.peta : SFX.plop)();
+  return it;
+}
+// 耳：いちばん近いアイスのふちに、外向きにさす
+function placeEar(k, wx, wy) {
+  const ux = (wx - G.cx) / G.u, uh = (G.botY - wy) / G.u, T = TOP[k];
+  const f = findBody(ux, uh, 2.2, S.row);
+  pushHist();
+  if (f) {
+    const b = f.b; let a = Math.atan2(uh - b.h, ux - b.x);
+    if (T.ear === 'hat') a = Math.PI / 2 + clamp(a - Math.PI / 2, -.6, .6);
+    else a = clamp(a, .12, Math.PI - .12);
+    const it = { k, x: b.x, h: b.h, a, br: b.r0, seed: seedN++, row: b.row };
+    if (T.ear === 'hat') S.tops.push(it); else S.tops.splice(f.i, 0, it);
+  } else {
+    const base = surfAt(ux); if (base < -500) { S.hist.pop(); flash(L('アイスの近くをタップしよう', 'Tap near a scoop')); return; }
+    S.tops.push({ k, x: ux, h: base - 6, a: Math.PI / 2, br: 8, seed: seedN++, row: S.row });
+  }
+  T.ear === 'kuma' ? SFX.peta() : SFX.stick();
+}
+function placeFace(k, wx, wy) { const x = (wx - G.cx) / G.u, y = (G.botY - wy) / G.u; pushHist(); S.tops.push({ k, x, y, a: (Math.random() - .5) * .3, seed: seedN++, row: S.row }); SFX.peta(); }
+function flash(t) { S.msg = t; S.msgT = 1.8; }
+
+// ===== 入力 =====
+const ptr = { down: false, x: 0, y: 0, id: -1, mode: null, item: null, path: null, sx0: 0, sy0: 0, scroll: false };
+function shelfInfo() { const items = TABS[S.tab], cols = Math.ceil(items.length / ROWS), span = cols * CELL; const ox = span < W ? (W - span) / 2 : 6; return { items, cols, ox, max: Math.max(0, span + 12 - W) }; }
+function shelfHit(x, y) {
+  const top = H - SHELF_H; if (y < top) return null;
+  if (y < top + 34) return { tab: clamp(Math.floor(x / (W / 3)), 0, 2) };
+  const { items, cols, ox } = shelfInfo();
+  const cx = Math.floor((x - ox + S.shelfX[S.tab]) / CELL), cy = Math.floor((y - top - 38) / CELL);
+  if (cy < 0 || cy >= ROWS || cx < 0 || cx >= cols) return null; const i = cy * cols + cx; return i < items.length ? { item: items[i] } : null;
+}
+function setTab(t) {
+  if (S.tab !== t) { S.tab = t; S.sel = TABS[t][0]; ZM.z = 1; ZM.px = ZM.py = 0; }
+  if (!S.seen[t]) { S.seen[t] = 1; S.hint = t; S.hintT = 4.5; }
+}
+function zoomRects() { const r = rowRects()[2], y = r.y - 2, x = Math.max(r.x + r.w + 14, W - 92); return [{ x, y, w: 38, h: 36, f: 1 / 1.6, t: '－' }, { x: x + 44, y, w: 38, h: 36, f: 1.6, t: '＋' }]; }
+function drawZoomBtns() {
+  for (const b of zoomRects()) { const off = b.f < 1 && ZM.z <= 1.001; ctx.fillStyle = off ? 'rgba(30,18,10,.45)' : 'rgba(30,18,10,.8)'; ctx.beginPath(); ctx.roundRect(b.x, b.y, b.w, b.h, 18); ctx.fill();
+    ctx.fillStyle = off ? 'rgba(232,212,184,.35)' : '#f7ead6'; ctx.font = `900 20px ${UI}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(b.t, b.x + b.w / 2, b.y + b.h / 2 + 1); }
+  if (ZM.z > 1.001) { ctx.fillStyle = 'rgba(30,18,10,.7)'; ctx.font = `700 11px ${UI}`; const t = L('2本指で動かせる', 'Two fingers to move'), w = ctx.measureText(t).width + 18, r = zoomRects()[0];
+    const cx = Math.min(W - w / 2 - 6, r.x + 41); ctx.beginPath(); ctx.roundRect(cx - w / 2, r.y - 26, w, 20, 10); ctx.fill(); ctx.fillStyle = '#f2dcc0'; ctx.fillText(t, cx, r.y - 16); }
+}
+const isPick = k => !!((FILL[k] && FILL[k].pick) || (TOP[k] && TOP[k].pick));
+const isStroke = k => !!(TOP[k] && (TOP[k].pen || TOP[k].sauce));
+function colorRects() { const n = PAL.length, sz = 24, gap = 4, wTot = n * (sz + gap) - gap, x0 = (W - wTot) / 2, y = H - SHELF_H - (S.tab === 0 ? 40 : 84);
+  return PAL.map((p, i) => ({ x: x0 + i * (sz + gap), y, w: sz, h: sz, i })); }
+function drawColorStrip() {
+  const R = colorRects(); ctx.fillStyle = 'rgba(30,18,10,.78)'; ctx.beginPath(); ctx.roundRect(R[0].x - 6, R[0].y - 5, R[R.length - 1].x + 30 - R[0].x, 34, 17); ctx.fill();
+  R.forEach(r => { const on = r.i === S.colI; ctx.fillStyle = PAL[r.i][2]; ctx.beginPath(); ctx.arc(r.x + 12, r.y + 12, on ? 11 : 9, 0, 7); ctx.fill();
+    ctx.strokeStyle = on ? '#fff6e6' : 'rgba(255,255,255,.25)'; ctx.lineWidth = on ? 2.5 : 1; ctx.stroke(); });
+}
+function penRects() { const y = H - SHELF_H - 42; return [0, 1, 2].map(i => ({ x: 6 + i * 28, y, w: 26, h: 32, i })); }
+function drawPenBtns() {
+  const R = penRects(); ctx.fillStyle = 'rgba(30,18,10,.78)'; ctx.beginPath(); ctx.roundRect(R[0].x - 3, R[0].y - 4, 90, 40, 18); ctx.fill();
+  R.forEach(r => { const on = r.i === S.penI; if (on) { ctx.fillStyle = '#f7ead6'; ctx.beginPath(); ctx.roundRect(r.x, r.y, r.w, r.h, 13); ctx.fill(); }
+    ctx.fillStyle = on ? '#4a2e1c' : '#e8d4b8'; ctx.beginPath(); ctx.arc(r.x + r.w / 2, r.y + r.h / 2, [2, 3.6, 6][r.i], 0, 7); ctx.fill(); });
+}
+function rowRects() { const w = 64, y = H - SHELF_H - 42, x0 = W / 2 - w * 1.5; return [0, 1, 2].map(i => ({ x: x0 + i * w, y, w, h: 32 })); }
+function drawRowPicker() {
+  const R = rowRects(), names = [L('奥', 'Back'), L('まん中', 'Middle'), L('手前', 'Front')];
+  ctx.fillStyle = 'rgba(30,18,10,.78)'; ctx.beginPath(); ctx.roundRect(R[0].x - 4, R[0].y - 4, R[2].x + R[2].w - R[0].x + 8, 40, 20); ctx.fill();
+  R.forEach((r, i) => { if (S.row === i) { ctx.fillStyle = '#f7ead6'; ctx.beginPath(); ctx.roundRect(r.x, r.y, r.w, r.h, 16); ctx.fill(); }
+    ctx.fillStyle = S.row === i ? '#4a2e1c' : '#e8d4b8'; ctx.font = `700 13px ${UI}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(names[i], r.x + r.w / 2, r.y + r.h / 2 + 1); });
+}
+const touches = new Map(); let pinch = null;
+function cancelPtr() {
+  if (!ptr.down) return; pourSound(false);
+  if (ptr.histLen !== undefined && S.hist.length > ptr.histLen) { const snap = S.hist[ptr.histLen]; S.hist.length = ptr.histLen; restore(snap); }
+  ptr.down = false; ptr.mode = null; ptr.item = null;
+}
+cv.addEventListener('pointerdown', e => {
+  touches.set(e.pointerId, [e.clientX, e.clientY]);
+  if (touches.size === 2 && S.phase === 'make' && S.tab === 2) {
+    cancelPtr(); const [a, b] = [...touches.values()];
+    pinch = { d0: Math.max(20, Math.hypot(a[0] - b[0], a[1] - b[1])), z0: ZM.z, m0: [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], px0: ZM.px, py0: ZM.py };
+  }
+});
+cv.addEventListener('pointermove', e => {
+  if (!touches.has(e.pointerId)) return; touches.set(e.pointerId, [e.clientX, e.clientY]);
+  if (pinch && touches.size >= 2) { const [a, b] = [...touches.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]), m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+    ZM.z = clamp(pinch.z0 * d / pinch.d0, 1, 4); ZM.px = pinch.px0 - (m[0] - pinch.m0[0]) / V.s; ZM.py = pinch.py0 - (m[1] - pinch.m0[1]) / V.s; clampPan(); }
+});
+const tEnd = e => { touches.delete(e.pointerId); if (pinch && touches.size === 0) { pinch = null; if (ZM.z <= 1.02) { ZM.z = 1; } } };
+cv.addEventListener('pointerup', tEnd); cv.addEventListener('pointercancel', tEnd);
+cv.addEventListener('pointerdown', e => {
+  audioInit(); if (pinch || ptr.down || S.phase !== 'make') return;
+  const inR = r => e.clientX >= r.x - 3 && e.clientX <= r.x + r.w + 3 && e.clientY >= r.y - 4 && e.clientY <= r.y + r.h + 4;
+  if (isPick(S.sel)) { const cb = colorRects().find(inR); if (cb) { S.colI = cb.i; SFX.pick(); return; } }
+  if (S.tab === 2 && isStroke(S.sel)) { const pb = penRects().find(inR); if (pb) { S.penI = pb.i; SFX.pick(); return; } }
+  if (S.tab === 2) { const zb = zoomRects().find(r => e.clientX >= r.x - 3 && e.clientX <= r.x + r.w + 3 && e.clientY >= r.y - 4 && e.clientY <= r.y + r.h + 4); if (zb) { zoomBy(zb.f); SFX.pick(); return; } }
+  if (S.tab >= 1) { const hit = rowRects().findIndex(r => e.clientX >= r.x - 4 && e.clientX <= r.x + r.w + 4 && e.clientY >= r.y - 6 && e.clientY <= r.y + r.h + 6); if (hit >= 0) { S.row = hit; S.rowT = 1.6; SFX.pick(); return; } }
+  ptr.down = true; ptr.histLen = S.hist.length; ptr.id = e.pointerId; ptr.x = ptr.sx0 = e.clientX; ptr.y = ptr.sy0 = e.clientY; ptr.mode = null; ptr.scroll = false; ptr.item = null;
+  try { cv.setPointerCapture(e.pointerId); } catch (_) { }
+  if (e.clientY > H - SHELF_H) { ptr.mode = 'shelf'; ptr.hit = shelfHit(e.clientX, e.clientY); ptr.scroll0 = S.shelfX[S.tab]; return; }
+  if (S.hintT > 0) S.hintT = Math.min(S.hintT, .4);
+  const [wx, wy] = toWorld(e.clientX, e.clientY), k = S.sel, T = TOP[k];
+  if (FILL[k]) { if (inGlass(wx, wy) || wy < G.rimY) { startPour(k, wx); ptr.mode = 'pour'; } }
+  else if (FRUIT[k]) { if (inGlass(wx, wy)) placeFruit(k, wx); }
+  else if (T.sauce) {
+    const ux = (wx - G.cx) / G.u, uh = (G.botY - wy) / G.u;
+    pushHist();
+    const mul = SAUCE_W[S.penI], it = { k, line: [[ux, uh, 1.25 * mul]], mul, seed: seedN++, row: S.row }; if (T.pick) it.col = palCol(); S.tops.push(it);
+    ptr.mode = 'sauce0'; ptr.item = it; ptr.body = findBody(ux, uh, 1, S.row); ptr.t0 = S.t; ptr.tm = S.t; pourSound(true, 'pen');
+  }
+  else if (T.ear) placeEar(k, wx, wy);
+  else if (T.face) placeFace(k, wx, wy);
+  else if (T.pen) { pushHist(); const it = { k, pts: [[(wx - G.cx) / G.u, (G.botY - wy) / G.u]], w: PEN_W[S.penI], seed: seedN++, row: S.row }; if (T.pick) it.col = palCol(); S.tops.push(it); ptr.mode = 'pen'; ptr.item = it; pourSound(true, 'pen'); }
+  else { const it = placeTop(k, wx, wy); if (it && T.hold) { ptr.mode = 'soft'; ptr.item = it; pourSound(true, 'soft'); } }
+});
+cv.addEventListener('pointermove', e => {
+  if (pinch || !ptr.down || e.pointerId !== ptr.id) return; ptr.x = e.clientX; ptr.y = e.clientY;
+  if (ptr.mode === 'shelf') { const dx = e.clientX - ptr.sx0; if (Math.abs(dx) > 8) ptr.scroll = true; if (ptr.scroll) S.shelfX[S.tab] = clamp(ptr.scroll0 - dx, 0, shelfInfo().max); return; }
+  const [wx, wy] = toWorld(e.clientX, e.clientY), ux = clamp((wx - G.cx) / G.u, -48, 48), uh = (G.botY - wy) / G.u;
+  if (ptr.mode === 'pour' && S.pour) S.pour.x = clamp(ux, -hw(fillTop()) * .7, hw(fillTop()) * .7);
+  // ソース：指の通りに線をかける
+  if (ptr.mode === 'sauce0' && Math.hypot(e.clientX - ptr.sx0, e.clientY - ptr.sy0) > 7) ptr.mode = 'line';
+  if (ptr.mode === 'line' && ptr.item) { const p = ptr.item.line, l = p[p.length - 1], d = Math.hypot(ux - l[0], uh - l[1]); if (d > .45) { p.push([ux, uh, clamp(1.45 - d * .05, 1, 1.45) * (ptr.item.mul || 1)]); ptr.tm = S.t; } }
+  if (ptr.mode === 'pen' && ptr.item) { const p = ptr.item.pts, l = p[p.length - 1]; if (Math.hypot(ux - l[0], uh - l[1]) > .35) p.push([ux, uh]); }
+});
+const up = e => {
+  if (pinch || e.pointerId !== ptr.id || !ptr.down) return; ptr.down = false;
+  if (ptr.mode === 'shelf' && !ptr.scroll && ptr.hit) {
+    if (ptr.hit.tab !== undefined) { setTab(ptr.hit.tab); SFX.pick(); }
+    else if (ptr.hit.item) { S.sel = ptr.hit.item; SFX.pick(); }
+  }
+  if (ptr.mode === 'pour') endPour();
+  if (ptr.mode === 'soft') { pourSound(false); rebuildSurface(); SFX.plop(.6); }
+  if (ptr.mode === 'cap' || ptr.mode === 'line' || ptr.mode === 'sauce0') pourSound(false);
+  if (ptr.mode === 'pen') { pourSound(false); if (ptr.item.pts.length === 1) ptr.item.pts.push([ptr.item.pts[0][0] + .05, ptr.item.pts[0][1]]); }
+  ptr.mode = null; ptr.item = null;
+};
+cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+
+// ===== 描画：中の層 =====
+function boundary(l, x, h) {
+  const d = FILL[l.k], R = l.seed * 13.7;
+  const amp = { grain: 1.6, balls: 1.8, ice: 1.4, cream: .8, sponge: .6, jelly: .15, sauce: .35 }[d.kind];
+  const w = hw(h), q = x / Math.max(w, 1);
+  return h - 1.6 * (1 - q * q) + amp * (Math.sin(x * .55 + R) * .6 + Math.sin(x * 1.3 + R * 2.1) * .35 + Math.sin(x * 2.9 + R * .7) * .2);
+}
+function glassPath(c, inset, keep) {
+  if (!keep) c.beginPath(); c.moveTo(G.cx - (hw(0) - inset) * G.u, yOf(0)); const N = 40;
+  for (let i = 0; i <= N; i++) { const h = 100 * i / N; c.lineTo(G.cx - (hw(h) - inset) * G.u, yOf(h)); }
+  for (let i = N; i >= 0; i--) { const h = 100 * i / N; c.lineTo(G.cx + (hw(h) - inset) * G.u, yOf(h)); }
+  c.closePath();
+}
+function layerTex(c, l, h0, h1) {
+  const d = FILL[l.k], col = hex(l.col || d.col), R = rng(l.seed), u = G.u, kind = d.kind;
+  const y0 = yOf(h1) - 4 * u, y1 = yOf(h0) + 3 * u, xl = G.cx - 40 * u, xr = G.cx + 40 * u;
+  if (kind === 'grain') {
+    const n = Math.floor((h1 - h0) * 9) + 6;
+    for (let i = 0; i < n; i++) {
+      const x = lerp(xl, xr, R()), y = lerp(y0, y1, R()), s = (l.k === 'brownie' ? 3.4 : l.k === 'anko' ? 1.6 : 2.6) * u * (.6 + R() * .7), a = R() * 6.28, k = .78 + R() * .4;
+      c.save(); c.translate(x, y); c.rotate(a); c.fillStyle = rgb(col, k); c.beginPath();
+      if (l.k === 'anko') c.ellipse(0, 0, s, s * .7, 0, 0, 7);
+      else for (let j = 0; j < 6; j++) { const aa = j / 6 * 6.28, rr = s * (.6 + R() * .5); c.lineTo(Math.cos(aa) * rr, Math.sin(aa) * rr * .6); }
+      c.closePath(); c.fill(); c.strokeStyle = rgb(col, 1.3, .5); c.lineWidth = .6; c.stroke(); c.restore();
+    }
+  } else if (kind === 'balls') {
+    for (let i = 0; i < (h1 - h0) * 1.1 + 3; i++) { const x = lerp(xl, xr, R()), y = lerp(y0 + 3 * u, y1, R()), r = (2.8 + R() * .8) * u;
+      const g = c.createRadialGradient(x - r * .35, y - r * .4, r * .1, x, y, r); g.addColorStop(0, '#ffffff'); g.addColorStop(.7, '#f1e9da'); g.addColorStop(1, '#d6cbb6');
+      c.fillStyle = g; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); }
+  } else if (kind === 'ice') {
+    for (let i = 0; i < 7; i++) { const x = lerp(xl, xr, R()), y = lerp(y0 + 2 * u, y1, R()), r = (5 + R() * 6) * u;
+      c.strokeStyle = rgb(col, 1.12, .55); c.lineWidth = 1.2; c.beginPath(); c.arc(x, y, r, Math.PI * 1.1, Math.PI * 1.9); c.stroke();
+      c.strokeStyle = rgb(col, .85, .35); c.beginPath(); c.arc(x, y + 1.5, r, Math.PI * 1.1, Math.PI * 1.9); c.stroke(); }
+    for (let i = 0; i < 26; i++) { c.fillStyle = rgb(col, 1.15, .5); c.fillRect(lerp(xl, xr, R()), lerp(y0, y1, R()), 1.2, 1.2); }
+    if (l.k === 'vanilla') for (let i = 0; i < 20; i++) { c.fillStyle = 'rgba(40,25,10,.55)'; c.fillRect(lerp(xl, xr, R()), lerp(y0, y1, R()), .9, .9); }
+  } else if (kind === 'cream') {
+    for (let i = 0; i < 5; i++) { const y = lerp(y0 + 3 * u, y1, R()); c.strokeStyle = rgb(col, .93, .5); c.lineWidth = 1; c.beginPath();
+      for (let x = xl; x <= xr; x += 4) c.lineTo(x, y + Math.sin(x * .05 + i) * 2 * u * R()); c.stroke(); }
+  } else if (kind === 'sponge') {
+    for (let i = 0; i < (h1 - h0) * 6; i++) { c.fillStyle = rgb(col, .8, .6); c.beginPath(); c.ellipse(lerp(xl, xr, R()), lerp(y0 + 2 * u, y1, R()), (.4 + R()) * u, (.3 + R() * .6) * u, 0, 0, 7); c.fill(); }
+    if (l.k === 'cheese') { c.fillStyle = '#b98543'; c.fillRect(xl, y1 - 3 * u - 2.2 * u, xr - xl, 2.2 * u); }
+  } else if (kind === 'jelly') {
+    const g = c.createLinearGradient(0, y0, 0, y1); g.addColorStop(0, rgb(col, 1.25, .5)); g.addColorStop(.25, rgb(col, 1, 0)); g.addColorStop(1, rgb(col, .65, .55));
+    c.fillStyle = g; c.fillRect(xl, y0, xr - xl, y1 - y0);
+    if (l.k === 'coffee') for (let i = 0; i < (h1 - h0) * .8; i++) { const x = lerp(xl, xr, R()), y = lerp(y0 + 3 * u, y1, R()), s = 3.4 * u; c.strokeStyle = 'rgba(255,220,180,.25)'; c.lineWidth = 1; c.strokeRect(x, y, s, s); c.fillStyle = 'rgba(255,230,200,.18)'; c.fillRect(x + .5, y + .5, s * .3, s * .3); }
+    else for (let i = 0; i < (h1 - h0) * 1.5; i++) { c.strokeStyle = 'rgba(255,255,255,.45)'; c.lineWidth = .8; c.beginPath(); c.arc(lerp(xl, xr, R()), lerp(y0 + 3 * u, y1, R()), (.4 + R() * .8) * u, 0, 7); c.stroke(); }
+  } else if (kind === 'sauce') {
+    const g = c.createLinearGradient(0, y0, 0, y1); g.addColorStop(0, rgb(col, 1.5, .55)); g.addColorStop(.4, rgb(col, 1, 0)); c.fillStyle = g; c.fillRect(xl, y0, xr - xl, y1 - y0);
+  }
+}
+// グラスに貼ったフルーツ（断面）
+function drawFruitSlice(c, k, x, y, r, a) {
+  c.save(); c.translate(x, y); c.rotate(a);
+  if (k === 'fStraw') {
+    c.fillStyle = '#d9273d'; c.beginPath(); c.moveTo(0, r * 1.1); c.bezierCurveTo(r * 1.2, r * .2, r * .9, -r * 1.1, 0, -r * .8); c.bezierCurveTo(-r * .9, -r * 1.1, -r * 1.2, r * .2, 0, r * 1.1); c.fill();
+    c.fillStyle = '#f6b5b8'; c.beginPath(); c.moveTo(0, r * .7); c.bezierCurveTo(r * .65, r * .1, r * .5, -r * .65, 0, -r * .45); c.bezierCurveTo(-r * .5, -r * .65, -r * .65, r * .1, 0, r * .7); c.fill();
+    c.strokeStyle = 'rgba(255,240,240,.8)'; c.lineWidth = .8; c.beginPath(); c.moveTo(0, r * .6); c.lineTo(0, -r * .4); c.stroke();
+  } else if (k === 'fBanana') {
+    c.fillStyle = '#f7e6a6'; c.beginPath(); c.arc(0, 0, r, 0, 7); c.fill(); c.strokeStyle = '#e6c766'; c.lineWidth = 1.4; c.stroke();
+    c.fillStyle = 'rgba(150,110,40,.6)'; for (let i = 0; i < 3; i++) { const aa = i * 2.09; c.beginPath(); c.arc(Math.cos(aa) * r * .18, Math.sin(aa) * r * .18, r * .09, 0, 7); c.fill(); }
+  } else if (k === 'fKiwi') {
+    c.fillStyle = '#7a5a2e'; c.beginPath(); c.arc(0, 0, r, 0, 7); c.fill(); c.fillStyle = '#8cc63f'; c.beginPath(); c.arc(0, 0, r * .9, 0, 7); c.fill();
+    c.fillStyle = '#f3f6d8'; c.beginPath(); c.arc(0, 0, r * .3, 0, 7); c.fill(); c.fillStyle = '#1d1a12';
+    for (let i = 0; i < 14; i++) { const aa = i / 14 * 6.28; c.beginPath(); c.ellipse(Math.cos(aa) * r * .45, Math.sin(aa) * r * .45, r * .05, r * .09, aa, 0, 7); c.fill(); }
+  } else if (k === 'fOrange') {
+    c.fillStyle = '#f08a1c'; c.beginPath(); c.arc(0, 0, r, 0, 7); c.fill(); c.fillStyle = '#fbe9c8'; c.beginPath(); c.arc(0, 0, r * .9, 0, 7); c.fill();
+    for (let i = 0; i < 9; i++) { const a0 = i / 9 * 6.28 + .05, a1 = (i + 1) / 9 * 6.28 - .05; c.fillStyle = '#f7a634'; c.beginPath(); c.moveTo(0, 0); c.arc(0, 0, r * .84, a0, a1); c.closePath(); c.fill(); }
+  } else if (k === 'fMango') {
+    const g = c.createLinearGradient(-r, -r, r, r); g.addColorStop(0, '#ffc85a'); g.addColorStop(1, '#ee8f1c'); c.fillStyle = g; c.beginPath(); c.roundRect(-r * .8, -r * .8, r * 1.6, r * 1.6, r * .3); c.fill();
+    c.strokeStyle = 'rgba(255,240,200,.5)'; c.lineWidth = .8; for (let i = -1; i <= 1; i++) { c.beginPath(); c.moveTo(i * r * .4, -r * .7); c.lineTo(i * r * .4 + r * .1, r * .7); c.stroke(); }
+  } else if (k === 'fGrape') {
+    c.fillStyle = '#a6c94e'; c.beginPath(); c.ellipse(0, 0, r * .75, r, 0, 0, 7); c.fill(); c.fillStyle = '#d6eb9a'; c.beginPath(); c.ellipse(0, 0, r * .55, r * .82, 0, 0, 7); c.fill();
+    c.strokeStyle = 'rgba(140,170,60,.6)'; c.lineWidth = .7; c.beginPath(); c.moveTo(0, -r * .6); c.lineTo(0, r * .6); c.stroke();
+  } else if (k === 'fPeach') {
+    c.rotate(.4); const g = c.createLinearGradient(0, -r, 0, r); g.addColorStop(0, '#f27a72'); g.addColorStop(.25, '#fbc0a0'); g.addColorStop(1, '#fde2b8');
+    c.fillStyle = g; c.beginPath(); c.arc(0, r * .55, r * 1.15, Math.PI * 1.15, Math.PI * 1.85); c.arc(0, r * 1.1, r * 1.0, Math.PI * 1.8, Math.PI * 1.2, true); c.closePath(); c.fill();
+  } else if (k === 'fBlue') {
+    for (const [dx, dy] of [[-r * .45, r * .2], [r * .45, r * .25], [0, -r * .35]]) { const g = c.createRadialGradient(dx - r * .15, dy - r * .15, .5, dx, dy, r * .45); g.addColorStop(0, '#7383cf'); g.addColorStop(1, '#202452'); c.fillStyle = g; c.beginPath(); c.arc(dx, dy, r * .45, 0, 7); c.fill(); }
+  }
+  else if (k === 'fKyoho') { c.fillStyle = '#4a1f52'; c.beginPath(); c.ellipse(0, 0, r * .85, r, 0, 0, 7); c.fill(); c.fillStyle = '#c9dc9c'; c.beginPath(); c.ellipse(0, 0, r * .68, r * .82, 0, 0, 7); c.fill(); c.lineWidth = r * .12; c.strokeStyle = 'rgba(140,70,140,.35)'; c.stroke(); }
+  else if (k === 'fPine') { c.beginPath(); c.moveTo(0, -r); c.lineTo(r, r * .7); c.lineTo(-r, r * .7); c.closePath(); const g = c.createLinearGradient(0, -r, 0, r); g.addColorStop(0, '#fff3a6'); g.addColorStop(1, '#f2c230'); c.fillStyle = g; c.fill(); c.fillStyle = '#e0a020'; c.fillRect(-r, r * .6, r * 2, r * .18); c.strokeStyle = 'rgba(200,150,30,.4)'; c.lineWidth = .7; for (let i = -2; i <= 2; i++) { c.beginPath(); c.moveTo(0, -r * .85); c.lineTo(i * r * .4, r * .6); c.stroke(); } }
+  else if (k === 'fDragon') { c.fillStyle = '#e03a8c'; c.beginPath(); c.arc(0, 0, r, 0, 7); c.fill(); c.fillStyle = '#f05aa6'; c.beginPath(); c.arc(0, 0, r * .9, 0, 7); c.fill(); c.fillStyle = '#1a0a10'; for (let i = 0; i < 22; i++) { const a = i * 2.4, d = r * .8 * Math.sqrt((i + .5) / 22); c.beginPath(); c.ellipse(Math.cos(a) * d, Math.sin(a) * d, r * .04, r * .07, a, 0, 7); c.fill(); } }
+  c.fillStyle = 'rgba(255,255,255,.28)'; c.beginPath(); c.ellipse(-r * .3, -r * .35, r * .35, r * .18, -.5, 0, 7); c.fill();
+  c.restore();
+}
+
+// ===== 描画：上に盛るもの =====
+function shadowUnder(c, w, h) { const g = c.createRadialGradient(0, 0, 0, 0, 0, w); g.addColorStop(0, 'rgba(60,30,10,.28)'); g.addColorStop(1, 'rgba(60,30,10,0)'); c.save(); c.scale(1, h / w); c.fillStyle = g; c.beginPath(); c.arc(0, 0, w, 0, 7); c.fill(); c.restore(); }
+function drawScoop(c, r, col, R, k) {
+  // 接地のかげ
+  c.save(); c.translate(0, r * .62); shadowUnder(c, r * 1.05, r * .3); c.restore();
+  // すそのフリル（ディッシャーで盛った跡）
+  c.fillStyle = rgb(col, .9); c.beginPath();
+  for (let i = 0; i <= 36; i++) { const a = Math.PI * (.05 + .9 * i / 36), rr = r * (1.02 + .07 * Math.sin(i * 1.9 + R() * 2)); c.lineTo(Math.cos(a) * rr, Math.sin(a) * rr * .72 + r * .08); }
+  c.closePath(); c.fill();
+  const g = c.createRadialGradient(-r * .38, -r * .45, r * .08, 0, 0, r * 1.05); g.addColorStop(0, rgb(col, 1.2)); g.addColorStop(.55, rgb(col)); g.addColorStop(1, rgb(col, .76));
+  c.fillStyle = g; c.beginPath();
+  for (let i = 0; i <= 40; i++) { const a = i / 40 * 6.28, rr = r * (1 + .025 * Math.sin(a * 7 + 1) + .015 * Math.sin(a * 13)); c.lineTo(Math.cos(a) * rr, Math.sin(a) * rr * .93); }
+  c.fill();
+  // 盛った筋
+  c.lineCap = 'round'; for (let i = 0; i < 3; i++) { const yy = r * (-.1 + i * .25), w = r * (.85 - i * .12); c.strokeStyle = rgb(col, 1.12, .55); c.lineWidth = Math.max(1, r * .06); c.beginPath(); c.arc(0, yy - r * .35, w, Math.PI * .22, Math.PI * .78); c.stroke(); c.strokeStyle = rgb(col, .82, .3); c.beginPath(); c.arc(0, yy - r * .33, w, Math.PI * .25, Math.PI * .75); c.stroke(); }
+  if (k === 'scoopV') for (let i = 0; i < 14; i++) { c.fillStyle = 'rgba(50,30,10,.6)'; c.beginPath(); c.arc((R() - .5) * r * 1.5, (R() - .5) * r * 1.4, Math.max(.6, r * .035), 0, 7); c.fill(); }
+  if (k === 'scoopB') for (let i = 0; i < 6; i++) { c.fillStyle = 'rgba(200,40,70,.55)'; c.beginPath(); c.ellipse((R() - .5) * r * 1.4, (R() - .5) * r * 1.3, r * .09, r * .05, R() * 3, 0, 7); c.fill(); }
+  if (k === 'scoopS') for (let i = 0; i < 10; i++) { c.fillStyle = 'rgba(255,255,255,.7)'; c.beginPath(); c.arc((R() - .5) * r * 1.4, (R() - .5) * r * 1.3, r * .045, 0, 7); c.fill(); }
+  if (k === 'scoopC') for (let i = 0; i < 6; i++) { c.fillStyle = 'rgba(30,15,8,.7)'; c.fillRect((R() - .5) * r * 1.4, (R() - .5) * r * 1.3, r * .09, r * .06); }
+  // つや
+  c.fillStyle = 'rgba(255,255,255,.42)'; c.beginPath(); c.ellipse(-r * .38, -r * .5, r * .3, r * .14, -.55, 0, 7); c.fill();
+  c.fillStyle = 'rgba(255,255,255,.25)'; c.beginPath(); c.arc(-r * .12, -r * .68, r * .06, 0, 7); c.fill();
+}
+// 絞り出し：ソフトクリーム（なめらか）とホイップ（星口金の筋）
+function drawPiped(c, hgt, baseW, col, ridged) {
+  const u = G.u, n = Math.max(2, Math.round(hgt / (ridged ? 3.4 : 5.6))), step = hgt / n;
+  const light = col ? rgb(col, 1.16) : '#fffdf8', mid = col ? rgb(col) : '#f6efe2', dark = col ? rgb(col, .8) : '#d8c9ae', crease = col ? rgb(col, .55, .32) : 'rgba(140,115,85,.28)';
+  c.save(); c.translate(0, 1.2 * u); shadowUnder(c, baseW * 1.05 * u, baseW * .26 * u); c.restore();
+  let wTop = baseW, thTop = 2;
+  for (let i = 0; i < n; i++) {
+    const t = i / n, w = baseW * (1 - Math.pow(t, 1.25) * .82) * u, cy = -(i + .5) * step * u, th = step * (ridged ? .78 : .9) * u, xo = Math.sin(i * 2.1) * .6 * u * (1 - t), tilt = (i % 2 ? 1 : -1) * (ridged ? .05 : .09);
+    wTop = w; thTop = th;
+    c.fillStyle = crease; c.beginPath(); c.ellipse(xo, cy + th * .55, w * .95, th * .45, tilt, 0, 7); c.fill();
+    const body = () => { c.beginPath(); c.ellipse(xo, cy, w, th, tilt, 0, 7); };
+    let g = c.createLinearGradient(xo - w, 0, xo + w, 0); g.addColorStop(0, dark); g.addColorStop(.3, light); g.addColorStop(.62, mid); g.addColorStop(1, dark);
+    body(); c.fillStyle = g; c.fill();
+    g = c.createLinearGradient(0, cy - th, 0, cy + th); g.addColorStop(0, 'rgba(255,255,255,.55)'); g.addColorStop(.45, 'rgba(255,255,255,0)'); g.addColorStop(1, 'rgba(60,35,15,.16)');
+    body(); c.fillStyle = g; c.fill();
+    if (ridged) { c.save(); body(); c.clip(); c.lineCap = 'round';
+      for (let k = -3; k <= 3; k++) { const x = xo + k * w * .3; c.strokeStyle = crease; c.lineWidth = Math.max(.8, w * .07); c.beginPath(); c.moveTo(x - w * .16, cy - th); c.quadraticCurveTo(x + w * .02, cy, x + w * .14, cy + th); c.stroke();
+        c.strokeStyle = 'rgba(255,255,255,.5)'; c.lineWidth = Math.max(.6, w * .04); c.beginPath(); c.moveTo(x - w * .23, cy - th); c.quadraticCurveTo(x - w * .06, cy, x + w * .06, cy + th); c.stroke(); }
+      c.restore(); }
+  }
+  // てっぺんのくるん
+  const ty = -hgt * u, tw = Math.max(wTop * .9, 1.6 * u), tk = ridged ? 2.6 : 4.6;
+  c.fillStyle = light; c.beginPath(); c.moveTo(-tw, ty + thTop * .4); c.quadraticCurveTo(-tw * .4, ty - tk * u * .9, tw * .55, ty - tk * u); c.quadraticCurveTo(tw * .25, ty - tk * u * .35, tw, ty + thTop * .4); c.closePath(); c.fill();
+  c.fillStyle = 'rgba(255,255,255,.5)'; c.beginPath(); c.ellipse(-tw * .25, ty - tk * u * .35, tw * .18, tk * u * .22, -.5, 0, 7); c.fill();
+}
+function drawWhip(c, r, col) {
+  c.save(); c.translate(0, r * .35); shadowUnder(c, r * 1.1, r * .3); c.restore();
+  const tiers = [[1, 0], [.78, -.55], [.55, -1.02], [.3, -1.42]];
+  for (const [k, dy] of tiers) {
+    const rr = r * k, cy = r * dy;
+    c.beginPath(); for (let i = 0; i <= 48; i++) { const a = i / 48 * 6.28, w = rr * (1 + .12 * Math.cos(a * 8)); c.lineTo(Math.cos(a) * w, cy + Math.sin(a) * w * .42); } c.closePath();
+    const g = c.createLinearGradient(-rr, cy - rr * .4, rr, cy + rr * .4); if (col) { g.addColorStop(0, rgb(col, 1.18)); g.addColorStop(.6, rgb(col)); g.addColorStop(1, rgb(col, .8)); } else { g.addColorStop(0, '#fffdf8'); g.addColorStop(.6, '#f5ecdc'); g.addColorStop(1, '#dfd0b8'); } c.fillStyle = g; c.fill();
+    c.strokeStyle = col ? rgb(col, .7, .45) : 'rgba(170,148,118,.45)'; c.lineWidth = .8; for (let i = 0; i < 8; i++) { const a = i / 8 * 6.28 + .2; if (Math.sin(a) < -.2) continue; c.beginPath(); c.moveTo(Math.cos(a) * rr * .25, cy + Math.sin(a) * rr * .1); c.lineTo(Math.cos(a) * rr * 1.05, cy + Math.sin(a) * rr * .46); c.stroke(); }
+  }
+  c.fillStyle = col ? rgb(col, 1.15) : '#fffdf8'; c.beginPath(); c.moveTo(-r * .15, -r * 1.5); c.quadraticCurveTo(r * .05, -r * 2.1, r * .25, -r * 1.85); c.quadraticCurveTo(r * .2, -r * 1.55, r * .15, -r * 1.45); c.fill();
+}
+function drawEar(c, it) {
+  const T = TOP[it.k], u = G.u, br = it.br * u, X = G.cx + it.x * u, Y = yOf(it.h);
+  const dx = Math.cos(it.a), dy = -Math.sin(it.a);
+  c.save();
+  if (T.ear === 'kuma') {
+    const px = X + dx * br * .98, py = Y + dy * br * .98, r = br * .4;
+    const g = c.createRadialGradient(px - r * .3, py - r * .3, 1, px, py, r); g.addColorStop(0, '#e9b675'); g.addColorStop(1, '#b97b3d');
+    c.fillStyle = g; c.beginPath(); c.arc(px, py, r, 0, 7); c.fill();
+    c.fillStyle = '#5b3420'; c.beginPath(); c.arc(px + dx * r * .05, py + dy * r * .05, r * .52, 0, 7); c.fill();
+    c.fillStyle = 'rgba(120,70,30,.45)'; for (let i = 0; i < 5; i++) { const a = i * 1.3 + it.seed; c.beginPath(); c.arc(px + Math.cos(a) * r * .75, py + Math.sin(a) * r * .75, r * .07, 0, 7); c.fill(); }
+    c.restore(); return;
+  }
+  c.translate(X + dx * br * .72, Y + dy * br * .72); c.rotate(Math.PI / 2 - it.a);
+  if (T.ear === 'usa') {
+    const L0 = br * 1.3, w = br * .34; c.translate(0, -L0 * .45);
+    c.fillStyle = '#f1d7a8'; c.beginPath(); c.ellipse(0, 0, w, L0 * .55, 0, 0, 7); c.fill();
+    c.strokeStyle = 'rgba(190,140,80,.5)'; c.lineWidth = .7; for (let i = -3; i <= 3; i++) { c.beginPath(); c.moveTo(-w, i * L0 * .12); c.lineTo(w, i * L0 * .12); c.stroke(); }
+    c.fillStyle = '#f6a9bb'; c.beginPath(); c.ellipse(0, L0 * .05, w * .5, L0 * .4, 0, 0, 7); c.fill();
+    c.fillStyle = 'rgba(255,255,255,.35)'; c.beginPath(); c.ellipse(-w * .45, -L0 * .2, w * .18, L0 * .22, 0, 0, 7); c.fill();
+  } else if (T.ear === 'usaC') {
+    const L0 = br * 1.35, w = br * .38;
+    c.beginPath(); c.moveTo(-w, 0); c.quadraticCurveTo(-w * 1.05, -L0 * .7, 0, -L0); c.quadraticCurveTo(w * 1.05, -L0 * .7, w, 0); c.closePath();
+    const g = c.createLinearGradient(-w, 0, w, 0); g.addColorStop(0, '#c98a3f'); g.addColorStop(.5, '#e9b56a'); g.addColorStop(1, '#b97a35'); c.fillStyle = g; c.fill();
+    c.save(); c.clip(); c.strokeStyle = 'rgba(140,85,30,.55)'; c.lineWidth = .9; for (let i = -6; i <= 6; i++) { c.beginPath(); c.moveTo(i * w * .5 - L0, 0); c.lineTo(i * w * .5 + L0, -L0 * 1.2); c.stroke(); c.beginPath(); c.moveTo(i * w * .5 + L0, 0); c.lineTo(i * w * .5 - L0, -L0 * 1.2); c.stroke(); } c.restore();
+  } else if (T.ear === 'neko') {
+    const h = br * .7, w = br * .42;
+    c.beginPath(); c.moveTo(-w, 0); c.quadraticCurveTo(-w * .5, -h * .5, -w * .1, -h); c.quadraticCurveTo(0, -h * 1.08, w * .1, -h); c.quadraticCurveTo(w * .5, -h * .5, w, 0); c.closePath();
+    const g = c.createLinearGradient(-w, -h, w, 0); g.addColorStop(0, '#6a3d27'); g.addColorStop(1, '#2d170e'); c.fillStyle = g; c.fill();
+    c.fillStyle = '#f2b8c4'; c.beginPath(); c.moveTo(-w * .45, -h * .1); c.quadraticCurveTo(0, -h * .95, w * .45, -h * .1); c.closePath(); c.fill();
+    c.fillStyle = 'rgba(255,255,255,.3)'; c.beginPath(); c.ellipse(-w * .55, -h * .4, w * .1, h * .25, .3, 0, 7); c.fill();
+  } else if (T.ear === 'hat') {
+    c.translate(0, br * .1); const h = br * 1.25, w = br * .55;
+    c.beginPath(); c.moveTo(-w, 0); c.lineTo(0, -h); c.lineTo(w, 0); c.quadraticCurveTo(0, w * .3, -w, 0); c.closePath();
+    const g = c.createLinearGradient(-w, 0, w, 0); g.addColorStop(0, '#c98a3f'); g.addColorStop(.45, '#efbd74'); g.addColorStop(1, '#b07032'); c.fillStyle = g; c.fill();
+    c.save(); c.clip(); c.strokeStyle = 'rgba(140,85,30,.55)'; c.lineWidth = .9; for (let i = -8; i <= 8; i++) { c.beginPath(); c.moveTo(i * w * .35 - h, 0); c.lineTo(i * w * .35 + h, -h * 1.5); c.stroke(); c.beginPath(); c.moveTo(i * w * .35 + h, 0); c.lineTo(i * w * .35 - h, -h * 1.5); c.stroke(); } c.restore();
+    c.fillStyle = '#ffd94f'; c.beginPath(); c.arc(0, -h, w * .18, 0, 7); c.fill();
+  }
+  c.restore();
+}
+function drawCap(c, it) { // ソースをとろーりかける
+  const T = TOP[it.k], col = hex(it.col || T.sauce), u = G.u, X = G.cx + it.bx * u, Y = yOf(it.bh), R0 = it.br * u, Rr = rng(it.seed), amt = it.amt;
+  c.save();
+  if (it.flat) {
+    const w = (5 + 8 * amt) * u; c.fillStyle = rgb(col); c.beginPath(); c.ellipse(X, Y - .6 * u, w, w * .22, 0, 0, 7); c.fill();
+    for (let i = 0; i < 4; i++) { const dx = (Rr() - .5) * w * 1.5, len = (1 + 4 * amt * Rr()) * u; c.beginPath(); c.roundRect(X + dx - .7 * u, Y - .5 * u, 1.4 * u, len, .7 * u); c.fill(); }
+    c.fillStyle = rgb(col, 1.7, .45); c.beginPath(); c.ellipse(X - w * .3, Y - 1 * u, w * .35, w * .06, 0, 0, 7); c.fill(); c.restore(); return;
+  }
+  const R = R0 * 1.035, cover = lerp(-.62, .02, amt);
+  c.beginPath(); c.arc(X, Y, R, 0, 7); c.clip();
+  const sg = c.createRadialGradient(X - R * .35, Y - R * .5, R * .1, X, Y, R * 1.05); sg.addColorStop(0, rgb(col, 1.35, .96)); sg.addColorStop(.6, rgb(col, 1, .96)); sg.addColorStop(1, rgb(col, .7, .96));
+  c.fillStyle = sg; c.beginPath(); c.moveTo(X - R * 1.2, Y - R * 1.3); c.lineTo(X + R * 1.2, Y - R * 1.3);
+  for (let i = 0; i <= 24; i++) { const x = R * 1.2 - i / 24 * R * 2.4; c.lineTo(X + x, Y + R * cover + R * .035 * Math.sin(x / R * 5 + it.seed)); }
+  c.closePath(); c.fill();
+  const spots = [-.5, .08, .55].slice(0, 2 + (it.seed % 2));
+  for (const s0 of spots) { const dx = (s0 + (Rr() - .5) * .15) * R, by = Y + R * cover + R * .035 * Math.sin(dx / R * 5 + it.seed), len = R * (.06 + (.12 + .3 * Rr()) * amt), w = R * .075;
+    c.beginPath(); c.moveTo(X + dx - w * 1.6, by - 1); c.quadraticCurveTo(X + dx - w, by + 1, X + dx - w * .85, by + len); c.arc(X + dx, by + len + w * .2, w * 1.1, Math.PI * .95, Math.PI * .05, true); c.quadraticCurveTo(X + dx + w, by + 1, X + dx + w * 1.6, by - 1); c.closePath(); c.fill(); }
+  c.restore();
+  c.strokeStyle = rgb(col, 1.9, .5); c.lineWidth = Math.max(1, R * .07); c.lineCap = 'round'; c.beginPath(); c.arc(X, Y, R * .8, Math.PI * 1.18, Math.PI * 1.42); c.stroke();
+  c.fillStyle = 'rgba(255,255,255,.45)'; c.beginPath(); c.arc(X + R * .25, Y - R * .7, R * .05, 0, 7); c.fill();
+}
+// ソースとペン：同じ色の線はひとつの形にまとめてから色をぬる（中に線が出ない・重なるとつながる）
+let layA = null, layB = null;
+function lay(c, L0) { const cw = c.canvas.width, ch = c.canvas.height; if (!L0 || L0.width !== cw || L0.height !== ch) { L0 = document.createElement('canvas'); L0.width = cw; L0.height = ch; } const x = L0.getContext('2d'); x.setTransform(1, 0, 0, 1, 0, 0); x.globalCompositeOperation = 'source-over'; x.globalAlpha = 1; x.clearRect(0, 0, cw, ch); return L0; }
+function strokesOf(items) {
+  const u = G.u; return items.map(it => it.line ? it.line.map(([x, h, w]) => [G.cx + x * u, yOf(h), w * u]) : it.pts.map(([x, h]) => [G.cx + x * u, yOf(h), (it.w || .42) * u]));
+}
+function paintStrokes(x, PS, style) {
+  x.fillStyle = style; x.strokeStyle = style; x.lineCap = 'round'; x.lineJoin = 'round';
+  for (const P of PS) {
+    for (const p of P) { x.beginPath(); x.arc(p[0], p[1], p[2], 0, 7); x.fill(); }
+    for (let i = 1; i < P.length; i++) { const a = P[i - 1], b = P[i]; x.lineWidth = a[2] + b[2]; x.beginPath(); x.moveTo(a[0], a[1]); x.lineTo(b[0], b[1]); x.stroke(); }
+  }
+}
+function drawStrokeGroup(c, items) {
+  const T = TOP[items[0].k], colHex = items[0].col || T.sauce || T.pen, col = hex(colHex), PS = strokesOf(items), m = c.getTransform(), ud = G.u * m.a;
+  layA = lay(c, layA); const A = layA.getContext('2d'); A.setTransform(m); paintStrokes(A, PS, rgb(col));
+  // 影（形ごとにやわらかく）
+  c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.shadowColor = 'rgba(40,15,5,.3)'; c.shadowBlur = .9 * ud; c.shadowOffsetY = .35 * ud; c.drawImage(layA, 0, 0); c.restore();
+  // つや：形の左上のふちだけ、うすく明るく
+  layB = lay(c, layB); const B = layB.getContext('2d'); const d = (T.sauce ? .32 : .16) * ud;
+  B.drawImage(layA, 0, 0); B.globalCompositeOperation = 'destination-out'; B.drawImage(layA, d, d * 1.2);
+  B.globalCompositeOperation = 'source-in'; B.fillStyle = '#ffffff'; B.fillRect(0, 0, layB.width, layB.height); B.globalCompositeOperation = 'source-over';
+  c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = colHex === '#fbf5e8' || colHex === '#fffaf0' || colHex === '#fbf7f0' ? .7 : .32; c.filter = 'blur(' + (.12 * ud).toFixed(1) + 'px)'; c.drawImage(layB, 0, 0); c.filter = 'none'; c.restore();
+}
+function drawTop(c, it) {
+  const u = G.u, T = TOP[it.k];
+  if (T.ear) return drawEar(c, it);
+  if (T.pen) return drawStrokeGroup(c, [it]);
+  if (T.sauce && !it.path && !it.line) return drawCap(c, it);
+  if (T.sauce && it.line) return drawStrokeGroup(c, [it]);
+  if (T.sauce) { // 線がけ
+    const col = hex(T.sauce), R = rng(it.seed); c.lineCap = 'round'; c.lineJoin = 'round';
+    const pts = it.path.map(x => [G.cx + x * u, yOf(surfAt(x) + .3)]);
+    c.strokeStyle = rgb(col); c.lineWidth = 1.5 * u; c.beginPath(); pts.forEach(([x, y], i) => i ? c.lineTo(x, y) : c.moveTo(x, y)); c.stroke();
+    c.fillStyle = rgb(col); for (let i = 3; i < pts.length; i += 5) { const [x, y] = pts[i], len = (1.5 + R() * 4) * u, w = .75 * u; c.beginPath(); c.moveTo(x - w, y); c.lineTo(x - w, y + len); c.arc(x, y + len, w, Math.PI, 0, true); c.lineTo(x + w, y); c.fill(); }
+    c.strokeStyle = rgb(col, 1.9, .5); c.lineWidth = .45 * u; c.beginPath(); pts.forEach(([x, y], i) => i ? c.lineTo(x - .3 * u, y - .4 * u) : c.moveTo(x - .3 * u, y - .4 * u)); c.stroke(); return;
+  }
+  if (T.face) {
+    const X = G.cx + it.x * u, Y = yOf(it.y);
+    if (T.face === 'eye') { c.fillStyle = '#24130b'; c.beginPath(); c.ellipse(X, Y, 1.05 * u, 1.25 * u, 0, 0, 7); c.fill(); c.fillStyle = '#fff'; c.beginPath(); c.arc(X - .35 * u, Y - .45 * u, .33 * u, 0, 7); c.fill(); }
+    else { c.fillStyle = 'rgba(245,110,140,.5)'; c.beginPath(); c.ellipse(X, Y, 2.1 * u, 1.25 * u, 0, 0, 7); c.fill(); c.fillStyle = 'rgba(255,255,255,.4)'; c.beginPath(); c.arc(X - .7 * u, Y - .35 * u, .3 * u, 0, 7); c.fill(); }
+    return;
+  }
+  if (T.scatter) {
+    const cols = ['#f25c7a', '#f7d046', '#5cc6f2', '#8ad46a', '#fff'];
+    for (const [x, h, a, ci, s] of it.dots) {
+      c.save(); c.translate(G.cx + x * u, yOf(h)); c.rotate(a);
+      if (it.k === 'sprinkle') { c.fillStyle = cols[ci]; c.beginPath(); c.roundRect(-u * .9, -u * .25, u * 1.8, u * .5, u * .25); c.fill(); }
+      else if (it.k === 'pearl') { const r = .6 * u * s, g = c.createRadialGradient(-r * .3, -r * .3, .2, 0, 0, r); g.addColorStop(0, '#ffffff'); g.addColorStop(1, '#8d939c'); c.fillStyle = g; c.beginPath(); c.arc(0, 0, r, 0, 7); c.fill(); }
+      else { const r = 1.4 * u * s, g = c.createLinearGradient(-r, -r, r, r); g.addColorStop(0, '#fff2a8'); g.addColorStop(.5, '#e0b03a'); g.addColorStop(1, '#a8781d'); c.fillStyle = g; c.beginPath(); const R = rng(ci * 7 + a * 10); for (let j = 0; j < 6; j++) { const aa = j / 6 * 6.28, rr = r * (.5 + R() * .6); c.lineTo(Math.cos(aa) * rr, Math.sin(aa) * rr * .7); } c.fill(); }
+      c.restore();
+    }
+    return;
+  }
+  const X = G.cx + (it.x || 0) * u, Y = yOf(it.y || 0), R = rng(it.seed);
+  c.save(); c.translate(X, Y);
+  if (it.k === 'soft') drawPiped(c, it.hgt, 14, null, false);
+  else if (T.col) drawScoop(c, T.r * it.s * u, hex(it.col || T.col), R, it.k);
+  else if (it.k === 'whip' || it.k === 'whipX') drawPiped(c, it.hgt || 10, pipeW(it), it.col ? hex(it.col) : null, true);
+  else if (it.k === 'strawberry') {
+    const r = T.r * it.s * u; c.save(); c.translate(0, r * .9); shadowUnder(c, r * .9, r * .25); c.restore(); c.rotate(it.a * .6);
+    const g = c.createRadialGradient(-r * .3, -r * .3, 1, 0, 0, r * 1.2); g.addColorStop(0, '#ff6b78'); g.addColorStop(1, '#b0142a');
+    c.fillStyle = g; c.beginPath(); c.moveTo(0, r * 1.15); c.bezierCurveTo(r * 1.2, r * .3, r * .95, -r * .9, 0, -r * .75); c.bezierCurveTo(-r * .95, -r * .9, -r * 1.2, r * .3, 0, r * 1.15); c.fill();
+    c.fillStyle = '#f7e27a'; for (let i = 0; i < 12; i++) { c.beginPath(); c.ellipse((R() - .5) * r * 1.2, (R() - .3) * r * 1.3, r * .05, r * .08, 0, 0, 7); c.fill(); }
+    c.fillStyle = 'rgba(255,255,255,.4)'; c.beginPath(); c.ellipse(-r * .35, -r * .25, r * .14, r * .3, .3, 0, 7); c.fill();
+    c.fillStyle = '#3f8a35'; for (let i = 0; i < 5; i++) { c.save(); c.translate(0, -r * .75); c.rotate(-1.2 + i * .6); c.beginPath(); c.ellipse(0, -r * .25, r * .12, r * .32, 0, 0, 7); c.fill(); c.restore(); }
+  } else if (it.k === 'halfStraw') { c.rotate(it.a * .5); drawFruitSlice(c, 'fStraw', 0, -T.r * .3 * u, T.r * u, 0); }
+  else if (it.k === 'cherry') {
+    const r = T.r * u; c.strokeStyle = '#5a7a2a'; c.lineWidth = 1.2; c.beginPath(); c.moveTo(0, -r * .7); c.quadraticCurveTo(r * .8, -r * 2.4, r * 1.6, -r * 3); c.stroke();
+    const g = c.createRadialGradient(-r * .35, -r * .35, 1, 0, 0, r); g.addColorStop(0, '#ff5a6a'); g.addColorStop(1, '#8e0a1e'); c.fillStyle = g; c.beginPath(); c.arc(0, 0, r, 0, 7); c.fill();
+    c.fillStyle = 'rgba(255,255,255,.6)'; c.beginPath(); c.ellipse(-r * .35, -r * .4, r * .25, r * .13, -.6, 0, 7); c.fill();
+  } else if (it.k === 'rasp') {
+    const r = T.r * u; for (let i = 0; i < 14; i++) { const a = i * 2.4, d = r * .62 * Math.sqrt((i + .5) / 14); const x = Math.cos(a) * d, y = Math.sin(a) * d * 1.1; const g = c.createRadialGradient(x - r * .08, y - r * .08, .3, x, y, r * .3); g.addColorStop(0, '#ff7f95'); g.addColorStop(1, '#b51a3c'); c.fillStyle = g; c.beginPath(); c.arc(x, y, r * .3, 0, 7); c.fill(); }
+  } else if (it.k === 'blueberry') {
+    const r = T.r * u, g = c.createRadialGradient(-r * .3, -r * .3, .5, 0, 0, r); g.addColorStop(0, '#6f7fd0'); g.addColorStop(1, '#1d2050'); c.fillStyle = g; c.beginPath(); c.arc(0, 0, r, 0, 7); c.fill();
+    c.strokeStyle = 'rgba(200,210,255,.5)'; c.lineWidth = .8; c.beginPath(); c.arc(0, -r * .5, r * .25, 0, 7); c.stroke();
+  } else if (it.k === 'grape' || it.k === 'melon') {
+    const r = T.r * u, g = c.createRadialGradient(-r * .35, -r * .4, .5, 0, 0, r); if (it.k === 'grape') { g.addColorStop(0, '#f1fbc0'); g.addColorStop(.6, '#b8d660'); g.addColorStop(1, '#7c9e2c'); } else { g.addColorStop(0, '#e9f8cf'); g.addColorStop(.6, '#b6df8c'); g.addColorStop(1, '#7fae58'); }
+    c.fillStyle = g; c.beginPath(); it.k === 'grape' ? c.ellipse(0, 0, r * .85, r, 0, 0, 7) : c.arc(0, 0, r, 0, 7); c.fill();
+    if (it.k === 'melon') for (let i = 0; i < 8; i++) { c.fillStyle = 'rgba(255,255,255,.45)'; c.beginPath(); c.arc((R() - .5) * r * 1.3, (R() - .5) * r * 1.3, r * .05, 0, 7); c.fill(); }
+    c.fillStyle = 'rgba(255,255,255,.6)'; c.beginPath(); c.ellipse(-r * .35, -r * .4, r * .2, r * .1, -.6, 0, 7); c.fill();
+  } else if (it.k === 'banana' || it.k === 'kiwi') { const r = T.r * u; c.rotate(it.a); c.scale(1, .6); drawFruitSlice(c, it.k === 'banana' ? 'fBanana' : 'fKiwi', 0, 0, r, 0); }
+  else if (it.k === 'orangeW') {
+    const r = T.r * u; c.rotate(it.a * .5); c.fillStyle = '#f08a1c'; c.beginPath(); c.arc(0, 0, r, Math.PI, 0); c.closePath(); c.fill(); c.fillStyle = '#fbe9c8'; c.beginPath(); c.arc(0, 0, r * .88, Math.PI, 0); c.closePath(); c.fill();
+    for (let i = 0; i < 5; i++) { c.fillStyle = '#f7a634'; c.beginPath(); c.moveTo(0, 0); c.arc(0, 0, r * .82, Math.PI + i / 5 * Math.PI + .05, Math.PI + (i + 1) / 5 * Math.PI - .05); c.closePath(); c.fill(); }
+  } else if (it.k === 'peach') { c.rotate(it.a * .5 - .3); drawFruitSlice(c, 'fPeach', 0, -T.r * .3 * u, T.r * u, 0); }
+  else if (it.k === 'mangoC') {
+    const s = T.r * u; c.rotate(it.a * .4); c.fillStyle = '#ffd27a'; c.beginPath(); c.moveTo(-s, -s * .6); c.lineTo(-s * .5, -s * 1.1); c.lineTo(s * 1.1, -s * 1.1); c.lineTo(s, -s * .6); c.fill();
+    c.fillStyle = '#d77c12'; c.beginPath(); c.moveTo(s, -s * .6); c.lineTo(s * 1.1, -s * 1.1); c.lineTo(s * 1.1, s * .5); c.lineTo(s, s * .9); c.fill();
+    const g = c.createLinearGradient(-s, -s, s, s); g.addColorStop(0, '#ffbe4a'); g.addColorStop(1, '#ee8f1c'); c.fillStyle = g; c.beginPath(); c.roundRect(-s, -s * .6, s * 2, s * 1.5, s * .15); c.fill();
+  } else if (T.stick) {
+    c.rotate(it.a);
+    if (T.stick === 1) { const len = 34 * u, w = 5 * u, g = c.createLinearGradient(-w, 0, w, 0); g.addColorStop(0, '#d79a4a'); g.addColorStop(.5, '#f3c57c'); g.addColorStop(1, '#c98b3e'); c.fillStyle = g; c.fillRect(-w / 2, -len, w, len);
+      c.strokeStyle = 'rgba(140,90,30,.6)'; c.lineWidth = .8; for (let y = -len + 3; y < 0; y += 3 * u) { c.beginPath(); c.moveTo(-w / 2, y); c.lineTo(w / 2, y); c.stroke(); } c.beginPath(); c.moveTo(0, -len); c.lineTo(0, 0); c.stroke(); }
+    else if (T.stick === 2) { const len = 40 * u, w = 1.6 * u; c.fillStyle = '#e8c58a'; c.fillRect(-w / 2, -len * .25, w, len * .25); c.fillStyle = '#3a1f14'; c.fillRect(-w / 2 - .4, -len, w + .8, len * .78); c.fillStyle = 'rgba(255,255,255,.25)'; c.fillRect(-w / 2, -len, w * .3, len * .78); }
+    else { const len = 28 * u, w = 8 * u; c.translate(0, -len * .3); c.beginPath(); c.moveTo(0, len * .35); c.lineTo(-w, -len * .65); c.quadraticCurveTo(0, -len * .78, w, -len * .65); c.closePath();
+      const g = c.createLinearGradient(-w, 0, w, 0); g.addColorStop(0, '#c98a3f'); g.addColorStop(.45, '#efbd74'); g.addColorStop(1, '#b07032'); c.fillStyle = g; c.fill();
+      c.save(); c.clip(); c.strokeStyle = 'rgba(140,85,30,.55)'; c.lineWidth = .9; for (let i = -10; i <= 10; i++) { c.beginPath(); c.moveTo(i * 2.2 * u - len, len * .4); c.lineTo(i * 2.2 * u + len, -len); c.stroke(); c.beginPath(); c.moveTo(i * 2.2 * u + len, len * .4); c.lineTo(i * 2.2 * u - len, -len); c.stroke(); } c.restore();
+      c.fillStyle = '#e6b46a'; c.beginPath(); c.ellipse(0, -len * .7, w, w * .25, 0, 0, 7); c.fill(); c.fillStyle = '#a86a2c'; c.beginPath(); c.ellipse(0, -len * .7, w * .8, w * .17, 0, 0, 7); c.fill(); }
+  } else if (it.k === 'plate') {
+    const r = T.r * u; c.rotate(it.a); c.fillStyle = '#3a2016'; c.beginPath(); c.ellipse(0, -r * .7, r, r * .75, 0, 0, 7); c.fill();
+    c.fillStyle = 'rgba(255,255,255,.18)'; c.beginPath(); c.ellipse(-r * .3, -r * 1, r * .4, r * .18, -.4, 0, 7); c.fill();
+  } else if (it.k === 'cookie') {
+    const r = T.r * u; c.rotate(it.a * .6); c.translate(0, -r * .5); const g = c.createRadialGradient(-r * .3, -r * .3, 1, 0, 0, r); g.addColorStop(0, '#efc684'); g.addColorStop(1, '#c18640'); c.fillStyle = g; c.beginPath(); c.arc(0, 0, r, 0, 7); c.fill();
+    c.fillStyle = '#4a2a18'; for (let i = 0; i < 6; i++) { c.beginPath(); c.ellipse((R() - .5) * r * 1.3, (R() - .5) * r * 1.3, r * .12, r * .09, R() * 3, 0, 7); c.fill(); }
+  } else if (it.k === 'heart') {
+    const r = T.r * u; c.rotate(it.a * .6); c.translate(0, -r * .45); c.beginPath(); c.moveTo(0, r * .9); c.bezierCurveTo(-r * 1.4, -r * .1, -r * .6, -r * 1.1, 0, -r * .45); c.bezierCurveTo(r * .6, -r * 1.1, r * 1.4, -r * .1, 0, r * .9); c.closePath();
+    const g = c.createLinearGradient(-r, -r, r, r); g.addColorStop(0, '#7a4630'); g.addColorStop(1, '#2a140b'); c.fillStyle = g; c.fill();
+    c.fillStyle = 'rgba(255,255,255,.3)'; c.beginPath(); c.ellipse(-r * .45, -r * .4, r * .18, r * .1, -.6, 0, 7); c.fill();
+  } else if (it.k === 'plateX') {
+    const r = T.r * u, col = hex(it.col || '#f27aa6'); c.rotate(it.a); const g = c.createLinearGradient(-r, -r * 1.4, r, 0); g.addColorStop(0, rgb(col, 1.15)); g.addColorStop(1, rgb(col, .82));
+    c.fillStyle = g; c.beginPath(); c.ellipse(0, -r * .7, r, r * .75, 0, 0, 7); c.fill(); c.fillStyle = 'rgba(255,255,255,.3)'; c.beginPath(); c.ellipse(-r * .3, -r * 1, r * .4, r * .18, -.4, 0, 7); c.fill();
+  } else if (it.k === 'heartX' || it.k === 'star') {
+    const r = T.r * u, col = hex(it.col || '#f27aa6'); c.rotate(it.a * .6); c.translate(0, -r * .45); c.beginPath();
+    if (it.k === 'heartX') { c.moveTo(0, r * .9); c.bezierCurveTo(-r * 1.4, -r * .1, -r * .6, -r * 1.1, 0, -r * .45); c.bezierCurveTo(r * .6, -r * 1.1, r * 1.4, -r * .1, 0, r * .9); }
+    else for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? r * .45 : r * 1.02; c.lineTo(Math.cos(a) * rr, Math.sin(a) * rr + r * .05); }
+    c.closePath(); const g = c.createLinearGradient(-r, -r, r, r); g.addColorStop(0, rgb(col, 1.25)); g.addColorStop(1, rgb(col, .75)); c.fillStyle = g; c.fill();
+    c.fillStyle = 'rgba(255,255,255,.38)'; c.beginPath(); c.ellipse(-r * .38, -r * .38, r * .18, r * .1, -.6, 0, 7); c.fill();
+  } else if (it.k === 'ribbon') {
+    const r = T.r * u, col = hex(it.col || '#f27aa6'); c.rotate(it.a * .4); c.translate(0, -r * .35);
+    for (const sx of [-1, 1]) { c.fillStyle = rgb(col, .85); c.beginPath(); c.moveTo(0, r * .1); c.lineTo(sx * r * .45, r * .95); c.lineTo(sx * r * .2, r * .85); c.closePath(); c.fill();
+      const g = c.createLinearGradient(0, -r * .5, sx * r, r * .4); g.addColorStop(0, rgb(col, 1.2)); g.addColorStop(1, rgb(col, .8)); c.fillStyle = g;
+      c.beginPath(); c.moveTo(0, 0); c.bezierCurveTo(sx * r * .5, -r * .75, sx * r * 1.15, -r * .45, sx * r * 1.05, 0); c.bezierCurveTo(sx * r * 1.0, r * .45, sx * r * .4, r * .4, 0, 0); c.fill(); }
+    c.fillStyle = rgb(col, .9); c.beginPath(); c.ellipse(0, 0, r * .2, r * .24, 0, 0, 7); c.fill(); c.fillStyle = 'rgba(255,255,255,.35)'; c.beginPath(); c.ellipse(-r * .55, -r * .2, r * .18, r * .08, -.5, 0, 7); c.fill();
+  } else if (it.k === 'cubes' || it.k === 'nata') {
+    const r = T.r * u, nata = it.k === 'nata', col = hex(nata ? '#efece0' : it.col || '#9b5cd0'), al = nata ? .82 : .88;
+    c.save(); c.translate(0, r * .1); shadowUnder(c, r * 1.4, r * .35); c.restore();
+    for (const [dx, dy, s0] of [[-.1, -.12, .85], [-.62, 0, 1], [.55, .02, .95], [.05, .1, .9]]) {
+      const q = r * .46 * s0, x = dx * r, y = dy * r, d = q * .5;
+      c.fillStyle = rgb(col, .72, al); c.beginPath(); c.moveTo(x + q, y - 2 * q + q * .2); c.lineTo(x + q + d, y - 2 * q - d * .9); c.lineTo(x + q + d, y - d * .9 - q * .1); c.lineTo(x + q, y); c.closePath(); c.fill();
+      c.fillStyle = rgb(col, 1.22, al); c.beginPath(); c.moveTo(x - q + q * .15, y - 2 * q); c.lineTo(x - q + d, y - 2 * q - d * .9); c.lineTo(x + q + d, y - 2 * q - d * .9); c.lineTo(x + q, y - 2 * q); c.closePath(); c.fill();
+      const g = c.createRadialGradient(x - q * .3, y - q * 1.3, q * .1, x, y - q, q * 1.3); g.addColorStop(0, rgb(col, 1.3, al)); g.addColorStop(1, rgb(col, .9, al));
+      c.fillStyle = g; c.beginPath(); c.roundRect(x - q, y - 2 * q, q * 2, q * 2, q * .35); c.fill();
+      c.fillStyle = 'rgba(255,255,255,.7)'; c.beginPath(); c.roundRect(x - q * .7, y - q * 1.75, q * .55, q * .22, q * .1); c.fill();
+      c.fillStyle = 'rgba(255,255,255,.3)'; c.beginPath(); c.arc(x + q * .45, y - q * .45, q * .18, 0, 7); c.fill();
+    }
+  } else if (it.k === 'kyoho') {
+    const r = T.r * u, g = c.createRadialGradient(-r * .35, -r * .4, .5, 0, 0, r); g.addColorStop(0, '#8a5a9e'); g.addColorStop(.6, '#4a2050'); g.addColorStop(1, '#2a0f30');
+    c.fillStyle = g; c.beginPath(); c.ellipse(0, 0, r * .92, r, 0, 0, 7); c.fill(); c.fillStyle = 'rgba(220,210,235,.22)'; c.beginPath(); c.ellipse(0, 0, r * .85, r * .9, 0, 0, 7); c.fill();
+    c.fillStyle = 'rgba(255,255,255,.5)'; c.beginPath(); c.ellipse(-r * .35, -r * .4, r * .18, r * .1, -.6, 0, 7); c.fill();
+  } else if (it.k === 'pine') {
+    const r = T.r * u; c.rotate(it.a * .5); c.translate(0, -r * .5); c.beginPath(); c.moveTo(-r, r * .5); c.lineTo(0, -r * .9); c.lineTo(r, r * .5); c.quadraticCurveTo(0, r * .75, -r, r * .5); c.closePath();
+    const g = c.createLinearGradient(0, -r, 0, r * .6); g.addColorStop(0, '#fff2a0'); g.addColorStop(1, '#f2c230'); c.fillStyle = g; c.fill();
+    c.strokeStyle = 'rgba(200,150,30,.45)'; c.lineWidth = .8; for (let i = -2; i <= 2; i++) { c.beginPath(); c.moveTo(0, -r * .8); c.lineTo(i * r * .4, r * .55); c.stroke(); }
+    c.fillStyle = '#e0a020'; c.beginPath(); c.moveTo(-r, r * .5); c.quadraticCurveTo(0, r * .75, r, r * .5); c.lineTo(r * .95, r * .62); c.quadraticCurveTo(0, r * .88, -r * .95, r * .62); c.fill();
+  } else if (it.k === 'dragon') {
+    const r = T.r * u, g = c.createRadialGradient(-r * .35, -r * .4, .5, 0, 0, r); g.addColorStop(0, '#ff6fb8'); g.addColorStop(1, '#b8136e');
+    c.fillStyle = g; c.beginPath(); c.arc(0, 0, r, 0, 7); c.fill(); c.fillStyle = '#1a0a10'; for (let i = 0; i < 16; i++) { c.beginPath(); c.ellipse((R() - .5) * r * 1.5, (R() - .5) * r * 1.5, r * .05, r * .08, R() * 3, 0, 7); c.fill(); }
+    c.fillStyle = 'rgba(255,255,255,.45)'; c.beginPath(); c.ellipse(-r * .35, -r * .42, r * .2, r * .1, -.6, 0, 7); c.fill();
+  } else if (it.k === 'marsh') {
+    const r = T.r * u, col = it.col || ['#fbd3dc', '#fffaf3', '#d8ecf9'][it.seed % 3]; c.rotate(it.a * .5); c.fillStyle = col; c.beginPath(); c.roundRect(-r, -r * .9, r * 2, r * 1.5, r * .5); c.fill();
+    c.fillStyle = 'rgba(255,255,255,.7)'; c.beginPath(); c.ellipse(0, -r * .7, r * .8, r * .22, 0, 0, 7); c.fill(); c.strokeStyle = 'rgba(150,120,110,.25)'; c.lineWidth = 1; c.beginPath(); c.roundRect(-r, -r * .9, r * 2, r * 1.5, r * .5); c.stroke();
+  } else if (it.k === 'mint') {
+    const r = T.r * u; for (const s of [-1, 1]) { c.save(); c.rotate(s * .55 + it.a * .3); c.fillStyle = '#3f9a45'; c.beginPath(); c.ellipse(0, -r * .7, r * .45, r * .8, 0, 0, 7); c.fill(); c.strokeStyle = '#2e7333'; c.lineWidth = .8; c.beginPath(); c.moveTo(0, 0); c.lineTo(0, -r * 1.3); c.stroke(); c.restore(); }
+  } else if (it.k === 'flower') {
+    const r = T.r * u, col = ['#9b6ad8', '#f590b0', '#f6d24a'][it.seed % 3]; c.scale(1, .75); c.rotate(it.a);
+    for (let i = 0; i < 5; i++) { c.save(); c.rotate(i / 5 * 6.28); c.fillStyle = col; c.beginPath(); c.ellipse(0, -r * .5, r * .38, r * .55, 0, 0, 7); c.fill(); c.strokeStyle = 'rgba(80,40,90,.25)'; c.lineWidth = .7; c.beginPath(); c.moveTo(0, -r * .1); c.lineTo(0, -r * .75); c.stroke(); c.restore(); }
+    c.fillStyle = '#ffe36a'; c.beginPath(); c.arc(0, 0, r * .2, 0, 7); c.fill();
+  } else if (it.k === 'macaron') {
+    const r = T.r * u, cols = ['#f4a6c0', '#b9e0a0', '#c9b6ee', '#f7d27a'], col = it.col ? rgb(hex(it.col), 1.08) : cols[it.seed % 4];
+    c.fillStyle = col; c.beginPath(); c.ellipse(0, -r * .55, r, r * .42, 0, 0, 7); c.fill(); c.beginPath(); c.ellipse(0, r * .2, r, r * .42, 0, 0, 7); c.fill();
+    c.fillStyle = '#fff6ea'; c.fillRect(-r * .92, -r * .3, r * 1.84, r * .4); c.fillStyle = 'rgba(255,255,255,.35)'; c.beginPath(); c.ellipse(-r * .3, -r * .75, r * .4, r * .12, 0, 0, 7); c.fill();
+  }
+  c.restore();
+}
+function drawParfait(c, opt) {
+  const u = G.u, F = fillTop();
+  const sy = G.botY + 2 * u;
+  let g = c.createLinearGradient(G.cx - 16 * u, 0, G.cx + 16 * u, 0); g.addColorStop(0, 'rgba(200,220,235,.35)'); g.addColorStop(.5, 'rgba(255,255,255,.6)'); g.addColorStop(1, 'rgba(180,200,215,.35)');
+  c.fillStyle = g; c.beginPath(); c.moveTo(G.cx - 5 * u, sy); c.lineTo(G.cx - 2.2 * u, sy + 6 * u); c.lineTo(G.cx - 2.2 * u, G.footY - 3 * u); c.quadraticCurveTo(G.cx - 16 * u, G.footY - 1 * u, G.cx - 17 * u, G.footY);
+  c.lineTo(G.cx + 17 * u, G.footY); c.quadraticCurveTo(G.cx + 16 * u, G.footY - 1 * u, G.cx + 2.2 * u, G.footY - 3 * u); c.lineTo(G.cx + 2.2 * u, sy + 6 * u); c.lineTo(G.cx + 5 * u, sy); c.closePath(); c.fill();
+  c.strokeStyle = 'rgba(255,255,255,.55)'; c.lineWidth = 1; c.stroke();
+  c.save(); glassPath(c, 0); c.clip();
+  c.fillStyle = 'rgba(210,230,240,.12)'; c.fillRect(G.cx - 50 * u, G.rimY - 10, 100 * u, 100 * u + 20);
+  const acc = []; { let h = 0; for (const l of S.layers) { acc.push([h, h + l.h]); h += l.h; } }
+  for (let i = S.layers.length - 1; i >= 0; i--) {
+    const l = S.layers[i], [h0, h1] = acc[i]; if (l.h <= 0) continue; const col = hex(l.col || FILL[l.k].col);
+    c.save(); c.beginPath(); for (let x = -42; x <= 42; x += 1.5) c.lineTo(G.cx + x * u, yOf(boundary(l, x, h1))); c.lineTo(G.cx + 42 * u, G.botY + 6 * u); c.lineTo(G.cx - 42 * u, G.botY + 6 * u); c.closePath();
+    c.fillStyle = rgb(col, 1, FILL[l.k].kind === 'jelly' ? .9 : 1); c.fill(); c.clip(); layerTex(c, l, h0, h1); c.restore();
+  }
+  c.restore();
+  // 口のふち・奥側：中身より先に描く（中身がいっぱいなら隠れる）
+  const ry0 = 3 * u, rimRx = (hw(100) + .6) * u;
+  c.strokeStyle = 'rgba(255,255,255,.5)'; c.lineWidth = 1.4; c.beginPath(); c.ellipse(G.cx, G.rimY, rimRx, ry0, 0, Math.PI, Math.PI * 2); c.stroke();
+  // 中身の上の面：上から少し見下ろした楕円
+  const topL = S.layers.length ? S.layers[S.layers.length - 1] : null;
+  if (topL && F > .8) {
+    const col = hex(topL.col || FILL[topL.k].col), kind = FILL[topL.k].kind, rx = (hw(F) - .3) * u, ry = ry0 * hw(F) / hw(100), cy = yOf(F) - .2 * u;
+    const bump = { grain: .09, balls: .1, ice: .05, cream: .04, sponge: .02, jelly: 0, sauce: .01 }[kind], Rr = rng(topL.seed + 7);
+    const ph = [Rr() * 6, Rr() * 6, Rr() * 6];
+    c.save(); c.beginPath();
+    for (let i = 0; i <= 64; i++) { const a = i / 64 * 6.283, m = 1 + bump * (Math.sin(a * 5 + ph[0]) * .5 + Math.sin(a * 9 + ph[1]) * .3 + Math.sin(a * 14 + ph[2]) * .2); c.lineTo(G.cx + Math.cos(a) * rx * Math.min(1, m), cy + Math.sin(a) * ry * m - (m - 1) * ry * 2.5); }
+    if (F >= 99.5) { // 口からこんもり
+      c.beginPath(); for (let i = 0; i <= 40; i++) { const q = -1 + i / 20, m = 1 + bump * Math.sin(q * 9 + ph[0]); c.lineTo(G.cx + q * rx, cy - ry * Math.sqrt(Math.max(0, 1 - q * q)) - DOME * u * (1 - q * q) * m); }
+      for (let i = 0; i <= 32; i++) { const t = i / 32 * Math.PI; c.lineTo(G.cx + Math.cos(t) * rx, cy + Math.sin(t) * ry); } c.closePath();
+    }
+    c.fillStyle = rgb(col, 1.02, kind === 'jelly' ? .92 : 1); c.fill(); c.clip();
+    layerTex(c, topL, Math.max(0, F - topL.h), F);
+    const sg = c.createLinearGradient(0, cy - ry - (F >= 99.5 ? DOME * u : 0), 0, cy + ry); sg.addColorStop(0, 'rgba(40,20,8,.32)'); sg.addColorStop(.45, 'rgba(40,20,8,.06)'); sg.addColorStop(1, 'rgba(255,250,240,.12)');
+    c.fillStyle = sg; c.fillRect(G.cx - rx - 2, cy - ry - 4 - DOME * u, rx * 2 + 4, ry * 2 + 8 + DOME * u); c.restore();
+  }
+  c.save(); glassPath(c, 0); c.clip();
+  for (const f of S.fruits) drawFruitSlice(c, f.k, G.cx + f.x * u, yOf(f.h), f.r * u, f.a);
+  for (const d of S.drips) { const col = hex(d.col), x = G.cx + d.x * u, y = yOf(d.h), len = d.len * u, w = d.w * u;
+    c.fillStyle = rgb(col); c.beginPath(); c.moveTo(x - w, y); c.lineTo(x - w * .8, y + len - w); c.arc(x, y + len - w, w * .95, Math.PI, 0, true); c.lineTo(x + w, y); c.closePath(); c.fill();
+    c.fillStyle = rgb(col, 1.9, .45); c.fillRect(x - w * .5, y, w * .3, len * .8); }
+  g = c.createLinearGradient(G.cx - 40 * u, 0, G.cx + 40 * u, 0); g.addColorStop(0, 'rgba(30,15,5,.38)'); g.addColorStop(.18, 'rgba(30,15,5,.05)'); g.addColorStop(.6, 'rgba(255,255,255,.05)'); g.addColorStop(.85, 'rgba(30,15,5,.08)'); g.addColorStop(1, 'rgba(30,15,5,.42)');
+  c.fillStyle = g; c.fillRect(G.cx - 42 * u, G.rimY - 10, 84 * u, 104 * u + 10);
+  c.restore();
+  if (S.pour && !(opt && opt.card)) { const p = S.pour, col = hex(FILL[p.k].col), x = G.cx + p.x * u, yb = yOf(F) - 1.5 * u, kind = FILL[p.k].kind, y0 = -V.ty / V.s;
+    if (kind === 'grain' || kind === 'balls') { const R = rng(Math.floor(S.t * 30)); for (let i = 0; i < 14; i++) { c.fillStyle = rgb(col, .8 + R() * .4); c.fillRect(x + (R() - .5) * 6 * u, lerp(y0, yb, R()), 2.2 * u, 1.4 * u); } }
+    else { const w = (kind === 'sauce' ? 1.4 : 3.2) * u; c.fillStyle = rgb(col); c.fillRect(x - w / 2, y0, w, yb - y0); c.fillStyle = rgb(col, 1.3, .5); c.fillRect(x - w * .25, y0, w * .2, yb - y0); } }
+  c.save(); c.beginPath(); for (let i = 0; i <= 40; i++) { const h = 100 - 100 * i / 40; c.lineTo(G.cx - (hw(h) + 1.2) * G.u, yOf(h)); } for (let i = 0; i <= 40; i++) { const h = 100 * i / 40; c.lineTo(G.cx + (hw(h) + 1.2) * G.u, yOf(h)); }
+  c.strokeStyle = 'rgba(255,255,255,.55)'; c.lineWidth = 1.6; c.stroke(); c.restore();
+  c.save(); glassPath(c, 0); c.clip();
+  g = c.createLinearGradient(G.cx - 40 * u, 0, G.cx + 40 * u, 0); g.addColorStop(.08, 'rgba(255,255,255,0)'); g.addColorStop(.14, 'rgba(255,255,255,.5)'); g.addColorStop(.2, 'rgba(255,255,255,0)'); g.addColorStop(.78, 'rgba(255,255,255,0)'); g.addColorStop(.83, 'rgba(255,255,255,.22)'); g.addColorStop(.86, 'rgba(255,255,255,0)');
+  c.fillStyle = g; c.fillRect(G.cx - 42 * u, G.rimY, 84 * u, 100 * u); c.restore();
+  // 口のふち・手前側（具の前）：ガラスの厚み
+  { const full = F >= 99.5, g2 = c.createLinearGradient(G.cx - rimRx, 0, G.cx + rimRx, 0), a0 = full ? 0 : .55;
+    g2.addColorStop(0, 'rgba(255,255,255,.85)'); g2.addColorStop(.16, `rgba(255,255,255,${a0})`); g2.addColorStop(.84, `rgba(255,255,255,${a0})`); g2.addColorStop(1, 'rgba(255,255,255,.85)');
+    c.strokeStyle = g2; c.lineWidth = 1.6; c.beginPath(); c.ellipse(G.cx, G.rimY, rimRx, ry0, 0, 0, Math.PI); c.stroke(); }
+  c.fillStyle = 'rgba(255,255,255,.7)'; c.beginPath(); c.ellipse(G.cx - rimRx * .72, G.rimY + ry0 * .62, rimRx * .1, .9, -.12, 0, 7); c.fill();
+  // 上の飾り：グラスより上・手前に。奥の列から順に
+  const ord = S.tops.map((t, i) => [t, i]).sort((a, b) => rowOf(a[0]) - rowOf(b[0]) || a[1] - b[1]), done = new Set();
+  for (const [it] of ord) {
+    const sc = ROW_SC[rowOf(it)], T = TOP[it.k];
+    if (it.line || it.pts) { // 同じ色・同じ列のソースやペンはまとめて描く（重なるとひとつにつながる）
+      if (done.has(it)) continue; const grp = ord.map(o => o[0]).filter(o => (o.line || o.pts) && o.k === it.k && o.col === it.col && rowOf(o) === rowOf(it)); grp.forEach(o => done.add(o)); drawStrokeGroup(c, grp); continue; }
+    if (sc === 1) { drawTop(c, it); continue; }
+    const ax = G.cx + (it.bx !== undefined ? it.bx : it.x || 0) * u, ay = yOf(it.bx !== undefined ? it.bh : T.ear ? it.h : it.y || 0);
+    c.save(); c.translate(ax, ay); c.scale(sc, sc); c.translate(-ax, -ay); drawTop(c, it); c.restore();
+  }
+  if (opt && opt.extra) opt.extra(c);
+}
+
+// ===== 背景・棚 =====
+function drawBG(c, w, h, cafe) {
+  let g = c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, cafe ? '#5a3a25' : '#3c2819'); g.addColorStop(.62, cafe ? '#7a5235' : '#5a3d28'); g.addColorStop(.63, '#8a6040'); g.addColorStop(1, '#5e3e26');
+  c.fillStyle = g; c.fillRect(0, 0, w, h);
+  const R = rng(5); for (let i = 0; i < 18; i++) { const x = R() * w, y = R() * h * .55, r = 10 + R() * 40; const gg = c.createRadialGradient(x, y, 0, x, y, r); gg.addColorStop(0, `rgba(255,${200 + R() * 40},${130 + R() * 60},${.18 + R() * .2})`); gg.addColorStop(1, 'rgba(255,220,160,0)'); c.fillStyle = gg; c.fillRect(x - r, y - r, r * 2, r * 2); }
+  c.strokeStyle = 'rgba(40,20,8,.25)'; for (let i = 0; i < 9; i++) { const y = h * .63 + i * h * .045; c.lineWidth = 1; c.beginPath(); c.moveTo(0, y); c.lineTo(w, y + Math.sin(i) * 3); c.stroke(); }
+}
+function drawShelf() {
+  const top = H - SHELF_H; ctx.fillStyle = 'rgba(30,18,10,.9)'; ctx.fillRect(0, top, W, SHELF_H);
+  const names = [L('中に重ねる', 'Layers'), L('上に盛る', 'Toppings'), L('かざる', 'Decorate')];
+  for (let i = 0; i < 3; i++) {
+    const x = i * W / 3; ctx.fillStyle = S.tab === i ? '#f7ead6' : 'rgba(255,255,255,.08)'; ctx.beginPath(); ctx.roundRect(x + 5, top + 6, W / 3 - 10, 26, 8); ctx.fill();
+    ctx.fillStyle = S.tab === i ? '#4a2e1c' : '#e8d4b8'; ctx.font = `700 13px ${UI}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(names[i], x + W / 6, top + 19);
+  }
+  const { items, cols, ox, max } = shelfInfo(), sx = S.shelfX[S.tab];
+  ctx.save(); ctx.beginPath(); ctx.rect(0, top + 36, W, SHELF_H - 36); ctx.clip();
+  items.forEach((k, i) => {
+    const cx = ox + (i % cols) * CELL - sx + CELL / 2, cy = top + 38 + Math.floor(i / cols) * CELL + CELL / 2 - 2;
+    if (cx < -CELL || cx > W + CELL) return;
+    if (k === S.sel) { ctx.fillStyle = 'rgba(247,215,150,.22)'; ctx.strokeStyle = '#f2c46a'; ctx.lineWidth = 2; ctx.beginPath(); ctx.roundRect(cx - CELL / 2 + 2, cy - CELL / 2 + 1, CELL - 4, CELL - 2, 9); ctx.fill(); ctx.stroke(); }
+    ctx.save(); ctx.translate(cx, cy - 7); ctx.scale(.88, .88); drawIcon(k, 0, 0); ctx.restore();
+    if (isPick(k)) { // 色を変えられる印：にじ色のパレット
+      const bx = cx + CELL / 2 - 12, by = cy - CELL / 2 + 11, cols = ['#e8384f', '#f39a2e', '#f6d03c', '#2f9e57', '#3a6fd8', '#9b5cd0'];
+      ctx.fillStyle = '#fff6e6'; ctx.beginPath(); ctx.arc(bx, by, 8, 0, 7); ctx.fill();
+      cols.forEach((cc, j) => { ctx.fillStyle = cc; ctx.beginPath(); ctx.moveTo(bx, by); ctx.arc(bx, by, 6.3, -Math.PI / 2 + j / 6 * 6.283, -Math.PI / 2 + (j + 1) / 6 * 6.283); ctx.closePath(); ctx.fill(); });
+      ctx.fillStyle = '#fff6e6'; ctx.beginPath(); ctx.arc(bx, by, 2.2, 0, 7); ctx.fill();
+    }
+    ctx.fillStyle = '#f3e3cc'; ctx.font = `700 9px ${UI}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    const nm = nameOf(k); let t = nm; while (ctx.measureText(t).width > CELL - 4 && t.length > 2) t = t.slice(0, -1); ctx.fillText(t === nm ? t : t + '…', cx, cy + 19);
+  });
+  ctx.restore();
+  if (max > 0) { // 横にスクロールできる目印
+    const bw = W * W / (W + max); ctx.fillStyle = 'rgba(255,255,255,.12)'; ctx.fillRect(8, H - 5, W - 16, 2); ctx.fillStyle = 'rgba(255,230,190,.55)'; ctx.fillRect(8 + (W - 16 - bw) * (sx / max), H - 5, bw, 2);
+    if (sx < max - 4) { const g = ctx.createLinearGradient(W - 30, 0, W, 0); g.addColorStop(0, 'rgba(30,18,10,0)'); g.addColorStop(1, 'rgba(30,18,10,.95)'); ctx.fillStyle = g; ctx.fillRect(W - 30, top + 36, 30, SHELF_H - 40); ctx.fillStyle = '#f2dcc0'; ctx.font = `700 16px ${UI}`; ctx.fillText('›', W - 10, top + 36 + (SHELF_H - 40) / 2); }
+  }
+}
+function drawIcon(k, x, y) {
+  const c = ctx;
+  if (FILL[k]) { const col = hex(FILL[k].pick ? palCol() : FILL[k].col); c.save(); c.beginPath(); c.roundRect(x - 14, y - 12, 28, 24, 6); c.clip(); c.fillStyle = rgb(col); c.fillRect(x - 14, y - 12, 28, 24);
+    const fake = { k, seed: k.length * 7 + 3, h: 10, col: FILL[k].pick ? palCol() : undefined }; const keep = G; G = { u: 1.2, cx: x, rimY: y - 12, botY: y + 12, footY: y + 14 }; layerTex(c, fake, 0, 20); G = keep; c.restore();
+    c.strokeStyle = 'rgba(255,255,255,.25)'; c.lineWidth = 1; c.beginPath(); c.roundRect(x - 14, y - 12, 28, 24, 6); c.stroke(); return; }
+  if (FRUIT[k]) { drawFruitSlice(c, k, x, y, 11, 0); return; }
+  const T = TOP[k], keep = G;
+  if (T.pen) { const pc = T.pick ? palCol() : T.pen; c.save(); c.translate(x, y); c.rotate(-.6); c.fillStyle = pc; c.beginPath(); c.roundRect(-4, -14, 8, 22, 3); c.fill(); c.strokeStyle = 'rgba(255,255,255,.35)'; c.lineWidth = 1; c.stroke(); c.beginPath(); c.moveTo(-3, 8); c.lineTo(0, 15); c.lineTo(3, 8); c.fill(); c.fillStyle = 'rgba(255,255,255,.3)'; c.fillRect(-2.5, -12, 1.5, 18); c.restore();
+    c.strokeStyle = pc; c.lineWidth = 2; c.lineCap = 'round'; c.beginPath(); c.moveTo(x + 2, y + 10); c.quadraticCurveTo(x + 9, y + 4, x + 14, y + 10); c.stroke(); return; }
+  if (T.sauce || T.ear || T.face) {
+    G = { u: 1, cx: x, rimY: y, botY: y + 3, footY: y };
+    if (T.sauce) { const sc = { k: 'scoopV', x: 0, y: 0, s: 1, seed: 2 }; c.save(); c.translate(x, y + 3); c.scale(.85, .85); c.translate(-x, -y - 3); drawTop(c, sc); drawCap(c, { k, bx: 0, bh: 0, br: 12.5, amt: .75, seed: 4, col: T.pick ? palCol() : undefined }); c.restore(); }
+    else if (T.ear) { c.save(); c.translate(x, y + 5); c.scale(.62, .62); c.translate(-x, -y - 3); const sc = { k: 'scoopV', x: 0, y: 0, s: 1, seed: 2 };
+      if (T.ear !== 'hat') { drawEar(c, { k, x: 0, h: 0, a: Math.PI * .66, br: 12.5, seed: 1 }); drawEar(c, { k, x: 0, h: 0, a: Math.PI * .34, br: 12.5, seed: 2 }); }
+      drawTop(c, sc); if (T.ear === 'hat') drawEar(c, { k, x: 0, h: 0, a: Math.PI / 2, br: 12.5, seed: 1 }); c.restore(); }
+    else { c.save(); c.translate(x, y + 2); c.scale(.8, .8); c.translate(-x, -y - 3); drawTop(c, { k: 'scoopB', x: 0, y: 0, s: 1, seed: 3 });
+      if (T.face === 'eye') { drawTop(c, { k: 'eye', x: -4, y: 1.5 }); drawTop(c, { k: 'eye', x: 4, y: 1.5 }); } else { drawTop(c, { k: 'cheek', x: -6, y: -2 }); drawTop(c, { k: 'cheek', x: 6, y: -2 }); } c.restore(); }
+    G = keep; return;
+  }
+  G = { u: k === 'soft' ? .85 : T.stick ? .5 : T.r ? clamp(11 / T.r, 1, 2.6) : 1.3, cx: x, rimY: y, botY: y, footY: y };
+  const it = { k, x: 0, y: k === 'soft' ? -10 : T.hold ? -6 : (T.stick ? -12 : (k === 'plate' || k === 'plateX' || k === 'cookie' || T.stand || k === 'orangeW' || k === 'peach' ? -6 : 0)), a: T.stick ? .3 : 0, s: 1, seed: 3, hgt: k === 'soft' ? 22 : 11, dots: [], col: T.pick ? palCol() : undefined };
+  if (T.scatter) { const R = rng(9); for (let i = 0; i < (k === 'gold' ? 6 : 14); i++) it.dots.push([(R() - .5) * 18, (R() - .5) * 14, R() * 6, i % 5, 1]); }
+  drawTop(c, it); G = keep;
+}
+
+// ===== 講評 =====
+function evaluate() {
+  const ls = []; for (const l of S.layers) { if (l.h < .5) continue; const p = ls[ls.length - 1]; if (p && p.k === l.k && p.col === l.col) p.h += l.h; else ls.push({ k: l.k, h: l.h, col: l.col }); }
+  const n = ls.length, F = fillTop();
+  let con = 0; for (let i = 1; i < n; i++) { const a = hex(ls[i].col || FILL[ls[i].k].col), b = hex(ls[i - 1].col || FILL[ls[i - 1].k].col); con += Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]); } con = n > 1 ? con / (n - 1) / 255 : 0;
+  const solid = S.tops.filter(t => { const T = TOP[t.k]; return !T.sauce && !T.scatter && !T.ear && !T.face && !T.pen; }), nt = solid.length;
+  let mx = 0, mw = 0; for (const t of solid) { const w = t.k === 'soft' ? t.hgt * 2 : (TOP[t.k].r || 4) ** 2; mx += (t.x || 0) * w; mw += w; } const bal = mw ? mx / mw / hw(100) : 0;
+  let topH = 0; for (let i = 0; i < SURF_N; i++) if (surf[i] > -500) topH = Math.max(topH, surf[i] - 100);
+  for (const t of S.tops) { const T = TOP[t.k]; if (T.stick) topH = Math.max(topH, (t.y - 100) + 34 * Math.cos(t.a)); if (T.ear && T.ear !== 'kuma') topH = Math.max(topH, t.h + t.br * 1.9 * Math.sin(t.a) - 100); }
+  const has = k => S.tops.some(t => t.k === k);
+  const sauceN = S.layers.filter(l => FILL[l.k].kind === 'sauce').length + S.tops.filter(t => TOP[t.k].sauce).length;
+  const capN = S.tops.filter(t => TOP[t.k].sauce && !t.line).length;
+  const penN = S.tops.filter(t => TOP[t.k].pen).length, eyeN = S.tops.filter(t => t.k === 'eye').length + penN;
+  const ears = S.tops.filter(t => TOP[t.k].ear), animals = new Set(ears.map(t => ({ usa: 'usa', usaC: 'usa', kuma: 'kuma', neko: 'neko', hat: 'hat' })[TOP[t.k].ear]));
+  const kinds = new Set([...ls.map(l => l.k), ...S.tops.map(t => t.k), ...S.fruits.map(f => f.k)]).size;
+  const fruitN = S.fruits.length;
+  const fl = {}; const addF = (f, v) => { if (!f) return; const k = L(f[0], f[1]); fl[k] = (fl[k] || 0) + v; };
+  for (const l of ls) addF(FILL[l.k].fl, l.h); for (const f of S.fruits) addF(FRUIT[f.k].fl, 4); for (const t of S.tops) addF(TOP[t.k].fl, t.k === 'soft' ? t.hgt * .6 : TOP[t.k].sauce ? 3 : 6);
+  const fls = Object.entries(fl).sort((a, b) => b[1] - a[1]).map(e => e[0]);
+  const oc = {}; for (const o of [...S.layers, ...S.tops]) if (o.col) oc[o.col] = (oc[o.col] || 0) + 1;
+  const ocTop = Object.entries(oc).sort((a, b) => b[1] - a[1])[0], oshi = ocTop && ocTop[1] >= 3 ? PAL.find(p => p[2] === ocTop[0]) : null;
+  let score = (oshi ? 6 : 0) + 6 + 6 * Math.min(n, 7) - 5 * Math.max(0, n - 9) + con * 22 + Math.min(fruitN, 6) * 2.2 + Math.min(nt, 8) * 2.2 + Math.min(topH, 45) * .25 - Math.abs(bal) * 30 + (has('mint') || has('flower') ? 4 : 0) + Math.min(sauceN, 3) * 1.2 + (animals.size ? 7 : 0) + Math.min(eyeN, 3) * 1.5 + Math.min(capN, 2) * 2 - Math.max(0, nt - 14) * 2;
+  score = Math.round(clamp(score, 3, 99));
+  const ANM = { usa: ['うさぎ', 'bunny', '토끼', '兔子'], kuma: ['くま', 'bear', '곰', '小熊'], neko: ['ねこ', 'kitty', '고양이', '小猫'] }, AN = k => L4(...ANM[k]);
+  let style = L('季節の', 'Seasonal ');
+  const an = [...animals].filter(a => a !== 'hat');
+  if (oshi) style = L4(oshi[0] + 'づくしの', 'All-' + oshi[1].toLowerCase() + ' ', oshi[3] + ' 가득 ', '满满' + oshi[4] + '的');
+  else if (an.length >= 2) style = L('どうぶつ園の', 'Zoo ');
+  else if (an.length === 1) { const a = AN(an[0]); style = L4(a + 'の', a[0].toUpperCase() + a.slice(1) + ' ', a + ' ', a + '的'); }
+  else if (animals.has('hat')) style = L('おめかしした', 'Party ');
+  else if (n >= 9) style = L('十二単の', 'Twelve-layer ');
+  else if (topH > 46) style = L('そびえ立つ', 'Towering ');
+  else if (Math.abs(bal) > .42) style = L('傾いた', 'Leaning ');
+  else if (capN >= 2) style = L('とろける', 'Melting ');
+  else if (nt >= 12) style = L('盛りすぎた', 'Overloaded ');
+  else if (nt === 0) style = L('引き算の', 'Minimalist ');
+  else if (has('gold')) style = L('金色に輝く', 'Golden ');
+  else if (kinds >= 12) style = L('欲ばりな', 'Greedy ');
+  else if (con > .45 && n >= 4) style = L('端正な', 'Elegant ');
+  else if (score >= 80) style = L('看板の', 'Signature ');
+  const f1 = fls[0] || L('ミルク', 'Milk'), f2 = fls[1];
+  const name = L4(`${style}${f1}${f2 ? 'と' + f2 : ''}のパフェ`, `${style}${f1}${f2 ? ' & ' + f2 : ''} Parfait`, `${style}${f1}${f2 ? '·' + f2 : ''} 파르페`, `${style}${f1}${f2 ? '与' + f2 : ''}芭菲`);
+  const price = Math.min(5800, Math.round((680 + n * 70 + nt * 100 + fruitN * 60 + Math.max(0, topH) * 8 + score * 6 + ears.length * 60) / 10) * 10);
+  const cm = [];
+  if (oshi) cm.push(L4(`${oshi[0]}でまとめた色づかいに、こだわりを感じる。`, `The ${oshi[1].toLowerCase()} colour scheme shows real care.`, `${oshi[3]}으로 맞춘 색감에서 정성이 느껴진다.`, `用${oshi[4]}统一的配色，看得出很用心。`));
+  if (an.length && eyeN) cm.push(L4(`${AN(an[0])}と目が合って、スプーンを入れられない。`, `The ${AN(an[0])} is looking at me. I can’t eat it.`, `${AN(an[0])}의 눈빛에 숟가락을 댈 수가 없다.`, `和${AN(an[0])}对上了眼，舍不得下勺。`));
+  else if (an.length) cm.push(L4(`耳だけで、ちゃんと${AN(an[0])}に見える。`, 'Just ears, and it’s already an animal.', `귀만 달았는데 정말 ${AN(an[0])} 같다.`, `只加了耳朵，就真的像${AN(an[0])}了。`));
+  else if (penN) cm.push(L('チョコペンの絵に、店主も思わず笑った。', 'The chocolate-pen drawing made me smile.'));
+  if (capN >= 1) cm.push(L('とろりとかかったソースが、たまらない。', 'That glossy sauce coating is irresistible.'));
+  if (n <= 2) cm.push(L('潔い。でも、断面にもう一層ほしい。', 'Bold — but the side view wants another layer.'));
+  else if (n >= 9) cm.push(L('層が多くて、どこから食べるか迷う。', 'So many layers, I don’t know where to start.'));
+  else if (con > .45) cm.push(L('断面の色の切り替えが見事。横から撮りたくなる。', 'The colour changes in the layers are superb.'));
+  else if (con < .2 && n >= 2) cm.push(L('層の色が似ていて、断面が少しぼやけている。', 'The layers are similar in colour and blur together.'));
+  if (fruitN >= 3) cm.push(L('グラスに貼ったフルーツが効いている。', 'The fruit pressed on the glass really works.'));
+  if (Math.abs(bal) > .42) cm.push(L4(`上が${bal > 0 ? '右' : '左'}に寄っている。崩れる前に食べて。`, `The top leans ${bal > 0 ? 'right' : 'left'}. Eat it before it falls.`, `위가 ${bal > 0 ? '오른쪽' : '왼쪽'}으로 쏠려 있다. 무너지기 전에 먹자.`, `上面偏向${bal > 0 ? '右边' : '左边'}了，趁没塌赶紧吃。`));
+  if (topH > 46) cm.push(L('高い。スプーンが届くか心配。', 'Tall! I worry the spoon won’t reach.'));
+  if (has('gold')) cm.push(L('金箔で、急に高級店の顔になった。', 'The gold leaf makes it feel high-end.'));
+  if (has('mint')) cm.push(L('ミントの緑で、全体が締まった。', 'The green mint pulls it all together.'));
+  if (nt === 0) cm.push(L('上が少し寂しい。何かのせたい。', 'The top feels a little empty.'));
+  if (nt >= 12) cm.push(L('のせすぎ。でも、その勢いは嫌いじゃない。', 'Too much on top — but I like the energy.'));
+  if (F < 80) cm.push(L('グラスの上のほうが空いている。', 'The glass isn’t full yet.'));
+  if (!cm.length) cm.push(L('バランスのいい、喫茶店らしい一杯。', 'A well-balanced, classic café parfait.'));
+  const rank = score >= 85 ? L('看板メニュー級', 'Signature-menu class') : score >= 70 ? L('SNSでバズる級', 'Goes-viral class') : score >= 50 ? L('喫茶店の日替わり級', 'Café daily-special class') : score >= 30 ? L('家のおやつ級', 'Homemade-snack class') : L('前衛パティシエ', 'Avant-garde pâtissier');
+  return { name, price, score, comments: cm.slice(0, 2), rank, n, nt, topH, bal, con, animals: [...animals], eyeN };
+}
+
+// ===== 完成の写真 =====
+let cardBox = null;
+function drawCard(c, w, h, res, forSave) {
+  drawBG(c, w, h, true);
+  const keep = G; let topH = 100; for (let i = 0; i < SURF_N; i++) if (surf[i] > -500) topH = Math.max(topH, surf[i]);
+  for (const t of S.tops) { const T = TOP[t.k]; if (T.stick) topH = Math.max(topH, t.y + 34 * Math.cos(t.a)); if (T.ear && T.ear !== 'kuma') topH = Math.max(topH, t.h + t.br * 2 * Math.sin(t.a)); }
+  const K = Math.min(w / 390, 2.8), bh = 214 * K, by = h - bh - (forSave ? 30 * K : 84);
+  const span = (topH + 30) + 8, availTop = forSave ? 30 * K : 58, availBot = by - 8 * K, u = Math.min((availBot - availTop) / span, w / 96);
+  G = { u, cx: w / 2, botY: availBot - 28 * u, rimY: 0, footY: availBot - 2 * u }; G.rimY = G.botY - 100 * u;
+  c.save(); c.fillStyle = 'rgba(20,10,4,.35)'; c.beginPath(); c.ellipse(G.cx, G.footY + 2, 22 * u, 4 * u, 0, 0, 7); c.fill(); c.restore();
+  const kv = { s: V.s, tx: V.tx, ty: V.ty }; V.s = 1; V.tx = 0; V.ty = 0; drawParfait(c, { card: 1 }); Object.assign(V, kv); G = keep;
+  const bw = Math.min(w * .92, 420 * K), bx = (w - bw) / 2;
+  c.fillStyle = 'rgba(252,246,236,.96)'; c.beginPath(); c.roundRect(bx, by, bw, bh, 14); c.fill();
+  c.strokeStyle = '#c9a77c'; c.lineWidth = 1.5 * K; c.beginPath(); c.roundRect(bx + 6 * K, by + 6 * K, bw - 12 * K, bh - 12 * K, 10 * K); c.stroke();
+  const fs = 20 * K;
+  const fit = (t, size, font, maxw) => { c.font = `${font.w} ${size}px ${font.f}`; let s = size; while (c.measureText(t).width > maxw && s > 9) { s -= 1; c.font = `${font.w} ${s}px ${font.f}`; } };
+  c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = '#3a2416';
+  fit(res.name, fs * 1.1, { w: 800, f: MIN }, bw - 36 * K); c.fillText(res.name, w / 2, by + bh * .16);
+  c.fillStyle = '#9a3a2a'; c.font = `700 ${fs * .8}px ${UI}`; c.fillText(`¥${res.price.toLocaleString()}`, w / 2, by + bh * .3);
+  c.fillStyle = '#6a4630'; const c0 = L('店主より：', 'From the owner: ') + res.comments[0]; fit(c0, fs * .64, { w: 700, f: UI }, bw - 32 * K); c.fillText(c0, w / 2, by + bh * (res.comments[1] ? .45 : .51));
+  if (res.comments[1]) { fit(res.comments[1], fs * .64, { w: 700, f: UI }, bw - 32 * K); c.fillText(res.comments[1], w / 2, by + bh * .575); }
+  const gy = by + bh * .73, gw = bw * .52, gx = (w - gw) / 2;
+  c.fillStyle = '#e8dcc8'; c.beginPath(); c.roundRect(gx, gy - 5 * K, gw, 10 * K, 5 * K); c.fill();
+  const gg = c.createLinearGradient(gx, 0, gx + gw, 0); gg.addColorStop(0, '#f2b45a'); gg.addColorStop(1, '#e0533f'); c.fillStyle = gg; c.beginPath(); c.roundRect(gx, gy - 5 * K, Math.max(10 * K, gw * res.score / 100), 10 * K, 5 * K); c.fill();
+  c.fillStyle = '#3a2416'; c.font = `700 ${fs * .62}px ${UI}`; c.textAlign = 'right'; c.fillText(L('映え度', 'Score'), gx - 8 * K, gy); c.textAlign = 'left'; c.fillText(String(res.score), gx + gw + 8 * K, gy);
+  c.textAlign = 'center'; c.fillStyle = '#b8322a'; fit(res.rank, fs * .85, { w: 800, f: MIN }, bw - 36 * K); c.fillText(res.rank, w / 2, by + bh * .87);
+  if (forSave) { c.fillStyle = 'rgba(255,240,220,.85)'; c.font = `700 ${fs * .55}px ${UI}`; c.fillText('カサネパフェ｜NEON GAMES', w / 2, h - 14 * K); }
+  else { // 名前と値段を変えるボタン
+    const t = L('✎ 変える', '✎ Edit'); c.font = `700 ${12 * K}px ${UI}`; const tw = c.measureText(t).width + 16 * K, ex = bx + bw - tw - 10 * K, ey = by + 10 * K;
+    c.fillStyle = '#efe0c8'; c.beginPath(); c.roundRect(ex, ey, tw, 22 * K, 11 * K); c.fill(); c.fillStyle = '#6a4630'; c.textAlign = 'center'; c.fillText(t, ex + tw / 2, ey + 11.5 * K);
+  }
+  cardBox = { x: bx, y: by, w: bw, h: bh };
+}
+
+// ===== 進行 =====
+function texts() {
+  $('tName').textContent = L('カサネパフェ', 'Kasane Parfait');
+  $('tSub').innerHTML = L('グラスに重ねて、上に盛って、かざって。<br>あなたのセンスのパフェに、店主が名前をつけます。', 'Layer it, top it, decorate it.<br>The café owner will name your parfait.');
+  $('startBtn').textContent = L('つくる', 'Start'); { const sel = $('lang'); if (!sel.options.length) LANGS.forEach(l => { const o = document.createElement('option'); o.value = l; o.textContent = '🌐 ' + LANG_NAME[l]; sel.appendChild(o); }); sel.value = LANG; }
+  $('undoBtn').textContent = L('↶ ひとつ戻す', '↶ Undo'); $('resetBtn').textContent = L('⟲ 最初から', '⟲ Restart'); $('doneBtn').textContent = L('完成！', 'Done!');
+  $('againBtn').textContent = L('もう一杯', 'Another'); $('saveBtn').textContent = L('画像を保存', 'Save image'); $('shareBtn').textContent = L('𝕏 でシェア', 'Share on 𝕏');
+}
+texts();
+$('lang').onchange = e => { LANG = e.target.value; try { localStorage.setItem('parfait_lang', LANG); } catch (_) { } setFonts(); texts(); };
+function setPhase(p) {
+  S.phase = p;
+  $('title').classList.toggle('hide', p !== 'title'); $('lang').classList.toggle('hide', p !== 'title');
+  $('topBar').classList.toggle('hide', p !== 'make'); $('endBar').classList.toggle('hide', p !== 'photo');
+}
+function newGlass() { ZM.z = 1; ZM.px = ZM.py = 0; clearAll(); S.hist = []; S.row = 1; S.tab = 0; S.sel = 'corn'; S.shelfX = [0, 0, 0]; }
+$('startBtn').onclick = () => { audioInit(); SFX.swish(); newGlass(); setPhase('make'); S.seen = {}; setTab(0); };
+$('undoBtn').onclick = () => { if (S.hist.length) { endPour(); restore(S.hist.pop()); SFX.pick(); } };
+$('resetBtn').onclick = () => { pushHist(); clearAll(); setTab(0); SFX.swish(); };
+$('doneBtn').onclick = () => { endPour(); if (fillTop() < 99.5) { pushHist(); topUp(); } S.result = evaluate(); S.photoT = S.t; SFX.shutter(); setTimeout(() => SFX.clap(), 700); setPhase('photo'); };
+$('againBtn').onclick = () => { newGlass(); SFX.swish(); setPhase('make'); };
+function openEditor() {
+  if (document.getElementById('edit')) return;
+  const r = S.result, box = document.createElement('div'); box.id = 'edit';
+  box.style.cssText = 'position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;background:rgba(20,10,4,.55);padding:20px';
+  box.innerHTML = `<div style="background:#fcf6ec;border-radius:18px;padding:20px 18px 16px;width:100%;max-width:360px;box-shadow:0 10px 30px rgba(0,0,0,.4);font-family:${UI};color:#3a2416">
+    <div style="font-weight:900;font-size:16px;margin-bottom:12px">${L('名前と値段を変える', 'Edit name and price')}</div>
+    <label style="font-size:12px;font-weight:700;color:#7a5638">${L('パフェの名前', 'Parfait name')}</label>
+    <input id="edName" maxlength="30" style="display:block;width:100%;box-sizing:border-box;margin:4px 0 12px;padding:10px 12px;font:700 16px ${MIN};border:1.5px solid #d8c0a0;border-radius:10px;background:#fff;user-select:text;-webkit-user-select:text">
+    <label style="font-size:12px;font-weight:700;color:#7a5638">${L('値段（円）', 'Price (yen)')}</label>
+    <input id="edPrice" type="number" inputmode="numeric" min="0" max="999999" style="display:block;width:100%;box-sizing:border-box;margin:4px 0 16px;padding:10px 12px;font:700 16px ${UI};border:1.5px solid #d8c0a0;border-radius:10px;background:#fff;user-select:text;-webkit-user-select:text">
+    <div style="display:flex;gap:8px;justify-content:flex-end"><button class="b" id="edCancel">${L('やめる', 'Cancel')}</button><button class="b main" id="edOk">${L('決定', 'OK')}</button></div></div>`;
+  document.body.appendChild(box);
+  const nm = $('edName'), pr = $('edPrice'); nm.value = r.name; pr.value = r.price;
+  const close = () => box.remove();
+  $('edCancel').onclick = close; box.addEventListener('pointerdown', e => { if (e.target === box) close(); });
+  $('edOk').onclick = () => { const n = nm.value.trim(); if (n) r.name = n.slice(0, 30); const p = Math.round(Number(pr.value)); if (isFinite(p) && pr.value !== '') r.price = clamp(p, 0, 999999); SFX.pick(); close(); };
+}
+cv.addEventListener('pointerdown', e => { if (S.phase === 'photo' && cardBox && e.clientX >= cardBox.x && e.clientX <= cardBox.x + cardBox.w && e.clientY >= cardBox.y && e.clientY <= cardBox.y + cardBox.h) openEditor(); });
+function cardImage() { const c = document.createElement('canvas'); c.width = 1080; c.height = 1440; const x = c.getContext('2d'); drawCard(x, 1080, 1440, S.result, true); return c; }
+$('saveBtn').onclick = async () => {
+  const c = cardImage();
+  try { const blob = await new Promise(r => c.toBlob(r, 'image/png')); const file = new File([blob], 'parfait.png', { type: 'image/png' });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: S.result.name }); return; } } catch (_) { }
+  const a = document.createElement('a'); a.href = c.toDataURL('image/png'); a.download = 'parfait.png'; document.body.appendChild(a); a.click(); a.remove();
+};
+$('shareBtn').onclick = () => {
+  const r = S.result, pr = r.price.toLocaleString(); const t = L4(`カサネパフェで「${r.name}」をつくった（¥${pr}）\n映え度 ${r.score}／${r.rank}\n#カサネパフェ #NEONGAMES`, `I made "${r.name}" (¥${pr}) in Kasane Parfait\nPhoto score ${r.score} / ${r.rank}\n#KasaneParfait #NEONGAMES`, `카사네 파르페로 「${r.name}」을(를) 만들었어요 (¥${pr})\n감성 점수 ${r.score} / ${r.rank}\n#카사네파르페 #NEONGAMES`, `我在层层芭菲做了「${r.name}」（¥${pr}）\n上镜度 ${r.score}／${r.rank}\n#层层芭菲 #NEONGAMES`);
+  open('https://x.com/intent/post?text=' + encodeURIComponent(t) + '&url=' + encodeURIComponent(GAME_URL), '_blank');
+};
+
+// ===== ループ =====
+let last = performance.now(), fontsOK = false;
+(document.fonts ? Promise.race([document.fonts.ready, new Promise(r => setTimeout(r, 2500))]) : Promise.resolve()).then(() => fontsOK = true);
+function frame(now) {
+  const dt = Math.min(.05, (now - last) / 1000); last = now; step(dt); render(); requestAnimationFrame(frame);
+}
+function step(dt) {
+  S.t += dt; if (S.rowT > 0) S.rowT -= dt; if (S.msgT > 0) S.msgT -= dt; if (S.hintT > 0) S.hintT -= dt;
+  pourStep(dt);
+  if (ptr.down && ptr.mode === 'soft' && ptr.item) { ptr.item.hgt = ptr.item.k === 'soft' ? Math.min(48, ptr.item.hgt + dt * 16) : Math.min(24, ptr.item.hgt + dt * 10); rebuildSurface(); }
+  if (ptr.down && ptr.mode === 'cap' && ptr.item) ptr.item.amt = Math.min(1, ptr.item.amt + dt * .6);
+  if (ptr.down && ptr.mode === 'sauce0' && ptr.body && S.t - ptr.t0 > .35) { // アイスの上で長押し：とろーりかける
+    const b = ptr.body.b; S.tops.splice(S.tops.indexOf(ptr.item), 1);
+    const it = { k: S.sel, bx: b.x, bh: b.h, br: b.r0, amt: .05, seed: seedN++, row: b.row }; if (TOP[S.sel].pick) it.col = palCol(); S.tops.splice(ptr.body.i + 1, 0, it); ptr.item = it; ptr.mode = 'cap'; pourSound(true, 'sauce');
+  }
+  if (ptr.down && (ptr.mode === 'line' || ptr.mode === 'sauce0') && ptr.item && S.t - ptr.tm > .12) { const p = ptr.item.line, l = p[p.length - 1]; l[2] = Math.min(2.7 * (ptr.item.mul || 1), l[2] + dt * 2.2 * (ptr.item.mul || 1)); }
+  const tg = viewTarget(), k = 1 - Math.exp(-dt * 7); V.s = lerp(V.s, tg.s, k); V.tx = lerp(V.tx, tg.tx, k); V.ty = lerp(V.ty, tg.ty, k);
+}
+const HINTS = [
+  () => [L('下の棚から選んで、グラスを押す', 'Pick from the shelf, then press the glass'), L('「カラー」の材料は、好きな色を選べる', '“Color” items come in any colour you like')],
+  () => [L('タップでのせる。ソフトは長押しで絞る', 'Tap to place. Hold for soft serve'), L('「奥・手前」を切りかえると前後に盛れる', 'Switch Back / Front to arrange in depth')],
+  () => [L('ソースは指でかける。アイスの上で長押しでとろーり', 'Draw sauce with your finger. Hold on a scoop to coat'), L('「奥・手前」で、どの列のアイスにかざるか選べる', 'Pick Back / Front to choose which scoops to decorate')],
+];
+function render() {
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0); ctx.clearRect(0, 0, W, H);
+  if (S.phase === 'photo') {
+    drawCard(ctx, W, H, S.result, false);
+    const k = clamp((S.t - S.photoT) / .5, 0, 1); if (k < 1) { ctx.fillStyle = `rgba(255,255,255,${1 - k})`; ctx.fillRect(0, 0, W, H); }
+    return;
+  }
+  drawBG(ctx, W, H, false);
+  ctx.setTransform(DPR * V.s, 0, 0, DPR * V.s, DPR * V.tx, DPR * V.ty);
+  ctx.fillStyle = 'rgba(20,10,4,.35)'; ctx.beginPath(); ctx.ellipse(G.cx, G.footY + 2, 22 * G.u, 4 * G.u, 0, 0, 7); ctx.fill();
+  drawParfait(ctx, S.phase === 'make' && S.tab >= 1 && S.rowT > 0 && fillTop() >= 99.5 ? { extra: c => {
+    const u = G.u; c.save(); c.globalAlpha = Math.min(1, S.rowT); c.setLineDash([2.5 * u, 2 * u]); c.strokeStyle = 'rgba(255,240,215,.75)'; c.lineWidth = .45 * u; c.beginPath();
+    for (let x = -34; x <= 34; x += 1) { const q = x / hw(100), y = yOf(100 + DOME * Math.sqrt(Math.max(0, 1 - q * q)) + .5 + ROW_OFF[S.row]); x === -34 ? c.moveTo(G.cx + x * u, y) : c.lineTo(G.cx + x * u, y); } c.stroke(); c.restore(); } } : null);
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  if (S.phase === 'title' || !fontsOK) return;
+  drawShelf(); if (S.tab >= 1) drawRowPicker(); if (S.tab === 2) drawZoomBtns(); if (S.tab === 2 && isStroke(S.sel)) drawPenBtns(); if (isPick(S.sel)) drawColorStrip();
+  if (S.hintT > 0 && S.hint !== null) { const [a, b] = HINTS[S.hint](); ctx.globalAlpha = Math.min(1, S.hintT); ctx.font = `700 15px ${UI}`; const bw = Math.min(W - 20, Math.max(ctx.measureText(a).width, ctx.measureText(b).width * .8) + 36);
+    ctx.fillStyle = 'rgba(30,18,10,.82)'; ctx.beginPath(); ctx.roundRect(W / 2 - bw / 2, 60, bw, 62, 14); ctx.fill();
+    ctx.fillStyle = '#fff2dc'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(a, W / 2, 81); ctx.font = `700 11.5px ${UI}`; ctx.fillStyle = '#f2dcc0'; ctx.fillText(b, W / 2, 103); ctx.globalAlpha = 1; }
+  if (S.msgT > 0) { ctx.globalAlpha = Math.min(1, S.msgT); ctx.fillStyle = 'rgba(30,18,10,.88)'; ctx.font = `700 15px ${UI}`; const w = ctx.measureText(S.msg).width + 30; ctx.beginPath(); ctx.roundRect(W / 2 - w / 2, 130, w, 36, 18); ctx.fill(); ctx.fillStyle = '#fff2dc'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(S.msg, W / 2, 148); ctx.globalAlpha = 1; }
+}
+resize(); rebuildSurface();
+// タイトル用のおてほん：うさぎのパフェ
+(function demo() {
+  const L0 = [['corn', 12], ['berryice', 11], ['cream', 8], ['jellyR', 9], ['shiratama', 9], ['vanilla', 13], ['sauceC', 2.5], ['cream', 8], ['matcha', 15], ['cream', 13]]; for (const [k, h] of L0) S.layers.push({ k, h, seed: seedN++ });
+  S.fruits.push({ k: 'fStraw', x: -14, h: 32, r: 7, a: .2, seed: 1 }, { k: 'fKiwi', x: 12, h: 56, r: 6.5, a: 0, seed: 2 }, { k: 'fMango', x: -9, h: 72, r: 6, a: .3, seed: 3 });
+  rebuildSurface();
+  const P = (k, x, ex) => { const T = TOP[k], it = Object.assign({ k, x, y: surfAt(x) + (T.r || 0) * (T.col ? .5 : .38), a: 0, s: 1, seed: seedN++ }, ex || {}); if (T.hold) { it.y = surfAt(x) - .5; it.hgt = 11; } if (T.stick) { it.a = x / 44 * .55; it.y = surfAt(x) - 3; } if (T.flat) it.y = surfAt(x); S.tops.push(it); applyTop(it); return it; };
+  P('wafer', 22); const pk = P('pocky', 27);
+  P('whip', -24); P('whip', 21);
+  const bun = P('scoopV', -1, { s: 1.08 });
+  S.tops.splice(S.tops.indexOf(bun), 0, { k: 'usaW', x: bun.x, h: bun.y, a: Math.PI * .63, br: 13.5, seed: 1 }, { k: 'usaW', x: bun.x, h: bun.y, a: Math.PI * .37, br: 13.5, seed: 2 });
+  S.tops.push({ k: 'eye', x: -5, y: bun.y + 2 }, { k: 'eye', x: 4, y: bun.y + 2 }, { k: 'cheek', x: -8, y: bun.y - 2 }, { k: 'cheek', x: 7, y: bun.y - 2 });
+  S.tops.push({ k: 'penC', pts: [[-2, bun.y - 1.5], [-.9, bun.y - 2.6], [-.4, bun.y - 2.4], [0, bun.y - 2]], seed: 3 }, { k: 'penC', pts: [[0, bun.y - 2], [.5, bun.y - 2.4], [1.1, bun.y - 2.6], [2, bun.y - 1.5]], seed: 4 });
+  P('strawberry', -18); P('cherry', 15); P('blueberry', 11); P('mint', -11); P('halfStraw', 25);
+  S.tops.push({ k: 'capC', line: [-26, -23, -20, -17, -14].map((x, i) => [x, surfAt(x) + 1.5 + (i % 2 ? 1.6 : 0), 1.2]), seed: 9, row: 3 });
+})();
+requestAnimationFrame(frame);
+window.__p = { S, V, G: () => G, evaluate, rebuildSurface, fillTop, setPhase, setTab, surfAt, TOP, FILL, step, render, toScreen: (x, h) => [(G.cx + x * G.u) * V.s + V.tx, yOf(h) * V.s + V.ty] };
+}
+</script>
+</body>
+</html>

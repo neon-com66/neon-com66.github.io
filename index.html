@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>NEON GAMES｜手ざわりのいいミニゲーム</title>
-<meta name="description" content="NEON GAMESは、削る・むく・ちぎる、手ざわりが気持ちいいミニゲームの店です。登録なし・無料でスマホからすぐ遊べます。">
+<title>NEON GAMES｜盛って映えるミニゲーム</title>
+<meta name="description" content="パフェ盛ったり、飴のばしたり、タワマン登ったり。映えるミニゲームがそろってるよ💖 登録なし・タダでスマホからすぐ遊べる！">
 <meta property="og:title" content="NEON GAMES">
-<meta property="og:description" content="手ざわりが気持ちいいミニゲームの店。登録なし・無料でスマホからすぐ遊べます。">
+<meta property="og:description" content="盛って、のばして、映えたらシェア💅 登録なし・タダで遊べるミニゲームの店">
 <meta property="og:image" content="https://neon-games.app/tawaman/ogp.png">
 <meta property="og:url" content="https://neon-games.app/">
 <meta property="og:type" content="website">
@@ -35,8 +35,8 @@ header{padding:56px 16px 18px;text-align:center}
 header p{margin:24px auto 0;max-width:30em;color:#e8dcee}
 </style>
 <header>
-  <div class="neon"><h1>NEON GAMES</h1><small id="sub">手ざわりのいいミニゲーム</small></div>
-  <p id="lead">削る、むく、ちぎる。指先が気持ちいいミニゲームを、毎日ひとつずつ。登録なし・無料で、スマホからすぐ遊べます。</p>
+  <div class="neon"><h1>NEON GAMES</h1></div>
+  <p id="lead">かわいいの盛って、映えたらシェアするだけ💅<br>登録なし・ぜんぶタダで、スマホからすぐ遊べるよ〜✨</p>
 </header>
 
 <style>
@@ -63,9 +63,9 @@ footer a{color:#b9a9c6}
   const ja = (navigator.language || 'ja').toLowerCase().startsWith('ja');
   // ゲームはここに足していく（新しいものを上に）
   const GAMES = [
-    {path: 'parfait/', img: 'parfait/ogp.png', ja: ['カサネパフェ', '重ねて、盛って、かざる。店主が名前をつけてくれる。'], en: ['Kasane Parfait', 'Layer, top and decorate. The café owner names your parfait.'], date: '2026-12-20'},
-    {path: 'nobashi/', img: 'nobashi/ogp.png', ja: ['ノバシアメ', '金太郎飴を積んで、巻いて、のばして、切る。'], en: ['Nobashi Ame', 'Stack, wrap, stretch and slice a Kintaro candy.'], date: '2026-12-20'},
-    {path: 'tawaman/', img: 'tawaman/ogp.png', ja: ['タワマン★クライム', '素手でタワマンを登れ。捕まるな。'], en: ['Tower Climb', 'Climb a high-rise bare-handed. (Japanese only)'], date: '2026-12-19'},
+    {path: 'parfait/', img: 'parfait/ogp.png', ja: ['カサネパフェ', '好きなもの全部のせて、自分だけのパフェ作ろ🍓 店長が名前つけてくれるの、ガチで楽しい'], en: ['Kasane Parfait', 'Layer, top and decorate. The café owner names your parfait.'], date: '2026-12-20'},
+    {path: 'nobashi/', img: 'nobashi/ogp.png', ja: ['ノバシアメ', '金太郎飴のばして切ったら…顔どうなる？笑 変顔ガチャえぐい🍬'], en: ['Nobashi Ame', 'Stack, wrap, stretch and slice a Kintaro candy.'], date: '2026-12-20'},
+    {path: 'tawaman/', img: 'tawaman/ogp.png', ja: ['タワマン★クライム', '素手でタワマン登るとか正気？笑 捕まったら即終了だから気をつけて🏙️'], en: ['Tower Climb', 'Climb a high-rise bare-handed. (Japanese only)'], date: '2026-12-19'},
   ];
   const isNew = d => (Date.now() - new Date(d)) / 864e5 < 7;
   const list = document.getElementById('list');
@@ -81,13 +81,12 @@ footer a{color:#b9a9c6}
     a.append(img, box); list.append(a);
   }
   const soon = document.createElement('div'); soon.className = 'game soon';
-  soon.textContent = ja ? 'つぎのゲームを準備中…' : 'Next game coming soon…';
+  soon.textContent = ja ? 'つぎのゲームも準備中だよ〜💖' : 'Next game coming soon…';
   list.append(soon);
   if (!ja){
     document.documentElement.lang = 'en';
-    document.getElementById('sub').textContent = 'mini games that feel good';
-    document.getElementById('lead').textContent = 'Shave, peel, tear. Little games that feel good under your fingertips — a new one every day. Free, no sign-up, made for your phone.';
-    document.title = 'NEON GAMES — tactile mini games';
+        document.getElementById('lead').textContent = 'Stack it, style it, share it 💅 Cute little games — free, no sign-up, made for your phone ✨';
+    document.title = 'NEON GAMES — cute mini games';
   }
 }
 </script>

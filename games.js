@@ -14,19 +14,6 @@ window.GAMES = [
   "date": "2026-12-20"
  },
  {
-  "path": "nobashi/",
-  "img": "nobashi/ogp.png",
-  "ja": [
-   "ノバシアメ",
-   "色の飴を積んで巻き、のばして切る。断面にどんな顔があらわれるかは、切ってからのお楽しみ。"
-  ],
-  "en": [
-   "Nobashi Ame",
-   "Stack, wrap, stretch and slice a Kintaro candy."
-  ],
-  "date": "2026-12-20"
- },
- {
   "path": "tawaman/",
   "img": "tawaman/ogp.png",
   "ja": [

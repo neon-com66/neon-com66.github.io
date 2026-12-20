@@ -8,8 +8,8 @@
 <meta property="og:title" content="カサネパフェ｜NEON GAMES">
 <meta property="og:description" content="重ねて、盛って、あなたのセンスのパフェを。">
 <meta property="og:type" content="website">
-<meta property="og:url" content="https://neon-com66.github.io/parfait/">
-<meta property="og:image" content="https://neon-com66.github.io/parfait/ogp.png">
+<meta property="og:url" content="https://neon-games.app/parfait/">
+<meta property="og:image" content="https://neon-games.app/parfait/ogp.png">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#3a2618">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -53,7 +53,7 @@ const DICT = {"大きさ": ["크기", "大小"], "向き": ["방향", "方向"],
 
 const L = (j, e) => { if (LANG === 'ja') return j; if (LANG === 'en') return e; const d = DICT[j]; if (!d) return e; return LANG === 'ko' ? d[0] : LANG === 'tw' ? toTW(d[1]) : d[1]; };
 const L4 = (j, e, k, z) => LANG === 'ja' ? j : LANG === 'en' ? e : LANG === 'ko' ? k : LANG === 'tw' ? toTW(z) : z;
-const GAME_URL = 'https://neon-com66.github.io/parfait/';
+const GAME_URL = 'https://neon-games.app/parfait/';
 let UI, MIN;
 function setFonts() {
   if (LANG === 'ko') { UI = "'Apple SD Gothic Neo','Noto Sans KR','Malgun Gothic',sans-serif"; MIN = "'AppleMyungjo','Noto Serif KR','Batang',serif"; }

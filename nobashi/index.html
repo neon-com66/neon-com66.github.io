@@ -8,8 +8,8 @@
 <meta property="og:title" content="ノバシアメ｜NEON GAMES">
 <meta property="og:description" content="金太郎飴を転がしてのばす。切ったら、変な顔。">
 <meta property="og:type" content="website">
-<meta property="og:url" content="https://neon-com66.github.io/nobashi/">
-<meta property="og:image" content="https://neon-com66.github.io/nobashi/ogp.png">
+<meta property="og:url" content="https://neon-games.app/nobashi/">
+<meta property="og:image" content="https://neon-games.app/nobashi/ogp.png">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#2a1d14">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -67,7 +67,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#1d140e;font-family:'Z
 // 基本は日本語。タイトルの「EN」で英語にでき、選んだ方を覚える
 let LANG = 'ja'; try { LANG = location.hash === '#en' ? 'en' : location.hash === '#ja' ? 'ja' : (localStorage.getItem('nobashi_lang') || 'ja'); } catch (_) { }
 const L = (ja, en) => LANG === 'ja' ? ja : en;
-const GAME_URL = 'https://neon-com66.github.io/nobashi/';
+const GAME_URL = 'https://neon-games.app/nobashi/';
 const FONT = "'Zen Maru Gothic','Hiragino Maru Gothic ProN','Hiragino Sans',sans-serif";
 const FONT_T = "'Dela Gothic One','Zen Maru Gothic',sans-serif";
 const $ = id => document.getElementById(id);

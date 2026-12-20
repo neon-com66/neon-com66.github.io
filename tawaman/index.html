@@ -8,8 +8,8 @@
 <meta property="og:title" content="タワマン★クライム｜NEON GAMES">
 <meta property="og:description" content="素手でタワマンの外壁を登れ。捕まるな。">
 <meta property="og:type" content="website">
-<meta property="og:url" content="https://neon-com66.github.io/tawaman/">
-<meta property="og:image" content="https://neon-com66.github.io/tawaman/ogp.png">
+<meta property="og:url" content="https://neon-games.app/tawaman/">
+<meta property="og:image" content="https://neon-games.app/tawaman/ogp.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700&family=Noto+Serif+JP:wght@500;700;900&display=swap" rel="stylesheet">
@@ -2825,7 +2825,7 @@ setInterval(()=>document.body.classList.toggle('playing',!!playing),200);
 document.getElementById('endStage').onclick=()=>{document.getElementById('endUI').style.display='none';reset();playing=false;renderStages();document.getElementById('start').style.display='flex';};
 
 // Xでシェア
-const GAME_URL='https://neon-com66.github.io/tawaman/';
+const GAME_URL='https://neon-games.app/tawaman/';
 document.getElementById('endShare').onclick=e=>{e.stopPropagation();
   const E=ending&&ending.final&&ENDS[ending.final];const best=Math.max(maxFloor||0,1);
   const txt='タワマン★クライム\n'+(E?'【'+E.title+'】':'')+'最高 '+best+'F／落下 '+falls+'回\n#タワマンクライム #NEONGAMES';

@@ -36,11 +36,13 @@ b{color:#ffd9ea}
 .mail{display:inline-block;margin:8px 0;padding:10px 22px;border-radius:999px;color:#fff;text-decoration:none;font-size:17px;letter-spacing:.04em;background:linear-gradient(135deg,#ff9ad0,#ff5ea8);box-shadow:0 0 12px #ff7eb999}
 footer{text-align:center;font-size:12.5px;color:#c7a6b8;padding:0 16px 48px;line-height:2.4;letter-spacing:.06em}
 footer a{color:#ffc9e2;margin:0 10px;text-decoration:none;white-space:nowrap;display:inline-block}
+#langSel{position:absolute;top:14px;right:14px;z-index:5;font:500 12.5px "Zen Maru Gothic",sans-serif;color:#ffe0ef;background:#4a1840cc;border:1px solid #ffb3d699;border-radius:999px;padding:5px 10px;box-shadow:0 0 8px #ff7eb944}
 </style>
 </head>
 <body>
 <a class="top" href="/"><span>NEON GAMES</span></a>
-<article>
+<select id="langSel" aria-label="Language"></select>
+<article data-l="ja">
 <h1>NEON GAMESについて</h1>
 <p>NEON GAMESは、スマホで遊べる小さなゲームを作っているお店です。身近なものから、ありえないことまで。思わず人に見せたくなる小さな体験を、指先で楽しめる形にしています。</p>
 <ul>
@@ -52,6 +54,60 @@ footer a{color:#ffc9e2;margin:0 10px;text-decoration:none;white-space:nowrap;dis
 <h2>運営について</h2>
 <p>NEON GAMESは個人で運営しています。ゲームの不具合のご報告や、ご意見・ご感想は<a href="/contact/">お問い合わせ</a>からお送りください。</p>
 </article>
+<article data-l="en" lang="en" hidden>
+<h1>About NEON GAMES</h1>
+<p>NEON GAMES is a little shop that makes small games you can play on your phone. From everyday things to the utterly impossible — little experiences you'll want to show someone, made to enjoy at your fingertips.</p>
+<ul>
+<li>Free and no sign-up. Just open your browser and play.</li>
+<li>Made for one-handed play in portrait mode on your phone.</li>
+<li>Save what you make as an image, or share it on X.</li>
+</ul>
+<h2>Who runs it</h2>
+<p>NEON GAMES is run by one person. Bug reports, feedback and thoughts are welcome via the <a href="/contact/">contact page</a>.</p>
+</article>
+<article data-l="ko" lang="ko" hidden>
+<h1>NEON GAMES 소개</h1>
+<p>NEON GAMES는 스마트폰으로 즐길 수 있는 작은 게임을 만드는 가게입니다. 일상 속 친숙한 것부터 있을 수 없는 일까지. 나도 모르게 누군가에게 보여 주고 싶어지는 작은 경험을, 손끝으로 즐길 수 있게 만들고 있습니다.</p>
+<ul>
+<li>가입 없이 무료로, 브라우저만 열면 바로 즐길 수 있습니다.</li>
+<li>스마트폰 세로 화면에서 한 손으로 즐길 수 있도록 만들고 있습니다.</li>
+<li>완성한 작품은 이미지로 저장하거나 X에 공유할 수 있습니다.</li>
+</ul>
+<h2>운영에 대하여</h2>
+<p>NEON GAMES는 개인이 운영하고 있습니다. 게임 오류 제보나 의견・감상은 <a href="/contact/">문의하기</a>로 보내 주세요.</p>
+</article>
+<article data-l="zh" lang="zh-CN" hidden>
+<h1>关于NEON GAMES</h1>
+<p>NEON GAMES是一家制作手机小游戏的小店。从身边的小事，到不可思议的事情——把那些让人忍不住想给别人看的小体验，做成指尖就能玩的样子。</p>
+<ul>
+<li>无需注册、免费，打开浏览器就能马上玩。</li>
+<li>为手机竖屏、单手游玩而设计。</li>
+<li>做好的作品可以保存为图片，或分享到X。</li>
+</ul>
+<h2>关于运营</h2>
+<p>NEON GAMES由个人运营。游戏问题反馈、意见和感想，请通过<a href="/contact/">联系我们</a>发送。</p>
+</article>
+<article data-l="tw" lang="zh-TW" hidden>
+<h1>關于NEON GAMES</h1>
+<p>NEON GAMES是一家製作手機小遊戲的小店。從身邊的小事，到不可思議的事情——把那些讓人忍不住想給別人看的小體驗，做成指尖就能玩的樣子。</p>
+<ul>
+<li>無需注冊、免費，打開瀏覽器就能馬上玩。</li>
+<li>為手機豎屏、單手遊玩而設計。</li>
+<li>做好的作品可以保存為圖片，或分享到X。</li>
+</ul>
+<h2>關于運營</h2>
+<p>NEON GAMES由個人運營。遊戲問題反饋、意見和感想，請通過<a href="/contact/">聯系我們</a>發送。</p>
+</article>
 <footer><a href="/">トップ</a><a href="/about/">NEON GAMESについて</a><a href="/privacy/">プライバシーポリシー</a><a href="/contact/">お問い合わせ</a><br>© NEON GAMES</footer>
+<script src="/i18n.js"></script>
+<script>
+(()=>{const I=window.NEON_I18N,L=I.lang;document.documentElement.lang=I.htmlLang;
+const s=document.getElementById("langSel");I.fill(s);s.onchange=()=>{I.set(s.value);location.reload();};
+const F={"top": {"en": "Home", "ko": "홈", "zh": "首页", "tw": "首頁"}, "about": {"en": "About", "ko": "NEON GAMES 소개", "zh": "关于NEON GAMES", "tw": "關于NEON GAMES"}, "privacy": {"en": "Privacy Policy", "ko": "개인정보 처리방침", "zh": "隐私政策", "tw": "隱私政策"}, "contact": {"en": "Contact", "ko": "문의하기", "zh": "联系我们", "tw": "聯系我們"}},H={"/": "top", "/about/": "about", "/privacy/": "privacy", "/contact/": "contact"};
+if(L!=="ja")document.querySelectorAll("footer a").forEach(a=>{const k=H[a.getAttribute("href")];if(k)a.textContent=F[k][L];});
+document.querySelectorAll("article[data-l]").forEach(a=>a.hidden=a.dataset.l!==L);
+const T={"en": "About | NEON GAMES", "ko": "NEON GAMES 소개 | NEON GAMES", "zh": "关于NEON GAMES｜NEON GAMES", "tw": "關于NEON GAMES｜NEON GAMES"};if(T[L])document.title=T[L];
+})();
+</script>
 </body>
 </html>

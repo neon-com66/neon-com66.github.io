@@ -320,8 +320,8 @@ const PATTERNS = [
     for (let k = 0; k < 5; k++) { const a = Math.PI / 2 + k * Math.PI * 2 / 5, px = Math.cos(a) * .48, py = Math.sin(a) * .48; if (Math.hypot(x - px, y - py) < .3) return 3; }
     return 4; } },
   { ja: 'スイカ', en: 'Watermelon', sj: 'スイカ', se: 'Melon', base: 2, fn: (x, y) => {
-    const r = Math.hypot(x, y); if (r > .82) return 6; if (r > .7) return 4;
-    for (const [sx, sy] of [[-.32, .22], [.32, .22], [0, -.05], [-.3, -.33], [.3, -.33]]) if (Math.hypot(x - sx, (y - sy) * .85) < .1) return 1;
+    const r = Math.hypot(x, y); if (r > .78) return 6;
+    for (const [sx, sy] of [[-.3, .25], [.3, .25], [0, 0], [-.3, -.3], [.3, -.3]]) if (Math.hypot(x - sx, (y - sy) * .85) < .11) return 1;
     return 2; } },
   { ja: 'ハート', en: 'Heart', sj: 'ハート', se: 'Heart', base: 4, fn: (x, y) => heart(x * .92, y * .92) ? 2 : 4 },
   { ja: 'ニコちゃん', en: 'Smiley', sj: 'ニコ', se: 'Smiley', base: 5, fn: (x, y) => {
@@ -413,7 +413,14 @@ function renderFace(colorFn) {
 }
 function presetRods() { rods = []; for (const [t, i] of presetLayout()) addRod(t, i); settle(); }
 // おてほん（設計図そのまま）とタイトル用の顔
-const samples = PATTERNS.map((p, i) => { curPat = i; rods = []; renderFace((x, y) => RODS[target(x, y)].col); const c = document.createElement('canvas'); c.width = c.height = 160; c.getContext('2d').drawImage(faceCv, 0, 0, 160, 160); return c; });
+// おてほん：設計図そのままではなく「おてほん通りに積んで、きれいにのばしたら実際にできる絵」にする
+const samples = PATTERNS.map(() => { const c = document.createElement('canvas'); c.width = c.height = 160; return c; });
+function makeSamples() {
+  const keepP = curPat, tmp = document.createElement('canvas'); tmp.width = tmp.height = FS_;
+  PATTERNS.forEach((p, i) => { curPat = i; presetRods(); renderFace(); const raw = faceCv.getContext('2d').getImageData(0, 0, FS_, FS_);
+    tmp.getContext('2d').putImageData(refineFace(raw, 10), 0, 0); const g = samples[i].getContext('2d'); g.clearRect(0, 0, 160, 160); g.drawImage(tmp, 0, 0, 160, 160); });
+  curPat = keepP; presetRods(); renderFace(); rods = [];
+}
 curPat = 0;
 presetRods(); renderFace(); rods = [];
 
@@ -1098,6 +1105,7 @@ function drawResult() {
   const lines = [[L('のばした長さ', 'Length'), `${totalL().toFixed(0)} cm`], [kindName('real'), `${S.real} / ${S.slices.length}`], [L('変顔度', 'Funny-face score'), `${S.hen}`], [L('ちぎれた回数', 'Tears'), `${S.breaks}`]];
   for (const [a, b] of lines) { if (y > by + bh - 16) break; txt(a, bx + 40, y, 14, '#5a3a22', 'left'); txt(b, bx + bw - 40, y, 16, '#3a2416', 'right'); ctx.strokeStyle = 'rgba(90,58,34,.2)'; ctx.beginPath(); ctx.moveTo(bx + 40, y + 13); ctx.lineTo(bx + bw - 40, y + 13); ctx.stroke(); y += 30; }
 }
+makeSamples();
 requestAnimationFrame(frame);
 
 // テスト用

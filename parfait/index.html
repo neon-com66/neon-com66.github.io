@@ -49,7 +49,7 @@ const LANGS = ['ja', 'en', 'ko', 'tw', 'zh'], LANG_NAME = { ja: '日本語', en:
 const TW_MAP = {"与": "與", "笔": "筆", "猫": "貓", "确": "確", "够": "夠", "东": "東", "为": "為", "么": "麼", "从": "從", "价": "價", "会": "會", "体": "體", "侧": "側", "倾": "傾", "兰": "蘭", "冻": "凍", "动": "動", "势": "勢", "单": "單", "卫": "衛", "厌": "厭", "双": "雙", "变": "變", "叠": "疊", "后": "後", "园": "園", "图": "圖", "层": "層", "师": "師", "带": "帶", "干": "乾", "开": "開", "当": "當", "择": "擇", "担": "擔", "挤": "擠", "换": "換", "摆": "擺", "数": "數", "来": "來", "极": "極", "樱": "櫻", "欢": "歡", "气": "氣", "浓": "濃", "满": "滿", "炼": "煉", "点": "點", "爱": "愛", "猕": "獼", "画": "畫", "着": "著", "简": "簡", "级": "級", "红": "紅", "绵": "綿", "绿": "綠", "缎": "緞", "网": "網", "耸": "聳", "节": "節", "苏": "蘇", "荐": "薦", "萝": "蘿", "蓝": "藍", "装": "裝", "让": "讓", "讨": "討", "评": "評", "诱": "誘", "诺": "諾", "质": "質", "贪": "貪", "贴": "貼", "达": "達", "过": "過", "还": "還", "这": "這", "进": "進", "选": "選", "酱": "醬", "里": "裡", "针": "針", "银": "銀", "销": "銷", "镜": "鏡", "长": "長", "闪": "閃", "间": "間", "颗": "顆", "颜": "顏", "风": "風", "饰": "飾", "饼": "餅", "马": "馬", "鲜": "鮮", "龙": "龍", "黄": "黃", "边": "邊", "赶": "趕", "紧": "緊", "没": "沒", "对": "對", "舍": "捨", "统": "統", "铺": "鋪"}, TW_PH = [["网红爆款级", "網美爆紅級"], ["制作", "製作"], ["精致", "精緻"], ["“", "「"], ["”", "」"], ["芝士", "起司"], ["曲奇", "餅乾"], ["菠萝", "鳳梨"], ["猕猴桃", "奇異果"], ["蜜瓜", "哈密瓜"], ["格兰诺拉", "穀麥"], ["卡仕达", "卡士達"], ["意式奶冻", "義式奶酪"], ["撤销", "復原"], ["保存图片", "儲存圖片"], ["日元", "日圓"], ["白玉团子", "白玉湯圓"], ["蛋筒", "甜筒"], ["彩针糖", "彩色巧克力米"], ["店主点评", "店主評語"], ["咖啡店", "咖啡廳"]], twMemo = {};
 function toTW(z) { if (z == null) return z; if (twMemo[z]) return twMemo[z]; let t = z; for (const [a, b] of TW_PH) t = t.split(a).join(b); t = [...t].map(ch => TW_MAP[ch] || ch).join(''); return twMemo[z] = t; }
 let LANG = 'ja'; try { const hl = location.hash.slice(1); LANG = LANGS.includes(hl) ? hl : (localStorage.getItem('parfait_lang') || 'ja'); if (!LANGS.includes(LANG)) LANG = 'ja'; } catch (_) { }
-const DICT = {"2本指で動かせる": ["두 손가락으로 이동", "双指可移动"], "SNSでバズる級": ["SNS 대박 급", "网红爆款级"], "↶ ひとつ戻す": ["↶ 되돌리기", "↶ 撤销"], "✎ 変える": ["✎ 수정", "✎ 修改"], "⟲ 最初から": ["⟲ 처음부터", "⟲ 重来"], "「カラー」の材料は、好きな色を選べる": ["‘컬러’ 재료는 원하는 색을 고를 수 있어요", "“彩色”材料可以选喜欢的颜色"], "「奥・手前」で、どの列のアイスにかざるか選べる": ["‘뒤·앞’으로 어느 줄을 꾸밀지 골라요", "用“后·前”选择装饰哪一排"], "「奥・手前」を切りかえると前後に盛れる": ["‘뒤·앞’을 바꾸면 앞뒤로 올릴 수 있어요", "切换“后·前”就能前后摆放"], "かざる": ["꾸미기", "装饰"], "つくる": ["만들기", "开始制作"], "とろりとかかったソースが、たまらない。": ["걸쭉하게 뿌린 소스가 최고다.", "淋得浓浓的酱汁，太诱人了。"], "のせすぎ。でも、その勢いは嫌いじゃない。": ["너무 많이 올렸다. 그래도 그 기세는 싫지 않다.", "放太多了。不过这股气势我不讨厌。"], "まん中": ["가운데", "中间"], "もう一杯": ["한 잔 더", "再来一杯"], "やめる": ["취소", "取消"], "アイスの近くをタップしよう": ["아이스크림 근처를 탭하세요", "点一下冰淇淋附近"], "カサネパフェ": ["카사네 파르페", "层层芭菲"], "グラスがいっぱい！ 上に盛ろう": ["잔이 가득 찼어요! 위에 올려 봐요", "杯子满了！往上面装饰吧"], "グラスに貼ったフルーツが効いている。": ["잔에 붙인 과일이 포인트다.", "贴在杯壁上的水果很加分。"], "グラスに重ねて、上に盛って、かざって。<br>あなたのセンスのパフェに、店主が名前をつけます。": ["잔에 쌓고, 위에 올리고, 꾸며 보세요.<br>당신만의 파르페에 사장님이 이름을 붙여 줘요.", "在杯中层层叠放，往上装饰。<br>店主会为你的芭菲取名字。"], "グラスの上にのせよう": ["잔 위에 올려 주세요", "放到杯子上面吧"], "グラスの上のほうが空いている。": ["잔 위쪽이 비어 있다.", "杯子上面还空着。"], "ソースは指でかける。アイスの上で長押しでとろーり": ["소스는 손가락으로 뿌려요. 아이스크림 위에서 길게 누르면 주르륵", "用手指淋酱汁。在冰淇淋上长按会流下来"], "タップでのせる。ソフトは長押しで絞る": ["탭해서 올려요. 소프트와 휘핑은 길게 눌러 짜요", "点一下放上去。长按挤出霜淇淋和奶油"], "チョコペンの絵に、店主も思わず笑った。": ["초코펜 그림에 사장님도 웃음이 났다.", "巧克力笔画的图，让店主也忍不住笑了。"], "バランスのいい、喫茶店らしい一杯。": ["균형 잡힌, 카페다운 한 잔.", "均衡得当，很有咖啡店风格的一杯。"], "パフェの名前": ["파르페 이름", "芭菲名字"], "ミルク": ["우유", "牛奶"], "ミントの緑で、全体が締まった。": ["민트의 초록색이 전체를 잡아 준다.", "薄荷的绿色让整体更精致。"], "上が少し寂しい。何かのせたい。": ["위가 조금 허전하다. 뭔가 올리고 싶다.", "上面有点空，想再放点什么。"], "上に盛る": ["위에 올리기", "往上装饰"], "下の棚から選んで、グラスを押す": ["아래 선반에서 골라 잔을 누르세요", "从下面的架子选材料，按住杯子"], "中に重ねる": ["안에 쌓기", "层层叠放"], "値段（円）": ["가격 (엔)", "价格（日元）"], "先に何か入れよう": ["먼저 뭔가 넣어 주세요", "先放点东西进去吧"], "前衛パティシエ": ["전위적인 파티시에", "前卫甜点师"], "口まで生クリームで満たしたよ": ["생크림으로 가득 채웠어요", "用鲜奶油填满到杯口了"], "名前と値段を変える": ["이름과 가격 바꾸기", "修改名字和价格"], "喫茶店の日替わり級": ["카페 오늘의 메뉴 급", "咖啡店每日推荐级"], "奥": ["뒤", "后"], "完成！": ["완성!", "完成！"], "家のおやつ級": ["집 간식 급", "家常点心级"], "層が多くて、どこから食べるか迷う。": ["층이 많아서 어디부터 먹을지 고민된다.", "层数好多，不知道从哪里吃起。"], "層の色が似ていて、断面が少しぼやけている。": ["층의 색이 비슷해서 단면이 조금 흐릿하다.", "各层颜色太像，切面有点模糊。"], "店主より：": ["사장님 한마디: ", "店主点评："], "手前": ["앞", "前"], "断面の色の切り替えが見事。横から撮りたくなる。": ["단면의 색 변화가 훌륭하다. 옆에서 찍고 싶어진다.", "切面的颜色变化很漂亮，让人想从侧面拍照。"], "映え度": ["감성 점수", "上镜度"], "決定": ["확인", "确定"], "潔い。でも、断面にもう一層ほしい。": ["깔끔하다. 하지만 단면에 한 층 더 있으면 좋겠다.", "很干脆。不过切面再多一层就好了。"], "画像を保存": ["이미지 저장", "保存图片"], "看板メニュー級": ["간판 메뉴 급", "招牌菜单级"], "金箔で、急に高級店の顔になった。": ["금박 덕분에 단숨에 고급 가게 느낌이 났다.", "金箔一放，立刻有了高级店的气质。"], "高い。スプーンが届くか心配。": ["높다. 숟가락이 닿을지 걱정이다.", "好高！担心勺子够不着。"], "𝕏 でシェア": ["𝕏에 공유", "分享到 𝕏"], "季節の": ["계절의 ", "季节的"], "どうぶつ園の": ["동물원 ", "动物园的"], "おめかしした": ["한껏 꾸민 ", "盛装的"], "十二単の": ["열두 겹 ", "十二层的"], "そびえ立つ": ["우뚝 솟은 ", "高耸的"], "傾いた": ["기울어진 ", "倾斜的"], "とろける": ["사르르 녹는 ", "融化的"], "盛りすぎた": ["너무 많이 올린 ", "堆太满的"], "引き算の": ["미니멀 ", "极简的"], "金色に輝く": ["황금빛 ", "金光闪闪的"], "欲ばりな": ["욕심쟁이 ", "贪心的"], "端正な": ["단정한 ", "端正的"], "看板の": ["간판 ", "招牌"], "あんこ": ["팥", "红豆沙"], "いちご": ["딸기", "草莓"], "いちごアイス": ["딸기 아이스", "草莓冰淇淋"], "いちごペン": ["딸기 펜", "草莓笔"], "うさ耳": ["토끼 귀", "兔耳朵"], "お花": ["식용 꽃", "食用花"], "くま耳": ["곰 귀", "熊耳朵"], "さくらんぼ": ["체리", "樱桃"], "ねこ耳": ["고양이 귀", "猫耳朵"], "ほうじ茶": ["호지차", "焙茶"], "ほうじ茶アイス": ["호지차 아이스", "焙茶冰淇淋"], "ほっぺ": ["볼터치", "腮红"], "もも": ["복숭아", "桃子"], "アラザン": ["아라잔", "银珠糖"], "ウエハース": ["웨하스", "威化饼"], "オレンジ": ["오렌지", "橙子"], "カスタード": ["커스터드", "卡仕达"], "カラーアイス": ["컬러 아이스", "彩色冰淇淋"], "カラークリーム": ["컬러 크림", "彩色奶油"], "カラーゼリー": ["컬러 젤리", "彩色果冻"], "カラーソース": ["컬러 소스", "彩色酱"], "カラーハート": ["컬러 하트", "彩色爱心"], "カラーペン": ["컬러 펜", "彩色笔"], "カラーホイップ": ["컬러 휘핑", "彩色奶油花"], "カラー板": ["컬러 판", "彩色巧克力片"], "キウイ": ["키위", "猕猴桃"], "キャラメル": ["캐러멜", "焦糖"], "クッキー": ["쿠키", "曲奇"], "グラノーラ": ["그래놀라", "格兰诺拉"], "コーヒーゼリー": ["커피 젤리", "咖啡冻"], "コーン": ["와플콘", "蛋筒"], "コーン帽子": ["콘 모자", "蛋筒帽"], "コーン耳": ["콘 귀", "蛋筒耳朵"], "スプレー": ["스프링클", "彩针糖"], "スポンジ": ["스펀지", "海绵蛋糕"], "ゼリーキューブ": ["젤리 큐브", "果冻丁"], "ソフト": ["소프트", "霜淇淋"], "ソーダ": ["소다", "苏打"], "ソーダゼリー": ["소다 젤리", "苏打果冻"], "チョコ": ["초코", "巧克力"], "チョコの目": ["초코 눈", "巧克力眼睛"], "チョコアイス": ["초코 아이스", "巧克力冰淇淋"], "チョコソース": ["초코 소스", "巧克力酱"], "チョコペン": ["초코펜", "巧克力笔"], "チョコ板": ["초코 판", "巧克力片"], "チョコ棒": ["초코 스틱", "巧克力棒"], "チーズケーキ": ["치즈케이크", "芝士蛋糕"], "ドラゴンフルーツ": ["용과", "火龙果"], "ナタデココ": ["나타데코코", "椰果"], "ハートチョコ": ["하트 초코", "爱心巧克力"], "バナナ": ["바나나", "香蕉"], "バニラ": ["바닐라", "香草"], "バニラアイス": ["바닐라 아이스", "香草冰淇淋"], "パイン": ["파인애플", "菠萝"], "パンナコッタ": ["판나코타", "意式奶冻"], "フレーク": ["콘플레이크", "玉米片"], "ブラウニー": ["브라우니", "布朗尼"], "ブルーベリー": ["블루베리", "蓝莓"], "ベリー": ["베리", "莓果"], "ベリーソース": ["베리 소스", "莓果酱"], "ホイップ": ["휘핑크림", "奶油花"], "ホワイト": ["화이트 펜", "白色笔"], "マカロン": ["마카롱", "马卡龙"], "マシュマロ": ["마시멜로", "棉花糖"], "マスカット": ["샤인머스캣", "麝香葡萄"], "マンゴー": ["망고", "芒果"], "マンゴーアイス": ["망고 아이스", "芒果冰淇淋"], "マンゴーソース": ["망고 소스", "芒果酱"], "マンゴー角": ["망고 큐브", "芒果丁"], "ミント": ["민트", "薄荷"], "メロン": ["멜론", "蜜瓜"], "メロンゼリー": ["멜론 젤리", "蜜瓜果冻"], "ラズベリー": ["라즈베리", "覆盆子"], "リボン": ["리본", "缎带"], "切りいちご": ["딸기 슬라이스", "草莓切片"], "半分いちご": ["반쪽 딸기", "半颗草莓"], "巨峰": ["거봉", "巨峰葡萄"], "抹茶": ["말차", "抹茶"], "抹茶アイス": ["말차 아이스", "抹茶冰淇淋"], "星チョコ": ["별 초코", "星星巧克力"], "生クリーム": ["생크림", "鲜奶油"], "白玉": ["찹쌀경단", "白玉团子"], "練乳": ["연유", "炼乳"], "苺ゼリー": ["딸기 젤리", "草莓果冻"], "苺ソース": ["딸기 소스", "草莓酱"], "金箔": ["금박", "金箔"], "ぶどう": ["포도", "葡萄"], "コーヒー": ["커피", "咖啡"], "チーズ": ["치즈", "芝士"], "桃": ["복숭아", "桃子"], "苺": ["딸기", "草莓"]};
+const DICT = {"大きさ": ["크기", "大小"], "向き": ["방향", "方向"], "2本指で動かせる": ["두 손가락으로 이동", "双指可移动"], "SNSでバズる級": ["SNS 대박 급", "网红爆款级"], "↶ ひとつ戻す": ["↶ 되돌리기", "↶ 撤销"], "✎ 変える": ["✎ 수정", "✎ 修改"], "⟲ 最初から": ["⟲ 처음부터", "⟲ 重来"], "「カラー」の材料は、好きな色を選べる": ["‘컬러’ 재료는 원하는 색을 고를 수 있어요", "“彩色”材料可以选喜欢的颜色"], "「奥・手前」で、どの列のアイスにかざるか選べる": ["‘뒤·앞’으로 어느 줄을 꾸밀지 골라요", "用“后·前”选择装饰哪一排"], "「奥・手前」を切りかえると前後に盛れる": ["‘뒤·앞’을 바꾸면 앞뒤로 올릴 수 있어요", "切换“后·前”就能前后摆放"], "かざる": ["꾸미기", "装饰"], "つくる": ["만들기", "开始制作"], "とろりとかかったソースが、たまらない。": ["걸쭉하게 뿌린 소스가 최고다.", "淋得浓浓的酱汁，太诱人了。"], "のせすぎ。でも、その勢いは嫌いじゃない。": ["너무 많이 올렸다. 그래도 그 기세는 싫지 않다.", "放太多了。不过这股气势我不讨厌。"], "まん中": ["가운데", "中间"], "もう一杯": ["한 잔 더", "再来一杯"], "やめる": ["취소", "取消"], "アイスの近くをタップしよう": ["아이스크림 근처를 탭하세요", "点一下冰淇淋附近"], "カサネパフェ": ["카사네 파르페", "层层芭菲"], "グラスがいっぱい！ 上に盛ろう": ["잔이 가득 찼어요! 위에 올려 봐요", "杯子满了！往上面装饰吧"], "グラスに貼ったフルーツが効いている。": ["잔에 붙인 과일이 포인트다.", "贴在杯壁上的水果很加分。"], "グラスに重ねて、上に盛って、かざって。<br>あなたのセンスのパフェに、店主が名前をつけます。": ["잔에 쌓고, 위에 올리고, 꾸며 보세요.<br>당신만의 파르페에 사장님이 이름을 붙여 줘요.", "在杯中层层叠放，往上装饰。<br>店主会为你的芭菲取名字。"], "グラスの上にのせよう": ["잔 위에 올려 주세요", "放到杯子上面吧"], "グラスの上のほうが空いている。": ["잔 위쪽이 비어 있다.", "杯子上面还空着。"], "ソースは指でかける。アイスの上で長押しでとろーり": ["소스는 손가락으로 뿌려요. 아이스크림 위에서 길게 누르면 주르륵", "用手指淋酱汁。在冰淇淋上长按会流下来"], "タップでのせる。ソフトは長押しで絞る": ["탭해서 올려요. 소프트와 휘핑은 길게 눌러 짜요", "点一下放上去。长按挤出霜淇淋和奶油"], "チョコペンの絵に、店主も思わず笑った。": ["초코펜 그림에 사장님도 웃음이 났다.", "巧克力笔画的图，让店主也忍不住笑了。"], "バランスのいい、喫茶店らしい一杯。": ["균형 잡힌, 카페다운 한 잔.", "均衡得当，很有咖啡店风格的一杯。"], "パフェの名前": ["파르페 이름", "芭菲名字"], "ミルク": ["우유", "牛奶"], "ミントの緑で、全体が締まった。": ["민트의 초록색이 전체를 잡아 준다.", "薄荷的绿色让整体更精致。"], "上が少し寂しい。何かのせたい。": ["위가 조금 허전하다. 뭔가 올리고 싶다.", "上面有点空，想再放点什么。"], "上に盛る": ["위에 올리기", "往上装饰"], "下の棚から選んで、グラスを押す": ["아래 선반에서 골라 잔을 누르세요", "从下面的架子选材料，按住杯子"], "中に重ねる": ["안에 쌓기", "层层叠放"], "値段（円）": ["가격 (엔)", "价格（日元）"], "先に何か入れよう": ["먼저 뭔가 넣어 주세요", "先放点东西进去吧"], "前衛パティシエ": ["전위적인 파티시에", "前卫甜点师"], "口まで生クリームで満たしたよ": ["생크림으로 가득 채웠어요", "用鲜奶油填满到杯口了"], "名前と値段を変える": ["이름과 가격 바꾸기", "修改名字和价格"], "喫茶店の日替わり級": ["카페 오늘의 메뉴 급", "咖啡店每日推荐级"], "奥": ["뒤", "后"], "完成！": ["완성!", "完成！"], "家のおやつ級": ["집 간식 급", "家常点心级"], "層が多くて、どこから食べるか迷う。": ["층이 많아서 어디부터 먹을지 고민된다.", "层数好多，不知道从哪里吃起。"], "層の色が似ていて、断面が少しぼやけている。": ["층의 색이 비슷해서 단면이 조금 흐릿하다.", "各层颜色太像，切面有点模糊。"], "店主より：": ["사장님 한마디: ", "店主点评："], "手前": ["앞", "前"], "断面の色の切り替えが見事。横から撮りたくなる。": ["단면의 색 변화가 훌륭하다. 옆에서 찍고 싶어진다.", "切面的颜色变化很漂亮，让人想从侧面拍照。"], "映え度": ["감성 점수", "上镜度"], "決定": ["확인", "确定"], "潔い。でも、断面にもう一層ほしい。": ["깔끔하다. 하지만 단면에 한 층 더 있으면 좋겠다.", "很干脆。不过切面再多一层就好了。"], "画像を保存": ["이미지 저장", "保存图片"], "看板メニュー級": ["간판 메뉴 급", "招牌菜单级"], "金箔で、急に高級店の顔になった。": ["금박 덕분에 단숨에 고급 가게 느낌이 났다.", "金箔一放，立刻有了高级店的气质。"], "高い。スプーンが届くか心配。": ["높다. 숟가락이 닿을지 걱정이다.", "好高！担心勺子够不着。"], "𝕏 でシェア": ["𝕏에 공유", "分享到 𝕏"], "季節の": ["계절의 ", "季节的"], "どうぶつ園の": ["동물원 ", "动物园的"], "おめかしした": ["한껏 꾸민 ", "盛装的"], "十二単の": ["열두 겹 ", "十二层的"], "そびえ立つ": ["우뚝 솟은 ", "高耸的"], "傾いた": ["기울어진 ", "倾斜的"], "とろける": ["사르르 녹는 ", "融化的"], "盛りすぎた": ["너무 많이 올린 ", "堆太满的"], "引き算の": ["미니멀 ", "极简的"], "金色に輝く": ["황금빛 ", "金光闪闪的"], "欲ばりな": ["욕심쟁이 ", "贪心的"], "端正な": ["단정한 ", "端正的"], "看板の": ["간판 ", "招牌"], "あんこ": ["팥", "红豆沙"], "いちご": ["딸기", "草莓"], "いちごアイス": ["딸기 아이스", "草莓冰淇淋"], "いちごペン": ["딸기 펜", "草莓笔"], "うさ耳": ["토끼 귀", "兔耳朵"], "お花": ["식용 꽃", "食用花"], "くま耳": ["곰 귀", "熊耳朵"], "さくらんぼ": ["체리", "樱桃"], "ねこ耳": ["고양이 귀", "猫耳朵"], "ほうじ茶": ["호지차", "焙茶"], "ほうじ茶アイス": ["호지차 아이스", "焙茶冰淇淋"], "ほっぺ": ["볼터치", "腮红"], "もも": ["복숭아", "桃子"], "アラザン": ["아라잔", "银珠糖"], "ウエハース": ["웨하스", "威化饼"], "オレンジ": ["오렌지", "橙子"], "カスタード": ["커스터드", "卡仕达"], "カラーアイス": ["컬러 아이스", "彩色冰淇淋"], "カラークリーム": ["컬러 크림", "彩色奶油"], "カラーゼリー": ["컬러 젤리", "彩色果冻"], "カラーソース": ["컬러 소스", "彩色酱"], "カラーハート": ["컬러 하트", "彩色爱心"], "カラーペン": ["컬러 펜", "彩色笔"], "カラーホイップ": ["컬러 휘핑", "彩色奶油花"], "カラー板": ["컬러 판", "彩色巧克力片"], "キウイ": ["키위", "猕猴桃"], "キャラメル": ["캐러멜", "焦糖"], "クッキー": ["쿠키", "曲奇"], "グラノーラ": ["그래놀라", "格兰诺拉"], "コーヒーゼリー": ["커피 젤리", "咖啡冻"], "コーン": ["와플콘", "蛋筒"], "コーン帽子": ["콘 모자", "蛋筒帽"], "コーン耳": ["콘 귀", "蛋筒耳朵"], "スプレー": ["스프링클", "彩针糖"], "スポンジ": ["스펀지", "海绵蛋糕"], "ゼリーキューブ": ["젤리 큐브", "果冻丁"], "ソフト": ["소프트", "霜淇淋"], "ソーダ": ["소다", "苏打"], "ソーダゼリー": ["소다 젤리", "苏打果冻"], "チョコ": ["초코", "巧克力"], "チョコの目": ["초코 눈", "巧克力眼睛"], "チョコアイス": ["초코 아이스", "巧克力冰淇淋"], "チョコソース": ["초코 소스", "巧克力酱"], "チョコペン": ["초코펜", "巧克力笔"], "チョコ板": ["초코 판", "巧克力片"], "チョコ棒": ["초코 스틱", "巧克力棒"], "チーズケーキ": ["치즈케이크", "芝士蛋糕"], "ドラゴンフルーツ": ["용과", "火龙果"], "ナタデココ": ["나타데코코", "椰果"], "ハートチョコ": ["하트 초코", "爱心巧克力"], "バナナ": ["바나나", "香蕉"], "バニラ": ["바닐라", "香草"], "バニラアイス": ["바닐라 아이스", "香草冰淇淋"], "パイン": ["파인애플", "菠萝"], "パンナコッタ": ["판나코타", "意式奶冻"], "フレーク": ["콘플레이크", "玉米片"], "ブラウニー": ["브라우니", "布朗尼"], "ブルーベリー": ["블루베리", "蓝莓"], "ベリー": ["베리", "莓果"], "ベリーソース": ["베리 소스", "莓果酱"], "ホイップ": ["휘핑크림", "奶油花"], "ホワイト": ["화이트 펜", "白色笔"], "マカロン": ["마카롱", "马卡龙"], "マシュマロ": ["마시멜로", "棉花糖"], "マスカット": ["샤인머스캣", "麝香葡萄"], "マンゴー": ["망고", "芒果"], "マンゴーアイス": ["망고 아이스", "芒果冰淇淋"], "マンゴーソース": ["망고 소스", "芒果酱"], "マンゴー角": ["망고 큐브", "芒果丁"], "ミント": ["민트", "薄荷"], "メロン": ["멜론", "蜜瓜"], "メロンゼリー": ["멜론 젤리", "蜜瓜果冻"], "ラズベリー": ["라즈베리", "覆盆子"], "リボン": ["리본", "缎带"], "切りいちご": ["딸기 슬라이스", "草莓切片"], "半分いちご": ["반쪽 딸기", "半颗草莓"], "巨峰": ["거봉", "巨峰葡萄"], "抹茶": ["말차", "抹茶"], "抹茶アイス": ["말차 아이스", "抹茶冰淇淋"], "星チョコ": ["별 초코", "星星巧克力"], "生クリーム": ["생크림", "鲜奶油"], "白玉": ["찹쌀경단", "白玉团子"], "練乳": ["연유", "炼乳"], "苺ゼリー": ["딸기 젤리", "草莓果冻"], "苺ソース": ["딸기 소스", "草莓酱"], "金箔": ["금박", "金箔"], "ぶどう": ["포도", "葡萄"], "コーヒー": ["커피", "咖啡"], "チーズ": ["치즈", "芝士"], "桃": ["복숭아", "桃子"], "苺": ["딸기", "草莓"]};
 
 const L = (j, e) => { if (LANG === 'ja') return j; if (LANG === 'en') return e; const d = DICT[j]; if (!d) return e; return LANG === 'ko' ? d[0] : LANG === 'tw' ? toTW(d[1]) : d[1]; };
 const L4 = (j, e, k, z) => LANG === 'ja' ? j : LANG === 'en' ? e : LANG === 'ko' ? k : LANG === 'tw' ? toTW(z) : z;
@@ -322,15 +322,15 @@ const topReady = () => fillTop() >= 70;
 const pipeW = it => it.k === 'soft' ? 14 : Math.min(9, 6.2 + (it.hgt || 10) * .12);
 function applyTop(it) {
   const T = TOP[it.k], surf = surfR[Math.min(2, rowOf(it))];
-  if (T.hold) { const r = pipeW(it) + 1; for (let dx = -r; dx <= r; dx++) { const i = Math.round(it.x + dx + 60); if (i < 0 || i >= SURF_N || surf[i] < -500) continue; const f = 1 - (dx / r) ** 2; surf[i] = Math.max(surf[i], it.y + (it.hgt || 10) * Math.pow(f, .7)); } return; }
+  if (T.hold) { const us = it.us || 1, r = (pipeW(it) + 1) * us; for (let dx = -r; dx <= r; dx++) { const i = Math.round(it.x + dx + 60); if (i < 0 || i >= SURF_N || surf[i] < -500) continue; const f = 1 - (dx / r) ** 2; surf[i] = Math.max(surf[i], it.y + (it.hgt || 10) * us * Math.pow(f, .7)); } return; }
   if (!T.r || T.flat || T.stick) return;
-  const r = T.r * (it.s || 1), k = it.k === 'plate' || it.k === 'plateX' ? .5 : it.k === 'cookie' || T.stand || it.k === 'orangeW' || it.k === 'peach' ? 1.3 : .92;
+  const r = T.r * (it.s || 1) * (it.us || 1), k = it.k === 'plate' || it.k === 'plateX' ? .5 : it.k === 'cookie' || T.stand || it.k === 'orangeW' || it.k === 'peach' ? 1.3 : .92;
   for (let dx = -r; dx <= r; dx++) { const i = Math.round(it.x + dx + 60); if (i < 0 || i >= SURF_N || surf[i] < -500) continue; surf[i] = Math.max(surf[i], it.y + Math.sqrt(Math.max(0, r * r - dx * dx)) * k); }
 }
 // アイスなど「顔」にできる丸いもの
 function bodyOf(it) {
-  const b = bodyRaw(it); if (!b) return null; const sc = ROW_SC[rowOf(it)];
-  return { x: b.x, h: it.y + (b.h - it.y) * sc, r: b.r * sc, r0: b.r, row: rowOf(it) };
+  const b = bodyRaw(it); if (!b) return null; const us = it.us || 1, sc = ROW_SC[rowOf(it)] * us;
+  return { x: b.x, h: it.y + (b.h - it.y) * sc, r: b.r * sc, r0: b.r * us, row: rowOf(it) };
 }
 function bodyRaw(it) {
   const T = TOP[it.k]; if (!T) return null;
@@ -365,7 +365,7 @@ function placeTop(k, wx, wy) {
   if (k === 'cookie' || T.stand || k === 'orangeW' || k === 'peach') it.y = base + 1;
   if (k === 'plateX') { it.a = (Math.random() - .5) * .5; it.y = base - 1.5; }
   if (T.scatter) { it.dots = []; const R = rng(it.seed); const n = k === 'gold' ? 7 : k === 'pearl' ? 22 : 28; for (let i = 0; i < n; i++) { const dx = (R() - .5) * (k === 'gold' ? 22 : 26); it.dots.push([x + dx, surfAt(x + dx, row) + R() * 1.2 - .3, R() * 6.28, Math.floor(R() * 5), .7 + R() * .6]); } SFX.sprinkle(); }
-  S.tops.push(it); applyTop(it);
+  S.tops.push(it); applyTop(it); S.lastTop = it;
   if (!T.hold && !T.scatter) (T.stick ? SFX.stick : T.flat ? SFX.peta : SFX.plop)();
   return it;
 }
@@ -425,6 +425,20 @@ function drawPenBtns() {
   R.forEach(r => { const on = r.i === S.penI; if (on) { ctx.fillStyle = '#f7ead6'; ctx.beginPath(); ctx.roundRect(r.x, r.y, r.w, r.h, 13); ctx.fill(); }
     ctx.fillStyle = on ? '#4a2e1c' : '#e8d4b8'; ctx.beginPath(); ctx.arc(r.x + r.w / 2, r.y + r.h / 2, [2, 3.6, 6][r.i], 0, 7); ctx.fill(); });
 }
+// いまのせた物の大きさ・向き
+const lastOK = () => S.tab === 1 && S.lastTop && S.tops.includes(S.lastTop) && !TOP[S.lastTop.k].scatter;
+function adjRects() { const y = H - SHELF_H - 42, sz = 36; return [{ x: 4, y, w: sz, h: 34, t: '－', f: 'small' }, { x: 4 + sz + 4, y, w: sz, h: 34, t: '＋', f: 'big' }, { x: W - 2 * sz - 8, y, w: sz, h: 34, t: '↺', f: 'l' }, { x: W - sz - 4, y, w: sz, h: 34, t: '↻', f: 'r' }]; }
+function drawAdjBtns() {
+  const R = adjRects(); ctx.font = `900 18px ${UI}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  for (const b of R) { ctx.fillStyle = 'rgba(30,18,10,.8)'; ctx.beginPath(); ctx.roundRect(b.x, b.y, b.w, b.h, 17); ctx.fill(); ctx.fillStyle = '#f7ead6'; ctx.fillText(b.t, b.x + b.w / 2, b.y + b.h / 2 + 1); }
+  ctx.font = `700 10px ${UI}`; ctx.fillStyle = 'rgba(247,234,214,.85)'; ctx.fillText(L('大きさ', 'Size'), R[0].x + 38, R[0].y - 9); ctx.fillText(L('向き', 'Turn'), R[2].x + 38, R[2].y - 9);
+}
+function adjust(f) {
+  const it = S.lastTop; pushHist();
+  if (f === 'small' || f === 'big') { const n = clamp((it.us || 1) * (f === 'big' ? 1.15 : 1 / 1.15), .5, 2); it.us = n; }
+  else it.ur = (it.ur || 0) + (f === 'r' ? 1 : -1) * Math.PI / 12;
+  rebuildSurface(); SFX.pick();
+}
 function rowRects() { const w = 64, y = H - SHELF_H - 42, x0 = W / 2 - w * 1.5; return [0, 1, 2].map(i => ({ x: x0 + i * w, y, w, h: 32 })); }
 function drawRowPicker() {
   const R = rowRects(), names = [L('奥', 'Back'), L('まん中', 'Middle'), L('手前', 'Front')];
@@ -456,6 +470,7 @@ cv.addEventListener('pointerdown', e => {
   audioInit(); if (pinch || ptr.down || S.phase !== 'make') return;
   const inR = r => e.clientX >= r.x - 3 && e.clientX <= r.x + r.w + 3 && e.clientY >= r.y - 4 && e.clientY <= r.y + r.h + 4;
   if (isPick(S.sel)) { const cb = colorRects().find(inR); if (cb) { S.colI = cb.i; SFX.pick(); return; } }
+  if (lastOK()) { const ab = adjRects().find(inR); if (ab) { adjust(ab.f); return; } }
   if (S.tab === 2 && isStroke(S.sel)) { const pb = penRects().find(inR); if (pb) { S.penI = pb.i; SFX.pick(); return; } }
   if (S.tab === 2) { const zb = zoomRects().find(r => e.clientX >= r.x - 3 && e.clientX <= r.x + r.w + 3 && e.clientY >= r.y - 4 && e.clientY <= r.y + r.h + 4); if (zb) { zoomBy(zb.f); SFX.pick(); return; } }
   if (S.tab >= 1) { const hit = rowRects().findIndex(r => e.clientX >= r.x - 4 && e.clientX <= r.x + r.w + 4 && e.clientY >= r.y - 6 && e.clientY <= r.y + r.h + 6); if (hit >= 0) { S.row = hit; S.rowT = 1.6; SFX.pick(); return; } }
@@ -526,6 +541,14 @@ function layerTex(c, l, h0, h1) {
       else for (let j = 0; j < 6; j++) { const aa = j / 6 * 6.28, rr = s * (.6 + R() * .5); c.lineTo(Math.cos(aa) * rr, Math.sin(aa) * rr * .6); }
       c.closePath(); c.fill(); c.strokeStyle = rgb(col, 1.3, .5); c.lineWidth = .6; c.stroke(); c.restore();
     }
+    if (l.k === 'granola') for (let i = 0; i < (h1 - h0) * 1.6 + 2; i++) { // ドライフルーツ
+      const x = lerp(xl, xr, R()), y = lerp(y0 + 2 * u, y1, R()), q = (1.1 + R() * .5) * u, cran = R() < .55;
+      c.save(); c.translate(x, y); c.rotate(R() * 6);
+      c.fillStyle = cran ? '#a8122e' : '#3a1a24'; c.beginPath(); for (let j = 0; j < 7; j++) { const aa = j / 7 * 6.28, rr = q * (.75 + R() * .4); c.lineTo(Math.cos(aa) * rr, Math.sin(aa) * rr * .8); } c.closePath(); c.fill();
+      c.strokeStyle = cran ? 'rgba(80,0,15,.6)' : 'rgba(20,5,10,.7)'; c.lineWidth = .7; c.beginPath(); c.moveTo(-q * .5, -q * .1); c.quadraticCurveTo(0, q * .25, q * .5, -q * .05); c.stroke();
+      c.fillStyle = cran ? 'rgba(255,140,160,.55)' : 'rgba(200,150,170,.4)'; c.beginPath(); c.ellipse(-q * .3, -q * .3, q * .22, q * .1, -.4, 0, 7); c.fill(); c.restore();
+    }
+    if (l.k === 'brownie') for (let i = 0; i < (h1 - h0) * 1.2 + 2; i++) chip(c, lerp(xl, xr, R()), lerp(y0 + 2 * u, y1, R()), (.7 + R() * .3) * u, R());
   } else if (kind === 'balls') {
     for (let i = 0; i < (h1 - h0) * 1.1 + 3; i++) { const x = lerp(xl, xr, R()), y = lerp(y0 + 3 * u, y1, R()), r = (2.8 + R() * .8) * u;
       const g = c.createRadialGradient(x - r * .35, y - r * .4, r * .1, x, y, r); g.addColorStop(0, '#ffffff'); g.addColorStop(.7, '#f1e9da'); g.addColorStop(1, '#d6cbb6');
@@ -589,6 +612,14 @@ function drawFruitSlice(c, k, x, y, r, a) {
 
 // ===== 描画：上に盛るもの =====
 function shadowUnder(c, w, h) { const g = c.createRadialGradient(0, 0, 0, 0, 0, w); g.addColorStop(0, 'rgba(60,30,10,.28)'); g.addColorStop(1, 'rgba(60,30,10,0)'); c.save(); c.scale(1, h / w); c.fillStyle = g; c.beginPath(); c.arc(0, 0, w, 0, 7); c.fill(); c.restore(); }
+// チョコチップ：丸みと影とつや
+function chip(c, x, y, q, rr) {
+  c.save(); c.translate(x, y); c.rotate(rr * 6);
+  c.fillStyle = 'rgba(40,20,5,.35)'; c.beginPath(); c.ellipse(q * .15, q * .35, q * 1.05, q * .7, 0, 0, 7); c.fill();
+  const g = c.createRadialGradient(-q * .35, -q * .4, q * .1, 0, 0, q * 1.1); g.addColorStop(0, '#6b3e26'); g.addColorStop(1, '#24110a');
+  c.fillStyle = g; c.beginPath(); c.moveTo(-q, q * .4); c.quadraticCurveTo(-q * .9, -q * .7, 0, -q * .85); c.quadraticCurveTo(q * .95, -q * .6, q, q * .35); c.quadraticCurveTo(0, q * .75, -q, q * .4); c.fill();
+  c.fillStyle = 'rgba(255,230,210,.45)'; c.beginPath(); c.ellipse(-q * .35, -q * .35, q * .28, q * .13, -.5, 0, 7); c.fill(); c.restore();
+}
 function drawScoop(c, r, col, R, k) {
   // 接地のかげ
   c.save(); c.translate(0, r * .62); shadowUnder(c, r * 1.05, r * .3); c.restore();
@@ -603,9 +634,13 @@ function drawScoop(c, r, col, R, k) {
   // 盛った筋
   c.lineCap = 'round'; for (let i = 0; i < 3; i++) { const yy = r * (-.1 + i * .25), w = r * (.85 - i * .12); c.strokeStyle = rgb(col, 1.12, .55); c.lineWidth = Math.max(1, r * .06); c.beginPath(); c.arc(0, yy - r * .35, w, Math.PI * .22, Math.PI * .78); c.stroke(); c.strokeStyle = rgb(col, .82, .3); c.beginPath(); c.arc(0, yy - r * .33, w, Math.PI * .25, Math.PI * .75); c.stroke(); }
   if (k === 'scoopV') for (let i = 0; i < 14; i++) { c.fillStyle = 'rgba(50,30,10,.6)'; c.beginPath(); c.arc((R() - .5) * r * 1.5, (R() - .5) * r * 1.4, Math.max(.6, r * .035), 0, 7); c.fill(); }
-  if (k === 'scoopB') for (let i = 0; i < 6; i++) { c.fillStyle = 'rgba(200,40,70,.55)'; c.beginPath(); c.ellipse((R() - .5) * r * 1.4, (R() - .5) * r * 1.3, r * .09, r * .05, R() * 3, 0, 7); c.fill(); }
+  if (k === 'scoopB') for (let i = 0; i < 6; i++) { const x = (R() - .5) * r * 1.3, y = (R() - .5) * r * 1.1, q = r * (.08 + R() * .06), a0 = R() * 6;
+    c.save(); c.translate(x, y); c.rotate(a0); c.fillStyle = '#c8203f'; c.beginPath(); for (let j = 0; j < 6; j++) { const aa = j / 6 * 6.28, rr = q * (.7 + R() * .5); c.lineTo(Math.cos(aa) * rr, Math.sin(aa) * rr * .75); } c.closePath(); c.fill();
+    c.fillStyle = '#f0748a'; c.beginPath(); c.ellipse(0, 0, q * .45, q * .3, 0, 0, 7); c.fill(); c.fillStyle = 'rgba(255,255,255,.5)'; c.beginPath(); c.arc(-q * .3, -q * .25, q * .15, 0, 7); c.fill(); c.restore(); }
+  if (false) for (let i = 0; i < 6; i++) { c.fillStyle = 'rgba(200,40,70,.55)'; c.beginPath(); c.ellipse((R() - .5) * r * 1.4, (R() - .5) * r * 1.3, r * .09, r * .05, R() * 3, 0, 7); c.fill(); }
   if (k === 'scoopS') for (let i = 0; i < 10; i++) { c.fillStyle = 'rgba(255,255,255,.7)'; c.beginPath(); c.arc((R() - .5) * r * 1.4, (R() - .5) * r * 1.3, r * .045, 0, 7); c.fill(); }
-  if (k === 'scoopC') for (let i = 0; i < 6; i++) { c.fillStyle = 'rgba(30,15,8,.7)'; c.fillRect((R() - .5) * r * 1.4, (R() - .5) * r * 1.3, r * .09, r * .06); }
+  if (k === 'scoopC') for (let i = 0; i < 7; i++) chip(c, (R() - .5) * r * 1.35, (R() - .5) * r * 1.2, r * (.06 + R() * .03), R());
+  if (false) for (let i = 0; i < 6; i++) { c.fillStyle = 'rgba(30,15,8,.7)'; c.fillRect((R() - .5) * r * 1.4, (R() - .5) * r * 1.3, r * .09, r * .06); }
   // つや
   c.fillStyle = 'rgba(255,255,255,.42)'; c.beginPath(); c.ellipse(-r * .38, -r * .5, r * .3, r * .14, -.55, 0, 7); c.fill();
   c.fillStyle = 'rgba(255,255,255,.25)'; c.beginPath(); c.arc(-r * .12, -r * .68, r * .06, 0, 7); c.fill();
@@ -769,7 +804,11 @@ function drawTop(c, it) {
     const r = T.r * it.s * u; c.save(); c.translate(0, r * .9); shadowUnder(c, r * .9, r * .25); c.restore(); c.rotate(it.a * .6);
     const g = c.createRadialGradient(-r * .3, -r * .3, 1, 0, 0, r * 1.2); g.addColorStop(0, '#ff6b78'); g.addColorStop(1, '#b0142a');
     c.fillStyle = g; c.beginPath(); c.moveTo(0, r * 1.15); c.bezierCurveTo(r * 1.2, r * .3, r * .95, -r * .9, 0, -r * .75); c.bezierCurveTo(-r * .95, -r * .9, -r * 1.2, r * .3, 0, r * 1.15); c.fill();
-    c.fillStyle = '#f7e27a'; for (let i = 0; i < 12; i++) { c.beginPath(); c.ellipse((R() - .5) * r * 1.2, (R() - .3) * r * 1.3, r * .05, r * .08, 0, 0, 7); c.fill(); }
+    for (let row = 0; row < 6; row++) { const yy = -r * .5 + row * r * .3, half = r * (row < 1 ? .55 : row > 4 ? .3 : .78 - row * .07), n = Math.max(2, Math.round(half / (r * .2)));
+      for (let j = 0; j <= n; j++) { const xx = -half + (2 * half) * j / n + (row % 2 ? r * .1 : 0); if (Math.abs(xx) > half) continue; const q = 1 - Math.abs(xx) / (r * 1.1);
+        c.fillStyle = 'rgba(120,8,25,.45)'; c.beginPath(); c.ellipse(xx, yy, r * .07 * q + .3, r * .095, xx / r * .5, 0, 7); c.fill();
+        c.fillStyle = '#f2d36a'; c.beginPath(); c.ellipse(xx, yy - r * .01, r * .035 * q + .25, r * .055, xx / r * .5, 0, 7); c.fill();
+        c.fillStyle = 'rgba(255,255,255,.6)'; c.beginPath(); c.arc(xx - r * .012, yy - r * .03, Math.max(.25, r * .012), 0, 7); c.fill(); } }
     c.fillStyle = 'rgba(255,255,255,.4)'; c.beginPath(); c.ellipse(-r * .35, -r * .25, r * .14, r * .3, .3, 0, 7); c.fill();
     c.fillStyle = '#3f8a35'; for (let i = 0; i < 5; i++) { c.save(); c.translate(0, -r * .75); c.rotate(-1.2 + i * .6); c.beginPath(); c.ellipse(0, -r * .25, r * .12, r * .32, 0, 0, 7); c.fill(); c.restore(); }
   } else if (it.k === 'halfStraw') { c.rotate(it.a * .5); drawFruitSlice(c, 'fStraw', 0, -T.r * .3 * u, T.r * u, 0); }
@@ -810,7 +849,9 @@ function drawTop(c, it) {
     c.fillStyle = 'rgba(255,255,255,.18)'; c.beginPath(); c.ellipse(-r * .3, -r * 1, r * .4, r * .18, -.4, 0, 7); c.fill();
   } else if (it.k === 'cookie') {
     const r = T.r * u; c.rotate(it.a * .6); c.translate(0, -r * .5); const g = c.createRadialGradient(-r * .3, -r * .3, 1, 0, 0, r); g.addColorStop(0, '#efc684'); g.addColorStop(1, '#c18640'); c.fillStyle = g; c.beginPath(); c.arc(0, 0, r, 0, 7); c.fill();
-    c.fillStyle = '#4a2a18'; for (let i = 0; i < 6; i++) { c.beginPath(); c.ellipse((R() - .5) * r * 1.3, (R() - .5) * r * 1.3, r * .12, r * .09, R() * 3, 0, 7); c.fill(); }
+    c.strokeStyle = 'rgba(150,95,40,.35)'; c.lineWidth = Math.max(.6, r * .04); for (let i = 0; i < 4; i++) { const a = R() * 6, d = r * (.3 + R() * .4); c.beginPath(); c.arc(Math.cos(a) * d, Math.sin(a) * d, r * .18, a, a + 1.2); c.stroke(); }
+    c.fillStyle = 'rgba(255,240,200,.25)'; c.beginPath(); c.ellipse(-r * .3, -r * .35, r * .4, r * .2, -.5, 0, 7); c.fill();
+    for (let i = 0; i < 7; i++) { const a = i * 2.4 + R() * .5, d = r * .62 * Math.sqrt((i + .5) / 7); chip(c, Math.cos(a) * d, Math.sin(a) * d, r * (.11 + R() * .05), R()); }
   } else if (it.k === 'heart') {
     const r = T.r * u; c.rotate(it.a * .6); c.translate(0, -r * .45); c.beginPath(); c.moveTo(0, r * .9); c.bezierCurveTo(-r * 1.4, -r * .1, -r * .6, -r * 1.1, 0, -r * .45); c.bezierCurveTo(r * .6, -r * 1.1, r * 1.4, -r * .1, 0, r * .9); c.closePath();
     const g = c.createLinearGradient(-r, -r, r, r); g.addColorStop(0, '#7a4630'); g.addColorStop(1, '#2a140b'); c.fillStyle = g; c.fill();
@@ -931,12 +972,12 @@ function drawParfait(c, opt) {
   // 上の飾り：グラスより上・手前に。奥の列から順に
   const ord = S.tops.map((t, i) => [t, i]).sort((a, b) => rowOf(a[0]) - rowOf(b[0]) || a[1] - b[1]), done = new Set();
   for (const [it] of ord) {
-    const sc = ROW_SC[rowOf(it)], T = TOP[it.k];
+    const T = TOP[it.k], sc = ROW_SC[rowOf(it)] * (T.ear || T.sauce || T.face ? 1 : it.us || 1), rot = it.ur || 0;
     if (it.line || it.pts) { // 同じ色・同じ列のソースやペンはまとめて描く（重なるとひとつにつながる）
       if (done.has(it)) continue; const grp = ord.map(o => o[0]).filter(o => (o.line || o.pts) && o.k === it.k && o.col === it.col && rowOf(o) === rowOf(it)); grp.forEach(o => done.add(o)); drawStrokeGroup(c, grp); continue; }
-    if (sc === 1) { drawTop(c, it); continue; }
+    if (sc === 1 && !rot) { drawTop(c, it); continue; }
     const ax = G.cx + (it.bx !== undefined ? it.bx : it.x || 0) * u, ay = yOf(it.bx !== undefined ? it.bh : T.ear ? it.h : it.y || 0);
-    c.save(); c.translate(ax, ay); c.scale(sc, sc); c.translate(-ax, -ay); drawTop(c, it); c.restore();
+    c.save(); c.translate(ax, ay); c.rotate(rot); c.scale(sc, sc); c.translate(-ax, -ay); drawTop(c, it); c.restore();
   }
   if (opt && opt.extra) opt.extra(c);
 }
@@ -1191,7 +1232,7 @@ function render() {
     for (let x = -34; x <= 34; x += 1) { const q = x / hw(100), y = yOf(100 + DOME * Math.sqrt(Math.max(0, 1 - q * q)) + .5 + ROW_OFF[S.row]); x === -34 ? c.moveTo(G.cx + x * u, y) : c.lineTo(G.cx + x * u, y); } c.stroke(); c.restore(); } } : null);
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
   if (S.phase === 'title' || !fontsOK) return;
-  drawShelf(); if (S.tab >= 1) drawRowPicker(); if (S.tab === 2) drawZoomBtns(); if (S.tab === 2 && isStroke(S.sel)) drawPenBtns(); if (isPick(S.sel)) drawColorStrip();
+  drawShelf(); if (S.tab >= 1) drawRowPicker(); if (lastOK()) drawAdjBtns(); if (S.tab === 2) drawZoomBtns(); if (S.tab === 2 && isStroke(S.sel)) drawPenBtns(); if (isPick(S.sel)) drawColorStrip();
   if (S.hintT > 0 && S.hint !== null) { const [a, b] = HINTS[S.hint](); ctx.globalAlpha = Math.min(1, S.hintT); ctx.font = `700 15px ${UI}`; const bw = Math.min(W - 20, Math.max(ctx.measureText(a).width, ctx.measureText(b).width * .8) + 36);
     ctx.fillStyle = 'rgba(30,18,10,.82)'; ctx.beginPath(); ctx.roundRect(W / 2 - bw / 2, 60, bw, 62, 14); ctx.fill();
     ctx.fillStyle = '#fff2dc'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(a, W / 2, 81); ctx.font = `700 11.5px ${UI}`; ctx.fillStyle = '#f2dcc0'; ctx.fillText(b, W / 2, 103); ctx.globalAlpha = 1; }

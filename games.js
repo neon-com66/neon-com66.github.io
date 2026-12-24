@@ -2,6 +2,31 @@
 // ja / en / ko / zh（简体）/ tw（繁體）で [名前, 説明]
 window.GAMES = [
  {
+  "path": "icing/",
+  "img": "icing/ogp.png",
+  "ja": [
+   "アイシング",
+   "生地を混ぜて、のばして、焼いて、自由に描く。できたクッキーは、ラッピングとカードをつけて贈れます。"
+  ],
+  "en": [
+   "Icing",
+   "Mix the dough, roll it, bake it, then draw whatever you like. Wrap your cookie with a card and send it."
+  ],
+  "date": "2026-12-24",
+  "ko": [
+   "아이싱",
+   "반죽을 섞고, 밀고, 굽고, 자유롭게 그리기. 완성한 쿠키는 포장하고 카드를 붙여 선물할 수 있어요."
+  ],
+  "zh": [
+   "糖霜饼干",
+   "和面、擀平、烘烤，再自由作画。做好的饼干可以包装、附上卡片送给别人。"
+  ],
+  "tw": [
+   "糖霜餅乾",
+   "和麵、擀平、烘烤，再自由作畫。做好的餅乾可以包裝、附上卡片送給別人。"
+  ]
+ },
+ {
   "path": "parfait/",
   "img": "parfait/ogp.png",
   "ja": [

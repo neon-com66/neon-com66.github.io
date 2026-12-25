@@ -1191,7 +1191,7 @@ $('saveBtn').onclick = async () => {
   const a = document.createElement('a'); a.href = c.toDataURL('image/png'); a.download = 'parfait.png'; document.body.appendChild(a); a.click(); a.remove();
 };
 $('shareBtn').onclick = () => {
-  const r = S.result, pr = r.price.toLocaleString(); const t = L4(`カサネパフェで「${r.name}」をつくった（¥${pr}）\n映え度 ${r.score}／${r.rank}\n#カサネパフェ #NEONGAMES`, `I made "${r.name}" (¥${pr}) in Kasane Parfait\nPhoto score ${r.score} / ${r.rank}\n#KasaneParfait #NEONGAMES`, `카사네 파르페로 「${r.name}」을(를) 만들었어요 (¥${pr})\n감성 점수 ${r.score} / ${r.rank}\n#카사네파르페 #NEONGAMES`, `我在层层芭菲做了「${r.name}」（¥${pr}）\n上镜度 ${r.score}／${r.rank}\n#层层芭菲 #NEONGAMES`);
+  const r = S.result, pr = r.price.toLocaleString(); const t = L4(`カサネパフェで「${r.name}」をつくった（¥${pr}）\n映え度 ${r.score}／${r.rank}\n#NEONGAMES`, `I made "${r.name}" (¥${pr}) in Kasane Parfait\nPhoto score ${r.score} / ${r.rank}\n#NEONGAMES`, `카사네 파르페로 「${r.name}」을(를) 만들었어요 (¥${pr})\n감성 점수 ${r.score} / ${r.rank}\n#NEONGAMES`, `我在层层芭菲做了「${r.name}」（¥${pr}）\n上镜度 ${r.score}／${r.rank}\n#NEONGAMES`);
   neonShare(cardImage(), t, GAME_URL, 'parfait.jpg');
 };
 async function neonShare(cv,txt,url,fname){

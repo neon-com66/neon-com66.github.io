@@ -935,7 +935,7 @@ function showResult() {
 }
 const GAME_URL = 'https://neon-games.app/icing/';
 const QUOTE_URL = 'https://x.com/neon_games_app/status/2136445447732711796';
-function share() { if (!result) return; const txt = T('アイシングで「{n}」を作ったら、{p}円の値がつきました。').replace('{n}', result.name).replace('{p}', result.price.toLocaleString()) + '\n#アイシング #NEONGAMES'; shareImg(photoCanvas(), txt); }
+function share() { if (!result) return; const txt = T('アイシングで「{n}」を作ったら、{p}円の値がつきました。').replace('{n}', result.name).replace('{p}', result.price.toLocaleString()) + '\n#NEONGAMES'; shareImg(photoCanvas(), txt); }
 async function shareImg(cv, txt) {
   const blob = await new Promise(r => cv.toBlob(r, 'image/jpeg', .92));
   const file = new File([blob], 'icing-cookie.jpg', { type: 'image/jpeg' });
@@ -1305,7 +1305,7 @@ function buildWrapUI() {
   const inp = (ph, key, max, area) => { const e = document.createElement(area ? 'textarea' : 'input'); e.placeholder = T(ph); e.maxLength = max; e.value = wrap[key]; e.className = 'wi'; e.oninput = () => { wrap[key] = e.value; drawWrap(); }; e.addEventListener('pointerdown', ev => ev.stopPropagation()); P.append(e); };
   inp('だれへ（例：ママへ）', 'to', 14); inp('メッセージ', 'msg', 60, true); inp('だれから', 'from', 14);
   const r4 = row(); const b1 = document.createElement('button'); b1.className = 'b go'; b1.textContent = T('送る'); b1.onclick = sendWrap; const b2 = document.createElement('button'); b2.className = 'b'; b2.textContent = T('画像を保存'); b2.onclick = () => showImage($('wrapCv').toDataURL('image/jpeg', .92));
-  const b3 = document.createElement('button'); b3.className = 'b'; b3.textContent = T('もどる'); b3.onclick = () => $('wrapOv').classList.remove('on'); const bx = document.createElement('button'); bx.className = 'b'; bx.textContent = T('𝕏 でシェア'); bx.onclick = () => { snd.paper(); shareImg($('wrapCv'), T('アイシングクッキーをラッピングしました🎀') + '\n#アイシング #NEONGAMES'); }; r4.append(b1, bx, b2, b3);
+  const b3 = document.createElement('button'); b3.className = 'b'; b3.textContent = T('もどる'); b3.onclick = () => $('wrapOv').classList.remove('on'); const bx = document.createElement('button'); bx.className = 'b'; bx.textContent = T('𝕏 でシェア'); bx.onclick = () => { snd.paper(); shareImg($('wrapCv'), T('アイシングクッキーをラッピングしました🎀') + '\n#NEONGAMES'); }; r4.append(b1, bx, b2, b3);
 }
 function roundRect(g, x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
 function bow(g, x, y, col, s) {
@@ -1389,7 +1389,7 @@ async function sendWrap() {
   const cv = $('wrapCv'); snd.paper();
   const blob = await new Promise(r => cv.toBlob(r, 'image/jpeg', .92));
   const file = new File([blob], 'cookie.jpg', { type: 'image/jpeg' });
-  const text = (wrap.to ? wrap.to + '\n' : '') + (wrap.msg || '') + '\n#アイシング #NEONGAMES ' + GAME_URL;
+  const text = (wrap.to ? wrap.to + '\n' : '') + (wrap.msg || '') + '\n#NEONGAMES ' + GAME_URL;
   if (navigator.canShare && navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file], text }); return; } catch (_) { } }
   showImage(cv.toDataURL('image/jpeg', .92));
 }

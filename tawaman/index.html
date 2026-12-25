@@ -2808,6 +2808,7 @@ function frame(now){const _t0=performance.now();
   const _t1=performance.now();
   adaptQuality(now,run);
   drawHUD(dt);
+  if(shotCb){const cb=shotCb;shotCb=null;let sc=null;try{sc=document.createElement('canvas');sc.width=gC.width;sc.height=gC.height;const x=sc.getContext('2d');x.drawImage(gC,0,0);x.drawImage(hud,0,0,sc.width,sc.height);}catch(_){sc=null;}cb(sc);}
   if(PERF_DEBUG){const r0=_pf.r0||_t1;_pf.js+=r0-_t0;_pf.gl+=_t1-r0;_pf.n++;_pf.r0=0;if(now-_pf.t>1000){_pf.fps=Math.round(_pf.n*1000/(now-_pf.t));_pf.jsA=(_pf.js/_pf.n).toFixed(1);_pf.glA=(_pf.gl/_pf.n).toFixed(1);_pf.t=now;_pf.n=0;_pf.js=0;_pf.gl=0;}
     const I=renderer.info.render;ctx.font='600 11px monospace';ctx.textAlign='left';ctx.fillStyle='rgba(0,0,0,.6)';ctx.fillRect(4,CH-58,CW>330?300:CW-8,52);ctx.fillStyle='#9f9';
     ctx.fillText('FPS '+_pf.fps+'  計算 '+_pf.jsA+'ms  描画 '+_pf.glA+'ms',10,CH-42);ctx.fillText('描画回数 '+I.calls+'  三角形 '+(I.triangles/1000|0)+'k  画質 '+QF.toFixed(2),10,CH-27);
@@ -2844,11 +2845,36 @@ setInterval(()=>document.body.classList.toggle('playing',!!playing),200);
 document.getElementById('endStage').onclick=()=>{document.getElementById('endUI').style.display='none';reset();playing=false;renderStages();document.getElementById('start').style.display='flex';};
 
 // Xでシェア
-const GAME_URL='https://neon-games.app/tawaman/';
+const GAME_URL='https://neon-games.app/tawaman/';let shotCb=null;
 document.getElementById('endShare').onclick=e=>{e.stopPropagation();
   const E=ending&&ending.final&&ENDS[ending.final];const best=Math.max(maxFloor||0,1);
   const txt=TRf('share',E?'【'+E.title+'】':'',best,falls);
-  window.open('https://x.com/intent/post?text='+encodeURIComponent(txt)+'&url='+encodeURIComponent(GAME_URL),'_blank');};
+  shotCb=sc=>{const c=document.createElement('canvas');c.width=1080;c.height=1350;const g=c.getContext('2d');g.fillStyle='#05060c';g.fillRect(0,0,1080,1350);
+    if(sc){const k=Math.max(1080/sc.width,1350/sc.height),w=sc.width*k,h=sc.height*k;g.drawImage(sc,(1080-w)/2,(1350-h)/2,w,h);}
+    const gr=g.createLinearGradient(0,1000,0,1350);gr.addColorStop(0,'rgba(5,6,12,0)');gr.addColorStop(1,'rgba(5,6,12,.92)');g.fillStyle=gr;g.fillRect(0,1000,1080,350);
+    g.textAlign='left';g.fillStyle='#f2ede4';g.font="900 64px 'Noto Serif JP',serif";g.fillText('タワマン★クライム',60,1220);
+    if(E){g.font="700 40px 'Noto Sans JP',sans-serif";g.fillStyle='#ffd76a';g.fillText(E.title,60,1150);}
+    g.font="500 28px 'Noto Sans JP',sans-serif";g.fillStyle='#c8cfee';g.fillText('neon-games.app/tawaman',60,1285);
+    neonShare(c,txt,GAME_URL,'tawaman.jpg');};};
+async function neonShare(cv,txt,url,fname){
+ const blob=await new Promise(r=>cv.toBlob(r,'image/jpeg',.92));
+ const file=new File([blob],fname,{type:'image/jpeg'});
+ const Q='https://x.com/neon_games_app/status/2136445447732711796';
+ if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],text:txt+'\n'+url+'\n'+Q});return;}catch(e){if(e&&e.name==='AbortError')return;}}
+ const lg=(window.NEON_I18N&&NEON_I18N.lang)||'ja';
+ const M={ja:['画像を保存して、ポストに添付してね','画像を保存','𝕏 に投稿する','とじる'],en:['Save the image and attach it to your post','Save image','Post on 𝕏','Close'],ko:['이미지를 저장해서 게시물에 첨부해 주세요','이미지 저장','𝕏에 올리기','닫기'],tw:['儲存圖片後，加到貼文裡吧','儲存圖片','發布到 𝕏','關閉'],zh:['保存图片后，添加到帖子里吧','保存图片','发布到 𝕏','关闭']}[lg]||['画像を保存して、ポストに添付してね','画像を保存','𝕏 に投稿する','とじる'];
+ const u=URL.createObjectURL(blob),ov=document.createElement('div');
+ ov.style.cssText='position:fixed;inset:0;z-index:9999;background:rgba(12,10,24,.82);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:20px;box-sizing:border-box;font-family:inherit';
+ const im=new Image();im.src=u;im.style.cssText='max-width:86vw;max-height:62vh;border-radius:8px;box-shadow:0 10px 30px rgba(0,0,0,.4)';
+ const p=document.createElement('div');p.textContent=M[0];p.style.cssText='color:#fff;font-size:13px;text-align:center';
+ const row=document.createElement('div');row.style.cssText='display:flex;gap:8px;flex-wrap:wrap;justify-content:center';
+ const bs='border:0;border-radius:999px;padding:11px 18px;font:700 14px inherit;cursor:pointer;text-decoration:none;';
+ const a=document.createElement('a');a.textContent=M[1];a.href=u;a.download=fname;a.style.cssText=bs+'background:#fff;color:#111';
+ const x=document.createElement('button');x.textContent=M[2];x.style.cssText=bs+'background:#222;color:#fff;border:1px solid #555';x.onclick=()=>window.open('https://x.com/intent/post?text='+encodeURIComponent(txt+'\n'+url)+'&url='+encodeURIComponent(Q),'_blank');
+ const c=document.createElement('button');c.textContent=M[3];c.style.cssText=bs+'background:rgba(255,255,255,.15);color:#fff';c.onclick=()=>{ov.remove();URL.revokeObjectURL(u);};
+ row.append(a,x,c);ov.append(im,p,row);ov.addEventListener('pointerdown',e=>e.stopPropagation());document.body.append(ov);
+}
+
 ensureStage();renderStages();
 
 requestAnimationFrame(frame);

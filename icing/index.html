@@ -934,18 +934,19 @@ function showResult() {
   snd.stamp();
 }
 const GAME_URL = 'https://neon-games.app/icing/';
+const QUOTE_URL = 'https://x.com/neon_games_app/status/2136445447732711796';
 function share() { if (!result) return; const txt = T('アイシングで「{n}」を作ったら、{p}円の値がつきました。').replace('{n}', result.name).replace('{p}', result.price.toLocaleString()) + '\n#アイシング #NEONGAMES'; shareImg(photoCanvas(), txt); }
 async function shareImg(cv, txt) {
   const blob = await new Promise(r => cv.toBlob(r, 'image/jpeg', .92));
   const file = new File([blob], 'icing-cookie.jpg', { type: 'image/jpeg' });
-  const full = txt + '\n' + GAME_URL;
+  const full = txt + '\n' + GAME_URL + '\n' + QUOTE_URL;
   if (navigator.canShare && navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file], text: full }); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
   const url = URL.createObjectURL(blob), ov = document.createElement('div'); ov.className = 'ov on'; ov.style.flexDirection = 'column'; ov.style.gap = '10px'; ov.style.zIndex = 13;
   const img = new Image(); img.src = url; img.style.cssText = 'max-width:86vw;max-height:60vh;border-radius:6px;box-shadow:0 10px 30px #0003';
   const p = document.createElement('div'); p.textContent = T('画像を保存して、ポストに添付してね'); p.style.cssText = 'font-size:13px;color:#4a3628;text-align:center';
   const r = document.createElement('div'); r.style.cssText = 'display:flex;gap:8px;flex-wrap:wrap;justify-content:center';
   const a = document.createElement('a'); a.className = 'b go'; a.textContent = T('画像を保存'); a.href = url; a.download = 'icing-cookie.jpg'; a.style.textDecoration = 'none';
-  const x = document.createElement('button'); x.className = 'b'; x.textContent = T('𝕏 に投稿する'); x.onclick = () => window.open('https://x.com/intent/post?text=' + encodeURIComponent(txt) + '&url=' + encodeURIComponent(GAME_URL), '_blank');
+  const x = document.createElement('button'); x.className = 'b'; x.textContent = T('𝕏 に投稿する'); x.onclick = () => window.open('https://x.com/intent/post?text=' + encodeURIComponent(txt + '\n' + GAME_URL) + '&url=' + encodeURIComponent(QUOTE_URL), '_blank');
   const c = document.createElement('button'); c.className = 'b'; c.textContent = T('とじる'); c.onclick = () => { ov.remove(); URL.revokeObjectURL(url); };
   r.append(a, x, c); ov.append(img, p, r); document.body.append(ov);
 }

@@ -2860,7 +2860,7 @@ async function neonShare(cv,txt,url,fname){
  const blob=await new Promise(r=>cv.toBlob(r,'image/jpeg',.92));
  const file=new File([blob],fname,{type:'image/jpeg'});
  const Q='https://x.com/neon_games_app/status/2136445447732711796';
- if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],text:txt+'\n'+url+'\n'+Q});return;}catch(e){if(e&&e.name==='AbortError')return;}}
+ if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],text:(()=>{const i=txt.lastIndexOf('\n#'),b=i>=0?txt.slice(0,i):txt,t=i>=0?txt.slice(i+1):'';return b+'\n'+url+'\n'+Q+(t?'\n'+t:'');})()});return;}catch(e){if(e&&e.name==='AbortError')return;}}
  const lg=(window.NEON_I18N&&NEON_I18N.lang)||'ja';
  const M={ja:['画像を保存して、ポストに添付してね','画像を保存','𝕏 に投稿する','とじる'],en:['Save the image and attach it to your post','Save image','Post on 𝕏','Close'],ko:['이미지를 저장해서 게시물에 첨부해 주세요','이미지 저장','𝕏에 올리기','닫기'],tw:['儲存圖片後，加到貼文裡吧','儲存圖片','發布到 𝕏','關閉'],zh:['保存图片后，添加到帖子里吧','保存图片','发布到 𝕏','关闭']}[lg]||['画像を保存して、ポストに添付してね','画像を保存','𝕏 に投稿する','とじる'];
  const u=URL.createObjectURL(blob),ov=document.createElement('div');

@@ -939,7 +939,8 @@ function share() { if (!result) return; const txt = T('アイシングで「{n}�
 async function shareImg(cv, txt) {
   const blob = await new Promise(r => cv.toBlob(r, 'image/jpeg', .92));
   const file = new File([blob], 'icing-cookie.jpg', { type: 'image/jpeg' });
-  const full = txt + '\n' + GAME_URL + ' ' + QUOTE_URL;
+  const ti = txt.lastIndexOf('\n#'), body = ti >= 0 ? txt.slice(0, ti) : txt, tags = ti >= 0 ? txt.slice(ti + 1) : '';
+  const full = body + '\n' + GAME_URL + '\n' + QUOTE_URL + (tags ? '\n' + tags : '');
   if (navigator.canShare && navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file], text: full }); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
   const url = URL.createObjectURL(blob), ov = document.createElement('div'); ov.className = 'ov on'; ov.style.flexDirection = 'column'; ov.style.gap = '10px'; ov.style.zIndex = 13;
   const img = new Image(); img.src = url; img.style.cssText = 'max-width:86vw;max-height:60vh;border-radius:6px;box-shadow:0 10px 30px #0003';

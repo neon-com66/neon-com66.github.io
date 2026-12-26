@@ -1197,8 +1197,8 @@ $('shareBtn').onclick = () => {
 async function neonShare(cv,txt,url,fname){
  const blob=await new Promise(r=>cv.toBlob(r,'image/jpeg',.92));
  const file=new File([blob],fname,{type:'image/jpeg'});
- const Q='https://x.com/neon_games_app/status/2136445447732711796';
- if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],text:(()=>{const i=txt.lastIndexOf('\n#'),b=i>=0?txt.slice(0,i):txt,t=i>=0?txt.slice(i+1):'';return b+'\n'+url+'\n'+Q+(t?'\n'+t:'');})()});return;}catch(e){if(e&&e.name==='AbortError')return;}}
+ const Q=''; // このゲームの紹介ポストができたら、そのURLを入れる（空なら引用なし）
+ if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],text:(()=>{const i=txt.lastIndexOf('\n#'),b=i>=0?txt.slice(0,i):txt,t=i>=0?txt.slice(i+1):'';return b+'\n'+url+(Q?'\n'+Q:'')+(t?'\n'+t:'');})()});return;}catch(e){if(e&&e.name==='AbortError')return;}}
  const lg=(window.NEON_I18N&&NEON_I18N.lang)||'ja';
  const M={ja:['画像を保存して、ポストに添付してね','画像を保存','𝕏 に投稿する','とじる'],en:['Save the image and attach it to your post','Save image','Post on 𝕏','Close'],ko:['이미지를 저장해서 게시물에 첨부해 주세요','이미지 저장','𝕏에 올리기','닫기'],tw:['儲存圖片後，加到貼文裡吧','儲存圖片','發布到 𝕏','關閉'],zh:['保存图片后，添加到帖子里吧','保存图片','发布到 𝕏','关闭']}[lg]||['画像を保存して、ポストに添付してね','画像を保存','𝕏 に投稿する','とじる'];
  const u=URL.createObjectURL(blob),ov=document.createElement('div');
@@ -1208,7 +1208,7 @@ async function neonShare(cv,txt,url,fname){
  const row=document.createElement('div');row.style.cssText='display:flex;gap:8px;flex-wrap:wrap;justify-content:center';
  const bs='border:0;border-radius:999px;padding:11px 18px;font:700 14px inherit;cursor:pointer;text-decoration:none;';
  const a=document.createElement('a');a.textContent=M[1];a.href=u;a.download=fname;a.style.cssText=bs+'background:#fff;color:#111';
- const x=document.createElement('button');x.textContent=M[2];x.style.cssText=bs+'background:#222;color:#fff;border:1px solid #555';x.onclick=()=>window.open('https://x.com/intent/post?text='+encodeURIComponent(txt+'\n'+url)+'&url='+encodeURIComponent(Q),'_blank');
+ const x=document.createElement('button');x.textContent=M[2];x.style.cssText=bs+'background:#222;color:#fff;border:1px solid #555';x.onclick=()=>window.open('https://x.com/intent/post?text='+encodeURIComponent(Q?txt+'\n'+url:txt)+'&url='+encodeURIComponent(Q||url),'_blank');
  const c=document.createElement('button');c.textContent=M[3];c.style.cssText=bs+'background:rgba(255,255,255,.15);color:#fff';c.onclick=()=>{ov.remove();URL.revokeObjectURL(u);};
  row.append(a,x,c);ov.append(im,p,row);ov.addEventListener('pointerdown',e=>e.stopPropagation());document.body.append(ov);
 }

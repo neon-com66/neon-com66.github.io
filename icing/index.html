@@ -1278,7 +1278,13 @@ const BGS = [['#f1e8dd', '#e2d5c6'], ['#fbe9ee', '#f1d2dc'], ['#e9f1f8', '#d3e1e
 let wrap = { kind: 'bag', pat: 'dot', bg: 0, ribbon: 0, card: 0, to: '', msg: '', from: '', photo: null };
 function startWrap() {
   // 真上寄りのカメラで撮って、クッキーの輪郭で切り抜く（お皿は写さない）
-  let geo = null; const shot = shoot(540, 540, 1.3, .8, false, () => { geo = contourGeo(); return geo; });
+  let geo = null, zm = .8, shot = null;
+  // クッキーが大きいと写真の外にはみ出して端が切れるので、収まるまでカメラを引いて撮り直す
+  for (let k = 0; k < 4; k++) {
+    shot = shoot(540, 540, 1.3, zm, false, () => { geo = contourGeo(); return geo; });
+    const over = Math.max(2 * geo.half / 500, (geo.cx + geo.half) / 520, (20 - (geo.cx - geo.half)) / 520 + 1, (geo.cy + geo.half) / 520, (20 - (geo.cy - geo.half)) / 520 + 1);
+    if (over <= 1) break; zm *= over * 1.05;
+  }
   const { pts, cx, cy, half } = geo, s = 2;
   const ph = document.createElement('canvas'); ph.width = ph.height = 900; const g = ph.getContext('2d');
   const toC = p => [(p[0] - cx + half) / (2 * half) * 900, (p[1] - cy + half) / (2 * half) * 900], up = pts.map(toC);

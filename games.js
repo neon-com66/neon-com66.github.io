@@ -2,6 +2,31 @@
 // ja / en / ko / zh（简体）/ tw（繁體）で [名前, 説明]
 window.GAMES = [
  {
+  "path": "fansa/",
+  "img": "fansa/ogp.png",
+  "ja": [
+   "ファンサ！",
+   "アイドルになって、トロッコで客席をまわる。自分の名前のうちわを見つけて、お願いどおりにファンサ。"
+  ],
+  "en": [
+   "Fansa! (Japanese only)",
+   "Be an idol riding a trolley through the crowd. Spot fans holding your name and give them the fan service they ask for."
+  ],
+  "date": "2026-12-26",
+  "ko": [
+   "팬서비스! (일본어만)",
+   "아이돌이 되어 트롤리를 타고 객석을 돌아요. 내 이름 부채를 찾아 부탁대로 팬서비스."
+  ],
+  "zh": [
+   "饭撒！（仅日语）",
+   "成为偶像，乘着花车绕场。找到举着你名字团扇的粉丝，按要求饭撒。"
+  ],
+  "tw": [
+   "飯撒！（僅日文）",
+   "成為偶像，搭著花車繞場。找到舉著你名字團扇的粉絲，照要求飯撒。"
+  ]
+ },
+ {
   "path": "icing/",
   "img": "icing/ogp.png",
   "ja": [

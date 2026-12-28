@@ -1011,7 +1011,12 @@ function drawShelf() {
       ctx.fillStyle = '#fff6e6'; ctx.beginPath(); ctx.arc(bx, by, 2.2, 0, 7); ctx.fill();
     }
     ctx.fillStyle = '#f3e3cc'; ctx.font = `700 9px ${UI}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    const nm = nameOf(k); let t = nm; while (ctx.measureText(t).width > CELL - 4 && t.length > 2) t = t.slice(0, -1); ctx.fillText(t === nm ? t : t + '…', cx, cy + 19);
+    const nm = nameOf(k), MW = CELL - 4; let fs = 9; ctx.font = `700 ${fs}px ${UI}`; while (ctx.measureText(nm).width > MW && fs > 7.5) { fs -= .5; ctx.font = `700 ${fs}px ${UI}`; }
+    if (ctx.measureText(nm).width <= MW) ctx.fillText(nm, cx, cy + 19);
+    else { let cut = Math.ceil(nm.length / 2); const sp = nm.indexOf(' '); if (sp > 0) { let best = sp; for (let q = 0; q < nm.length; q++) if (nm[q] === ' ' && Math.abs(q - nm.length / 2) < Math.abs(best - nm.length / 2)) best = q; cut = best; }
+      else { for (const d of [0, 1, -1, 2, -2]) { const q = cut + d; if (q > 1 && q < nm.length - 1 && 'ーンッャュョァィゥェォ'.indexOf(nm[q]) < 0) { cut = q; break; } } }
+      const l1 = nm.slice(0, cut).trim(), l2 = nm.slice(cut).trim(); fs = 8; ctx.font = `700 ${fs}px ${UI}`; while (Math.max(ctx.measureText(l1).width, ctx.measureText(l2).width) > MW && fs > 6.5) { fs -= .5; ctx.font = `700 ${fs}px ${UI}`; }
+      ctx.fillText(l1, cx, cy + 15.5); ctx.fillText(l2, cx, cy + 15.5 + fs + 1); }
   });
   ctx.restore();
   if (max > 0) { // 横にスクロールできる目印

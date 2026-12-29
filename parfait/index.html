@@ -93,14 +93,14 @@ function viewTarget() {
   hc = Math.min(hc, 175); const hb = F - (S.tab === 1 ? 22 : 14);
   const want = S.tab === 1 ? 1.4 : 1.7, s = Math.max(1, Math.min(want, W * .985 / (94 * G.u), (bot - top) / ((hc - hb) * G.u)));
   const mid = (yOf(hc) + yOf(hb)) / 2, midY = (top + bot) / 2, ty = midY - mid * s, tx = W / 2 - G.cx * s;
-  if (S.tab === 2 && (ZM.z > 1.001 || ZM.px || ZM.py)) { // かざる：アップ
+  if (S.tab >= 1 && (ZM.z > 1.001 || ZM.px || ZM.py)) { // 盛る・かざる：アップ
     const wcx = (W / 2 - tx) / s + ZM.px, wcy = (midY - ty) / s + ZM.py, sF = s * ZM.z;
     return { s: sF, tx: W / 2 - wcx * sF, ty: midY - wcy * sF };
   }
   return { s, tx, ty };
 }
 const ZM = { z: 1, px: 0, py: 0 };
-function zoomBy(f) { ZM.z = clamp(ZM.z * f, 1, 4); if (ZM.z <= 1.001) { ZM.z = 1; ZM.px = ZM.py = 0; } clampPan(); }
+function zoomBy(f) { ZM.z = clamp(ZM.z * f, 1, 6); if (ZM.z <= 1.001) { ZM.z = 1; ZM.px = ZM.py = 0; } clampPan(); }
 function clampPan() { const u = G.u; ZM.px = clamp(ZM.px, -40 * u, 40 * u); ZM.py = clamp(ZM.py, -55 * u, 35 * u); }
 const toWorld = (x, y) => [(x - V.tx) / V.s, (y - V.ty) / V.s];
 
@@ -223,7 +223,7 @@ const PAL = [['赤', 'Red', '#e8384f', '빨강', '红色'], ['ピンク', 'Pink'
   ['水色', 'Sky blue', '#5cc6ee', '하늘색', '天蓝色'], ['青', 'Blue', '#3a6fd8', '파랑', '蓝色'], ['紫', 'Purple', '#9b5cd0', '보라', '紫色'], ['ラベンダー', 'Lavender', '#c3a6ec', '라벤더', '薰衣草紫'], ['白', 'White', '#fbf7f0', '하양', '白色'], ['黒', 'Black', '#2b2326', '검정', '黑色']];
 const colName = p => L4(p[0], p[1].toLowerCase(), p[3], p[4]);
 const palCol = () => PAL[S.colI][2];
-const PEN_W = [.2, .42, .78], SAUCE_W = [.6, 1, 1.65];
+const PEN_W = [.2, .42, .78], SAUCE_W = [.6, 1, 1.65], PEN5 = [.11, .2, .34, .52, .82], STAB_K = [0, 34, 15, 7];
 const TAB_IN = ['corn', 'granola', 'brownie', 'anko', 'shiratama', 'cream', 'custard', 'panna', 'sponge', 'cheese', 'vanilla', 'choco', 'matcha', 'berryice', 'mangoice', 'hojiice', 'jellyR', 'jellyB', 'melonJ', 'coffee', 'jellyX', 'iceX', 'creamX', 'sauceC', 'sauceB', 'caramel', 'blueS', 'mangoS', 'milkS', 'fStraw', 'fBanana', 'fKiwi', 'fOrange', 'fMango', 'fGrape', 'fPeach', 'fBlue', 'fKyoho', 'fPine', 'fDragon'];
 const TAB_TOP = ['soft', 'scoopV', 'scoopC', 'scoopM', 'scoopB', 'scoopMg', 'scoopS', 'scoopH', 'scoopX', 'whip', 'whipX', 'strawberry', 'halfStraw', 'cherry', 'rasp', 'blueberry', 'grape', 'melon', 'banana', 'kiwi', 'orangeW', 'peach', 'mangoC', 'kyoho', 'pine', 'dragon', 'cubes', 'nata', 'wafer', 'pocky', 'wcone', 'cookie', 'macaron', 'marsh', 'plate', 'plateX', 'heart', 'heartX', 'star', 'ribbon', 'mint', 'flower', 'gold', 'pearl', 'sprinkle'];
 const TAB_DECO = ['capC', 'capB', 'capK', 'capW', 'capM', 'capBl', 'capX', 'usaW', 'usaC', 'kuma', 'neko', 'hat', 'eye', 'cheek', 'penC', 'penW', 'penP', 'penX'];
@@ -231,26 +231,32 @@ const TABS = [TAB_IN, TAB_TOP, TAB_DECO];
 const nameOf = k => { const d = FILL[k] || FRUIT[k] || TOP[k]; return L(d.ja, d.en); };
 
 // ===== 状態 =====
-const S = { colI: 1, penI: 1, row: 1, phase: 'title', tab: 0, sel: 'corn', layers: [], fruits: [], drips: [], tops: [], hist: [], msg: '', msgT: 0, t: 0, pour: null, shelfX: [0, 0, 0], photoT: 0, result: null, hintT: 0, hint: null, seen: {} };
+const S = { colI: 1, penI: 1, pen5: 1, stab: 2, eraser: false, row: 1, mound: [], phase: 'title', tab: 0, sel: 'corn', layers: [], fruits: [], drips: [], tops: [], hist: [], msg: '', msgT: 0, t: 0, pour: null, shelfX: [0, 0, 0], photoT: 0, result: null, hintT: 0, hint: null, seen: {} };
 let seedN = 1;
 const fillTop = () => S.layers.reduce((a, l) => a + l.h, 0);
 function hw(h) { const t = clamp(h / 100, 0, 1); let w = 13 + 24 * Math.pow(t, .95); if (h < 7) w *= .45 + .55 * Math.sqrt(h / 7); return w; }
 const yOf = h => G.botY - h * G.u;
 const SURF_N = 121; let surf = new Float32Array(SURF_N); const surfR = [0, 1, 2].map(() => new Float32Array(SURF_N));
-const ROW_OFF = [6.5, 0, -5], ROW_SC = [.84, 1, 1.1, 1];
+const ROW_OFF = [2.6, 0, -3], ROW_SC = [.84, 1, 1.1, 1];
+const MOUND_MAX = 15, moundH = () => S.mound.reduce((a, l) => a + l.h, 0);
+const heapable = k => { const kd = FILL[k] && FILL[k].kind; return kd && kd !== 'jelly' && kd !== 'sauce'; };
+// 上の段：奥ほど高い。盛った量 M で、奥は M、まん中は M/2 だけ持ち上がる
+const TIER_W = [.6, .86], tierProf = q => { const a = Math.abs(q); return a >= 1 ? 0 : Math.pow(1 - Math.pow(a, 2.4), .62); };
+function rowBase(r, x) { const q = x / hw(100), M = moundH(); let h = 100 + DOME * Math.sqrt(Math.max(0, 1 - q * q)) + .5 + ROW_OFF[Math.min(2, r)];
+  if (r === 0) h += M * tierProf(x / (hw(100) * TIER_W[0])); else if (r === 1) h += M * .5 * tierProf(x / (hw(100) * TIER_W[1])); return h; }
 const rowOf = it => it.row !== undefined ? it.row : (TOP[it.k] && TOP[it.k].pen) || it.line ? 3 : 1;
 const DOME = 4;
 function rebuildSurface() {
   const F = fillTop(), base = Math.min(100, F + 1.5), full = F >= 99.5;
-  for (let r = 0; r < 3; r++) for (let i = 0; i < SURF_N; i++) { const x = i - 60, q = x / hw(100); surfR[r][i] = Math.abs(x) <= hw(base) + 1 ? (full ? 100 + DOME * Math.sqrt(Math.max(0, 1 - q * q)) + .5 + ROW_OFF[r] : base) : -999; }
-  for (const it of S.tops) applyTop(it);
+  for (let r = 0; r < 3; r++) for (let i = 0; i < SURF_N; i++) { const x = i - 60; surfR[r][i] = Math.abs(x) <= hw(base) + 1 ? (full ? rowBase(r, x) : base) : -999; }
+  for (const it of S.tops) if (!it.__mv) applyTop(it);
   for (let i = 0; i < SURF_N; i++) surf[i] = Math.max(surfR[0][i], surfR[1][i], surfR[2][i]);
 }
 const surfAt = (x, row = 1) => surfR[row][clamp(Math.round(x + 60), 0, SURF_N - 1)];
-function snapshot() { return JSON.stringify({ l: S.layers, f: S.fruits, d: S.drips, t: S.tops }); }
+function snapshot() { return JSON.stringify({ l: S.layers, f: S.fruits, d: S.drips, t: S.tops, m: S.mound }); }
 function pushHist() { S.hist.push(snapshot()); if (S.hist.length > 120) S.hist.shift(); }
-function restore(s) { const o = JSON.parse(s); S.layers = o.l; S.fruits = o.f; S.drips = o.d; S.tops = o.t; rebuildSurface(); }
-function clearAll() { S.layers = []; S.fruits = []; S.drips = []; S.tops = []; rebuildSurface(); }
+function restore(s) { const o = JSON.parse(s); S.layers = o.l; S.fruits = o.f; S.drips = o.d; S.tops = o.t; S.mound = o.m || []; rebuildSurface(); }
+function clearAll() { S.layers = []; S.fruits = []; S.drips = []; S.tops = []; S.mound = []; rebuildSurface(); }
 
 // ===== 音（電子音なし。ノイズを整えた物の音） =====
 let AC = null, NB = null, OUT = null, pourG = null, pourF = null;
@@ -300,7 +306,14 @@ const NEED_MSG = () => L('まずグラスを7分目まで満たそう', 'Fill th
 function inGlass(x, y) { const h = (G.botY - y) / G.u; return h > -4 && h < 108 && Math.abs(x - G.cx) / G.u < hw(clamp(h, 0, 100)) + 6; }
 function gotoTop() { setTab(1); }
 function startPour(k, x) {
-  const d = FILL[k], top = fillTop(); if (top >= 99.5) { flash(FULL_MSG()); gotoTop(); return; }
+  const d = FILL[k], top = fillTop();
+  if (top >= 99.5) {
+    if (!heapable(k)) { flash(L4('ゼリーやソースは上に盛れないよ', 'Jelly and sauce can’t be heaped on top', '젤리와 소스는 위에 쌓을 수 없어요', '果冻和酱汁不能堆在上面')); gotoTop(); return; }
+    if (moundH() >= MOUND_MAX - .2) { flash(L4('もう山盛り！ 上に飾ろう', 'Heaped to the max — decorate!', '산더미! 위를 꾸며 봐요', '已经堆满了！来装饰吧')); gotoTop(); return; }
+    pushHist(); const lm = S.mound[S.mound.length - 1];
+    let ml; if (lm && lm.k === k && lm.col === (d.pick ? palCol() : undefined)) ml = lm; else { ml = { k, h: 0, seed: seedN++ }; if (d.pick) ml.col = palCol(); S.mound.push(ml); }
+    S.pour = { k, layer: ml, mound: true, x: clamp((x - G.cx) / G.u, -hw(100) * .5, hw(100) * .5), t: 0 }; pourSound(true, d.kind); return;
+  }
   pushHist();
   const last = S.layers[S.layers.length - 1];
   let layer; if (last && last.k === k && last.col === (d.pick ? palCol() : undefined) && S.t - (last.at || 0) < .6) layer = last; else { layer = { k, h: 0, seed: seedN++, at: S.t }; if (d.pick) layer.col = palCol(); S.layers.push(layer); }
@@ -309,11 +322,17 @@ function startPour(k, x) {
 }
 function pourStep(dt) {
   const p = S.pour; if (!p) return; const d = FILL[p.k];
+  if (p.mound) { const add = Math.min(d.rate * dt * .55, MOUND_MAX - moundH()); p.layer.h += add; p.t += dt; rebuildSurface();
+    if (moundH() >= MOUND_MAX - .05) { endPour(); flash(L4('こんもり山盛り！ 上に飾ろう', 'Nicely heaped — now decorate!', '수북하게! 이제 꾸며 봐요', '堆得满满的！来装饰吧')); gotoTop(); } return; }
   const top = fillTop(), add = Math.min(d.rate * dt, 100 - top);
   p.layer.h += add; p.layer.at = S.t; p.t += dt;
-  if (top + add >= 99.9) { endPour(); flash(FULL_MSG()); gotoTop(); }
+  if (top + add >= 99.9) {
+    if (heapable(p.k) && moundH() < MOUND_MAX - .2) { // そのまま押していると、口からこんもり盛れる
+      const lm = S.mound[S.mound.length - 1]; let ml; if (lm && lm.k === p.k && lm.col === p.layer.col) ml = lm; else { ml = { k: p.k, h: 0, seed: seedN++ }; if (p.layer.col) ml.col = p.layer.col; S.mound.push(ml); }
+      p.layer = ml; p.mound = true; rebuildSurface(); flash(L4('そのまま押すと、上にこんもり盛れる', 'Keep holding to heap it up', '계속 누르면 위로 수북하게', '继续按住就能堆高')); }
+    else { endPour(); flash(FULL_MSG()); gotoTop(); } }
 }
-function endPour() { if (!S.pour) return; if (S.pour.layer.h < .4) S.layers.splice(S.layers.indexOf(S.pour.layer), 1); S.pour = null; pourSound(false); rebuildSurface(); }
+function endPour() { if (!S.pour) return; const p = S.pour; if (p.layer.h < .3) { const A = p.mound ? S.mound : S.layers, i = A.indexOf(p.layer); if (i >= 0) A.splice(i, 1); } S.pour = null; pourSound(false); rebuildSurface(); }
 function placeFruit(k, x) {
   const top = fillTop(), ux = (x - G.cx) / G.u; if (top < 3) { flash(L('先に何か入れよう', 'Put something in first')); return; }
   if (Math.abs(ux) > hw(top) - 3) return;
@@ -321,17 +340,55 @@ function placeFruit(k, x) {
 }
 const topReady = () => fillTop() >= 70;
 const pipeW = it => it.k === 'soft' ? 14 : Math.min(9, 6.2 + (it.hgt || 10) * .12);
+// 大きくしても、のっている所（底）を支点にふくらむ
+function anchorH(it) {
+  const T = TOP[it.k]; if (!T || T.hold || T.stick || T.flat || !T.r) return it.y;
+  if (it.k === 'plate' || it.k === 'plateX') return it.y;
+  if (it.k === 'cookie' || T.stand || it.k === 'orangeW' || it.k === 'peach') return it.y - 1;
+  return it.y - T.r * (it.s || 1);
+}
+// アイスを大きくしたら、下の面にちゃんと乗る高さに置き直す（浮かず、めりこみすぎず）
+function settle(it) {
+  const T = TOP[it.k]; if (!T || !T.col) { if (it.__b0) { moveDeps(it, it.__b0); delete it.__b0; } return; }
+  // 横に並んだアイスどうしは押し合ってくっつくだけ。上に積んだときだけ下のアイスに乗る
+  const myC = scaledY(it, it.y, it.us || 1), rr = T.r * (it.s || 1), hid = [];
+  const before = bodyOf(it);
+  const myI = S.tops.indexOf(it); S.tops.forEach((o, oi) => { if (oi > myI && o !== it && !o.__mv) { o.__mv = true; hid.push(o); } });
+  for (const o of S.tops) if (o !== it && !o.__mv && TOP[o.k] && TOP[o.k].col && rowOf(o) === rowOf(it)) { const oc = scaledY(o, o.y, o.us || 1); if (!(oc < myC - rr * .6 && Math.abs(o.x - it.x) < TOP[o.k].r * (o.us || 1))) { o.__mv = true; hid.push(o); } }
+  const was = it.__mv; it.__mv = true; rebuildSurface();
+  const r = T.r * (it.s || 1), Rv = r * (it.us || 1), row = Math.min(2, rowOf(it)); let best = -999;
+  for (let dx = -Rv * .8; dx <= Rv * .8; dx += .5) { const h = surfAt(it.x + dx, row); if (h > -500) best = Math.max(best, h + Math.sqrt(Rv * Rv - dx * dx)); }
+  if (best > -500) { const c = best - r * .5; it.y = c - r * (it.us || 1) + r; }
+  if (!was) delete it.__mv; hid.forEach(o => delete o.__mv);
+  if (it.__b0) { moveDeps(it, it.__b0); delete it.__b0; } else if (before) moveDeps(it, before);
+  rebuildSurface();
+}
+// アイスを動かしたり大きさを変えたら、かかったソース・耳・顔・上にのせた物もいっしょについてくる
+function moveDeps(it, b0) {
+  const b1 = bodyOf(it); if (!b0 || !b1) return; const k = b1.r / Math.max(.01, b0.r), dx = b1.x - b0.x, dh = b1.h - b0.h; if (Math.abs(dx) < 1e-4 && Math.abs(dh) < 1e-4 && Math.abs(k - 1) < 1e-4) return;
+  const myI = S.tops.indexOf(it);
+  S.tops.forEach((o, oi) => {
+    if (o === it) return; const T = TOP[o.k]; if (!T) return;
+    if (o.bx !== undefined && !o.flat) { if (Math.abs(o.bx - b0.x) < .02 && Math.abs(o.bh - b0.h) < .02) { o.bx = b1.x; o.bh = b1.h; o.br = b1.r0; } return; }
+    if (T.ear) { if (Math.abs(o.x - b0.x) < .02) { o.x = b1.x; o.h = b1.h + (o.h - b0.h) * k; o.br = b1.r0; } return; }
+    if (oi < myI || o.line || o.pts) return;
+    const px = T.face ? o.x : o.x, py = o.y; if (px === undefined || py === undefined) return;
+    if (Math.hypot(px - b0.x, py - b0.h) < b0.r * 1.35) { o.x = b1.x + (px - b0.x) * k; o.y = b1.h + (py - b0.h) * k; }
+  });
+}
+const scaledY = (it, h, sc) => { const a = anchorH(it); return a + (h - a) * sc; };
 function applyTop(it) {
   const T = TOP[it.k], surf = surfR[Math.min(2, rowOf(it))];
   if (T.hold) { const us = it.us || 1, r = (pipeW(it) + 1) * us; for (let dx = -r; dx <= r; dx++) { const i = Math.round(it.x + dx + 60); if (i < 0 || i >= SURF_N || surf[i] < -500) continue; const f = 1 - (dx / r) ** 2; surf[i] = Math.max(surf[i], it.y + (it.hgt || 10) * us * Math.pow(f, .7)); } return; }
   if (!T.r || T.flat || T.stick) return;
   const r = T.r * (it.s || 1) * (it.us || 1), k = it.k === 'plate' || it.k === 'plateX' ? .5 : it.k === 'cookie' || T.stand || it.k === 'orangeW' || it.k === 'peach' ? 1.3 : .92;
-  for (let dx = -r; dx <= r; dx++) { const i = Math.round(it.x + dx + 60); if (i < 0 || i >= SURF_N || surf[i] < -500) continue; surf[i] = Math.max(surf[i], it.y + Math.sqrt(Math.max(0, r * r - dx * dx)) * k); }
+  const cy = scaledY(it, it.y, it.us || 1);
+  for (let dx = -r; dx <= r; dx++) { const i = Math.round(it.x + dx + 60); if (i < 0 || i >= SURF_N || surf[i] < -500) continue; surf[i] = Math.max(surf[i], cy + Math.sqrt(Math.max(0, r * r - dx * dx)) * k); }
 }
 // アイスなど「顔」にできる丸いもの
 function bodyOf(it) {
   const b = bodyRaw(it); if (!b) return null; const us = it.us || 1, sc = ROW_SC[rowOf(it)] * us;
-  return { x: b.x, h: it.y + (b.h - it.y) * sc, r: b.r * sc, r0: b.r * us, row: rowOf(it) };
+  return { x: b.x, h: scaledY(it, b.h, sc), r: b.r * sc, r0: b.r * us, row: rowOf(it) };
 }
 function bodyRaw(it) {
   const T = TOP[it.k]; if (!T) return null;
@@ -404,6 +461,8 @@ function setTab(t) {
   if (S.tab !== t) { S.tab = t; S.sel = TABS[t][0]; ZM.z = 1; ZM.px = ZM.py = 0; }
   if (!S.seen[t]) { S.seen[t] = 1; S.hint = t; S.hintT = 4.5; }
 }
+function zoomResetRect() { return { x: W - 108, y: 64, w: 100, h: 30 }; }
+function drawZoomReset() { const r = zoomResetRect(); ctx.fillStyle = 'rgba(30,18,10,.8)'; ctx.beginPath(); ctx.roundRect(r.x, r.y, r.w, r.h, 15); ctx.fill(); ctx.fillStyle = '#f7ead6'; ctx.font = `700 12px ${UI}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(L4('🔍 もとにもどす', '🔍 Reset zoom', '🔍 원래대로', '🔍 还原'), r.x + r.w / 2, r.y + r.h / 2 + 1); }
 function zoomRects() { const r = rowRects()[2], y = r.y - 2, x = Math.max(r.x + r.w + 14, W - 92); return [{ x, y, w: 38, h: 36, f: 1 / 1.6, t: '－' }, { x: x + 44, y, w: 38, h: 36, f: 1.6, t: '＋' }]; }
 function drawZoomBtns() {
   for (const b of zoomRects()) { const off = b.f < 1 && ZM.z <= 1.001; ctx.fillStyle = off ? 'rgba(30,18,10,.45)' : 'rgba(30,18,10,.8)'; ctx.beginPath(); ctx.roundRect(b.x, b.y, b.w, b.h, 18); ctx.fill();
@@ -420,11 +479,12 @@ function drawColorStrip() {
   R.forEach(r => { const on = r.i === S.colI; ctx.fillStyle = PAL[r.i][2]; ctx.beginPath(); ctx.arc(r.x + 12, r.y + 12, on ? 11 : 9, 0, 7); ctx.fill();
     ctx.strokeStyle = on ? '#fff6e6' : 'rgba(255,255,255,.25)'; ctx.lineWidth = on ? 2.5 : 1; ctx.stroke(); });
 }
-function penRects() { const y = H - SHELF_H - 42; return [0, 1, 2].map(i => ({ x: 6 + i * 28, y, w: 26, h: 32, i })); }
+const isPen = k => !!(TOP[k] && TOP[k].pen);
+function penRects() { const y = H - SHELF_H - 42, n = isPen(S.sel) ? 5 : 3, w = n === 5 ? 23 : 26; return [...Array(n)].map((_, i) => ({ x: 6 + i * (w + 1), y, w, h: 32, i })); }
 function drawPenBtns() {
-  const R = penRects(); ctx.fillStyle = 'rgba(30,18,10,.78)'; ctx.beginPath(); ctx.roundRect(R[0].x - 3, R[0].y - 4, 90, 40, 18); ctx.fill();
-  R.forEach(r => { const on = r.i === S.penI; if (on) { ctx.fillStyle = '#f7ead6'; ctx.beginPath(); ctx.roundRect(r.x, r.y, r.w, r.h, 13); ctx.fill(); }
-    ctx.fillStyle = on ? '#4a2e1c' : '#e8d4b8'; ctx.beginPath(); ctx.arc(r.x + r.w / 2, r.y + r.h / 2, [2, 3.6, 6][r.i], 0, 7); ctx.fill(); });
+  const R = penRects(), pen = isPen(S.sel), cur = pen ? S.pen5 : S.penI, last = R[R.length - 1]; ctx.fillStyle = 'rgba(30,18,10,.78)'; ctx.beginPath(); ctx.roundRect(R[0].x - 3, R[0].y - 4, last.x + last.w + 3 - (R[0].x - 3), 40, 18); ctx.fill();
+  R.forEach(r => { const on = r.i === cur && !(pen && S.eraser); if (on) { ctx.fillStyle = '#f7ead6'; ctx.beginPath(); ctx.roundRect(r.x, r.y, r.w, r.h, 12); ctx.fill(); }
+    ctx.fillStyle = on ? '#4a2e1c' : '#e8d4b8'; ctx.beginPath(); ctx.arc(r.x + r.w / 2, r.y + r.h / 2, pen ? [1.2, 2.1, 3.2, 4.6, 6.4][r.i] : [2, 3.6, 6][r.i], 0, 7); ctx.fill(); });
 }
 // いまのせた物の大きさ・向き
 const lastOK = () => S.tab === 1 && S.lastTop && S.tops.includes(S.lastTop) && !TOP[S.lastTop.k].scatter;
@@ -436,9 +496,20 @@ function drawAdjBtns() {
 }
 function adjust(f) {
   const it = S.lastTop; pushHist();
-  if (f === 'small' || f === 'big') { const n = clamp((it.us || 1) * (f === 'big' ? 1.15 : 1 / 1.15), .5, 2); it.us = n; }
+  if (f === 'small' || f === 'big') { it.__b0 = bodyOf(it); const n = clamp((it.us || 1) * (f === 'big' ? 1.15 : 1 / 1.15), .5, 2); it.us = n; settle(it); }
   else it.ur = (it.ur || 0) + (f === 'r' ? 1 : -1) * Math.PI / 12;
   rebuildSurface(); SFX.pick();
+}
+function penToolRects() { const y = H - SHELF_H - 42, x0 = 132; return [{ x: x0, y, w: 92, h: 32, f: 'stab' }, { x: x0 + 96, y, w: 62, h: 32, f: 'erase' }]; }
+function drawPenTools() {
+  const R = penToolRects(); ctx.fillStyle = 'rgba(30,18,10,.78)'; ctx.beginPath(); ctx.roundRect(R[0].x - 4, R[0].y - 4, R[1].x + R[1].w - R[0].x + 8, 40, 20); ctx.fill();
+  const sn = [L4('直接', 'Raw', '직접', '直接'), L4('弱', 'Low', '약', '弱'), L4('中', 'Mid', '중', '中'), L4('強', 'High', '강', '强')][S.stab];
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillStyle = '#e8d4b8'; ctx.font = `700 9px ${UI}`; ctx.fillText(L4('手ぶれ補正', 'Stabilizer', '손떨림 보정', '防抖'), R[0].x + R[0].w / 2, R[0].y + 9);
+  ctx.fillStyle = '#fff2dc'; ctx.font = `900 13px ${UI}`; ctx.fillText(sn, R[0].x + R[0].w / 2, R[0].y + 23);
+  for (let i = 0; i < 4; i++) { ctx.fillStyle = i <= S.stab ? '#f7c86b' : 'rgba(232,212,184,.3)'; ctx.fillRect(R[0].x + 8 + i * 5, R[0].y + 21, 3, 4); }
+  const e = R[1]; if (S.eraser) { ctx.fillStyle = '#f7ead6'; ctx.beginPath(); ctx.roundRect(e.x, e.y, e.w, e.h, 16); ctx.fill(); }
+  ctx.fillStyle = S.eraser ? '#4a2e1c' : '#e8d4b8'; ctx.font = `700 12px ${UI}`; ctx.fillText(L4('消しゴム', 'Eraser', '지우개', '橡皮擦'), e.x + e.w / 2, e.y + e.h / 2 + 1);
 }
 function rowRects() { const w = 64, y = H - SHELF_H - 42, x0 = W / 2 - w * 1.5; return [0, 1, 2].map(i => ({ x: x0 + i * w, y, w, h: 32 })); }
 function drawRowPicker() {
@@ -447,34 +518,79 @@ function drawRowPicker() {
   R.forEach((r, i) => { if (S.row === i) { ctx.fillStyle = '#f7ead6'; ctx.beginPath(); ctx.roundRect(r.x, r.y, r.w, r.h, 16); ctx.fill(); }
     ctx.fillStyle = S.row === i ? '#4a2e1c' : '#e8d4b8'; ctx.font = `700 13px ${UI}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(names[i], r.x + r.w / 2, r.y + r.h / 2 + 1); });
 }
+// ペン：手ぶれ補正（指より少し遅れてなめらかに追う）＋筆圧・速さで太さ、入り抜き
+function penPush() {
+  const it = ptr.item, p = it.pts, l = p[p.length - 1], [x, h] = ptr.sp, d = Math.hypot(x - l[0], h - l[1]); if (d < .12) return;
+  const dt = Math.max(.008, S.t - ptr.lt); ptr.lt = S.t; let tw;
+  if (ptr.pt === 'pen' && ptr.pr > 0) tw = clamp(.25 + ptr.pr * 1.15, .25, 1.4); else tw = clamp(1.12 - (d / dt) * .006, .62, 1.12);
+  ptr.len += d; const ramp = clamp(ptr.len / 1.4, 0, 1); ptr.wm = ptr.wm * .72 + tw * .28; p.push([x, h, +(ptr.wm * (.35 + .65 * ramp)).toFixed(3)]);
+}
+function penFinish() {
+  const it = ptr.item; if (!it) return; ptr.sp = ptr.raw.slice(); penPush(); const p = it.pts;
+  if (p.length === 1) { p[0][2] = 1; p.push([p[0][0] + .05, p[0][1], 1]); return; }
+  let acc = 0; for (let i = p.length - 1; i > 0 && acc < 1.4; i--) { acc += Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1]); p[i][2] = +(p[i][2] * (.35 + .65 * clamp(acc / 1.4, 0, 1))).toFixed(3); }
+}
+// 消しゴム：ペンの線だけを、さわったところで切って消す
+function eraseAt(ux, uh) {
+  const r = Math.max(.7, PEN5[S.pen5] * 2.4), out = []; let hit = false;
+  for (const it of S.tops) {
+    if (!it.pts || !TOP[it.k] || !TOP[it.k].pen) { out.push(it); continue; }
+    let seg = [], segs = []; for (const q of it.pts) { if (Math.hypot(q[0] - ux, q[1] - uh) < r + (it.w || .42) * (q[2] || 1)) { hit = true; if (seg.length) segs.push(seg); seg = []; } else seg.push(q); }
+    if (seg.length) segs.push(seg);
+    if (segs.length === 1 && segs[0].length === it.pts.length) { out.push(it); continue; }
+    for (const sg of segs) if (sg.length >= 2) out.push(Object.assign({}, it, { pts: sg, seed: seedN++ }));
+  }
+  if (hit) { S.tops = out; if (S.t - (ptr.es || 0) > .09) { ptr.es = S.t; SFX.pick(); } }
+}
 const touches = new Map(); let pinch = null;
+// 置いた具の中心と大きさ（二本指でつまむ用）
+function topCenter(it) {
+  const T = TOP[it.k]; if (!T || T.pen || T.sauce || T.scatter || T.ear || T.face || it.line || it.pts || it.bx !== undefined) return null;
+  const sc = ROW_SC[rowOf(it)] * (it.us || 1);
+  if (T.hold) { const h = it.hgt || 10; return { x: it.x, h: it.y + h * .45 * sc, r: Math.max(pipeW(it), h * .5) * sc }; }
+  if (T.stick) return { x: it.x + Math.sin(it.a || 0) * 12 * sc, h: it.y + Math.cos(it.a || 0) * 12 * sc, r: 13 * sc };
+  if (it.k === 'plate' || it.k === 'plateX') return { x: it.x, h: it.y + (T.r || 10) * .7 * (it.s || 1) * sc, r: (T.r || 10) * (it.s || 1) * sc };
+  return { x: it.x, h: scaledY(it, it.y, it.us || 1), r: Math.max(4, (T.r || 5) * (it.s || 1) * sc) };
+}
+function hitTop(sx, sy) {
+  const [wx, wy] = toWorld(sx, sy), ux = (wx - G.cx) / G.u, uh = (G.botY - wy) / G.u; let best = null, bd = 1e9;
+  for (let i = S.tops.length - 1; i >= 0; i--) { const it = S.tops[i], c = topCenter(it); if (!c) continue; const d = Math.hypot(ux - c.x, uh - c.h) / (c.r * 1.25 + 2); if (d < 1 && d - rowOf(it) * .05 < bd) { bd = d - rowOf(it) * .05; best = it; } }
+  return best;
+}
 function cancelPtr() {
   if (!ptr.down) return; pourSound(false);
   if (ptr.histLen !== undefined && S.hist.length > ptr.histLen) { const snap = S.hist[ptr.histLen]; S.hist.length = ptr.histLen; restore(snap); }
-  ptr.down = false; ptr.mode = null; ptr.item = null;
+  if (ptr.item) delete ptr.item.__mv; ptr.down = false; ptr.mode = null; ptr.item = null;
 }
 cv.addEventListener('pointerdown', e => {
   touches.set(e.pointerId, [e.clientX, e.clientY]);
-  if (touches.size === 2 && S.phase === 'make' && S.tab === 2) {
-    cancelPtr(); const [a, b] = [...touches.values()];
-    pinch = { d0: Math.max(20, Math.hypot(a[0] - b[0], a[1] - b[1])), z0: ZM.z, m0: [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], px0: ZM.px, py0: ZM.py };
+  if (touches.size === 2 && S.phase === 'make' && S.tab >= 1) {
+    cancelPtr(); const [a, b] = [...touches.values()], m0 = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+    pinch = { d0: Math.max(20, Math.hypot(a[0] - b[0], a[1] - b[1])), a0: Math.atan2(b[1] - a[1], b[0] - a[0]), z0: ZM.z, m0, px0: ZM.px, py0: ZM.py };
+    // 盛るタブ：具の上を二本指でつまむと、その具の大きさ・向きを変えられる
+    const it = S.tab === 1 ? (hitTop(m0[0], m0[1]) || hitTop(a[0], a[1]) || hitTop(b[0], b[1])) : null;
+    if (it) { pushHist(); pinch.item = it; pinch.us0 = it.us || 1; pinch.ur0 = it.ur || 0; pinch.x0 = it.x; S.lastTop = it; }
   }
 });
 cv.addEventListener('pointermove', e => {
   if (!touches.has(e.pointerId)) return; touches.set(e.pointerId, [e.clientX, e.clientY]);
   if (pinch && touches.size >= 2) { const [a, b] = [...touches.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]), m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
-    ZM.z = clamp(pinch.z0 * d / pinch.d0, 1, 4); ZM.px = pinch.px0 - (m[0] - pinch.m0[0]) / V.s; ZM.py = pinch.py0 - (m[1] - pinch.m0[1]) / V.s; clampPan(); }
+    if (pinch.item) { const it = pinch.item; if (!it.__b0) it.__b0 = bodyOf(it); it.us = clamp(pinch.us0 * d / pinch.d0, .4, 2.6); let da = Math.atan2(b[1] - a[1], b[0] - a[0]) - pinch.a0; da = Math.atan2(Math.sin(da), Math.cos(da)); it.ur = pinch.ur0 + da;
+      if (S.t - (pinch.rb || 0) > .05) { pinch.rb = S.t; if (TOP[it.k].col) settle(it); else rebuildSurface(); } return; }
+    ZM.z = clamp(pinch.z0 * d / pinch.d0, 1, 6); ZM.px = pinch.px0 - (m[0] - pinch.m0[0]) / V.s; ZM.py = pinch.py0 - (m[1] - pinch.m0[1]) / V.s; clampPan(); }
 });
-const tEnd = e => { touches.delete(e.pointerId); if (pinch && touches.size === 0) { pinch = null; if (ZM.z <= 1.02) { ZM.z = 1; } } };
+const tEnd = e => { touches.delete(e.pointerId); if (pinch && touches.size === 0) { if (pinch.item) { settle(pinch.item); rebuildSurface(); SFX.pick(); } pinch = null; if (ZM.z <= 1.02) { ZM.z = 1; ZM.px = ZM.py = 0; } } };
 cv.addEventListener('pointerup', tEnd); cv.addEventListener('pointercancel', tEnd);
 cv.addEventListener('pointerdown', e => {
   audioInit(); if (pinch || ptr.down || S.phase !== 'make') return;
   const inR = r => e.clientX >= r.x - 3 && e.clientX <= r.x + r.w + 3 && e.clientY >= r.y - 4 && e.clientY <= r.y + r.h + 4;
   if (isPick(S.sel)) { const cb = colorRects().find(inR); if (cb) { S.colI = cb.i; SFX.pick(); return; } }
   if (lastOK()) { const ab = adjRects().find(inR); if (ab) { adjust(ab.f); return; } }
-  if (S.tab === 2 && isStroke(S.sel)) { const pb = penRects().find(inR); if (pb) { S.penI = pb.i; SFX.pick(); return; } }
+  if (S.tab === 2 && isPen(S.sel)) { const pb = penRects().find(inR); if (pb) { if (isPen(S.sel)) { S.pen5 = pb.i; S.eraser = false; } else S.penI = pb.i; SFX.pick(); return; } }
+  if (S.tab === 2 && isPen(S.sel)) { const tb = penToolRects().find(inR); if (tb) { if (tb.f === 'stab') S.stab = (S.stab + 1) % 4; else S.eraser = !S.eraser; SFX.pick(); return; } }
+  if (S.tab === 1 && ZM.z > 1.001 && inR(zoomResetRect())) { ZM.z = 1; ZM.px = ZM.py = 0; SFX.pick(); return; }
   if (S.tab === 2) { const zb = zoomRects().find(r => e.clientX >= r.x - 3 && e.clientX <= r.x + r.w + 3 && e.clientY >= r.y - 4 && e.clientY <= r.y + r.h + 4); if (zb) { zoomBy(zb.f); SFX.pick(); return; } }
-  if (S.tab >= 1) { const hit = rowRects().findIndex(r => e.clientX >= r.x - 4 && e.clientX <= r.x + r.w + 4 && e.clientY >= r.y - 6 && e.clientY <= r.y + r.h + 6); if (hit >= 0) { S.row = hit; S.rowT = 1.6; SFX.pick(); return; } }
+  if (S.tab >= 1 && !(S.tab === 2 && isPen(S.sel))) { const hit = rowRects().findIndex(r => e.clientX >= r.x - 4 && e.clientX <= r.x + r.w + 4 && e.clientY >= r.y - 6 && e.clientY <= r.y + r.h + 6); if (hit >= 0) { S.row = hit; S.rowT = 1.6; SFX.pick(); return; } }
   ptr.down = true; ptr.histLen = S.hist.length; ptr.id = e.pointerId; ptr.x = ptr.sx0 = e.clientX; ptr.y = ptr.sy0 = e.clientY; ptr.mode = null; ptr.scroll = false; ptr.item = null;
   try { cv.setPointerCapture(e.pointerId); } catch (_) { }
   if (e.clientY > H - SHELF_H) { ptr.mode = 'shelf'; ptr.hit = shelfHit(e.clientX, e.clientY); ptr.scroll0 = S.shelfX[S.tab]; return; }
@@ -482,37 +598,50 @@ cv.addEventListener('pointerdown', e => {
   const [wx, wy] = toWorld(e.clientX, e.clientY), k = S.sel, T = TOP[k];
   if (FILL[k]) { if (inGlass(wx, wy) || wy < G.rimY) { startPour(k, wx); ptr.mode = 'pour'; } }
   else if (FRUIT[k]) { if (inGlass(wx, wy)) placeFruit(k, wx); }
-  else if (T.sauce) {
-    const ux = (wx - G.cx) / G.u, uh = (G.botY - wy) / G.u;
-    pushHist();
-    const mul = SAUCE_W[S.penI], it = { k, line: [[ux, uh, 1.25 * mul]], mul, seed: seedN++, row: S.row }; if (T.pick) it.col = palCol(); S.tops.push(it);
-    ptr.mode = 'sauce0'; ptr.item = it; ptr.body = findBody(ux, uh, 1, S.row); ptr.t0 = S.t; ptr.tm = S.t; pourSound(true, 'pen');
-  }
+  else if (T.sauce) { pushHist(); ptr.mode = 'flow'; ptr.item = null; ptr.fx = (wx - G.cx) / G.u; ptr.fh = (G.botY - wy) / G.u; ptr.still = S.t; ptr.sx1 = e.clientX; ptr.sy1 = e.clientY; pourSound(true, 'sauce'); }
   else if (T.ear) placeEar(k, wx, wy);
   else if (T.face) placeFace(k, wx, wy);
-  else if (T.pen) { pushHist(); const it = { k, pts: [[(wx - G.cx) / G.u, (G.botY - wy) / G.u]], w: PEN_W[S.penI], seed: seedN++, row: S.row }; if (T.pick) it.col = palCol(); S.tops.push(it); ptr.mode = 'pen'; ptr.item = it; pourSound(true, 'pen'); }
+  else if (T.pen && S.eraser) { pushHist(); ptr.mode = 'erase'; eraseAt((wx - G.cx) / G.u, (G.botY - wy) / G.u); }
+  else if (T.pen) { pushHist(); const ux = (wx - G.cx) / G.u, uh = (G.botY - wy) / G.u, it = { k, pts: [[ux, uh, .35]], w: PEN5[S.pen5], seed: seedN++, row: S.row, v: 2 }; if (T.pick) it.col = palCol(); S.tops.push(it);
+    ptr.mode = 'pen'; ptr.item = it; ptr.raw = [ux, uh]; ptr.sp = [ux, uh]; ptr.len = 0; ptr.wm = .35; ptr.pt = e.pointerType; ptr.pr = e.pressure; ptr.lt = S.t; pourSound(true, 'pen'); }
+  else if (S.tab >= 1 && hitTop(e.clientX, e.clientY)) { ptr.mode = 'grab'; ptr.item = hitTop(e.clientX, e.clientY); ptr.gw = [wx, wy]; ptr.gt = S.t; }
   else { const it = placeTop(k, wx, wy); if (it && T.hold) { ptr.mode = 'soft'; ptr.item = it; pourSound(true, 'soft'); } }
 });
+// のせた具を指でつかんで動かす（下の面に沿って乗り直す）
+function grabStart() {
+  const it = ptr.item; pushHist(); it.__mv = true; rebuildSurface(); ptr.mode = 'move'; S.lastTop = it;
+  ptr.mx0 = it.x; ptr.mdy = it.y - moveBase(it, it.x); ptr.mu0 = (ptr.gw[0] - G.cx) / G.u; SFX.pick();
+}
+function moveBase(it, x) { const r = (TOP[it.k].r || 6) * (it.us || 1), row = rowOf(it); let b = -999; for (let dx = -r * .3; dx <= r * .3; dx++) b = Math.max(b, surfAt(x + dx, row)); return b; }
+function grabMove(ux) {
+  const it = ptr.item, x = clamp(ptr.mx0 + ux - ptr.mu0, -hw(100) - 4, hw(100) + 4), b = moveBase(it, x); if (b < -500) return;
+  const b0 = bodyOf(it); it.x = x; it.y = b + ptr.mdy; if (TOP[it.k].stick) it.a = (x / 44) * .55; if (TOP[it.k].col) { it.__b0 = b0; settle(it); } else if (b0) moveDeps(it, b0);
+}
+function grabEnd() { const it = ptr.item; delete it.__mv; rebuildSurface(); SFX.plop(.5); }
 cv.addEventListener('pointermove', e => {
   if (pinch || !ptr.down || e.pointerId !== ptr.id) return; ptr.x = e.clientX; ptr.y = e.clientY;
   if (ptr.mode === 'shelf') { const dx = e.clientX - ptr.sx0; if (Math.abs(dx) > 8) ptr.scroll = true; if (ptr.scroll) S.shelfX[S.tab] = clamp(ptr.scroll0 - dx, 0, shelfInfo().max); return; }
   const [wx, wy] = toWorld(e.clientX, e.clientY), ux = clamp((wx - G.cx) / G.u, -48, 48), uh = (G.botY - wy) / G.u;
-  if (ptr.mode === 'pour' && S.pour) S.pour.x = clamp(ux, -hw(fillTop()) * .7, hw(fillTop()) * .7);
+  if (ptr.mode === 'pour' && S.pour) S.pour.x = clamp(ux, -hw(Math.min(100, fillTop())) * (S.pour.mound ? .5 : .7), hw(Math.min(100, fillTop())) * (S.pour.mound ? .5 : .7));
   // ソース：指の通りに線をかける
-  if (ptr.mode === 'sauce0' && Math.hypot(e.clientX - ptr.sx0, e.clientY - ptr.sy0) > 7) ptr.mode = 'line';
-  if (ptr.mode === 'line' && ptr.item) { const p = ptr.item.line, l = p[p.length - 1], d = Math.hypot(ux - l[0], uh - l[1]); if (d > .45) { p.push([ux, uh, clamp(1.45 - d * .05, 1, 1.45) * (ptr.item.mul || 1)]); ptr.tm = S.t; } }
-  if (ptr.mode === 'pen' && ptr.item) { const p = ptr.item.pts, l = p[p.length - 1]; if (Math.hypot(ux - l[0], uh - l[1]) > .35) p.push([ux, uh]); }
+  if (ptr.mode === 'flow' || ptr.mode === 'cap') { ptr.fx = (wx - G.cx) / G.u; ptr.fh = uh; if (Math.hypot(e.clientX - ptr.sx1, e.clientY - ptr.sy1) > 10) { ptr.sx1 = e.clientX; ptr.sy1 = e.clientY; ptr.still = S.t; if (ptr.mode === 'cap') { ptr.mode = 'flow'; ptr.item = null; } } }
+  if (ptr.mode === 'pen' && ptr.item) { ptr.raw = [ux, uh]; ptr.pr = e.pressure; if (S.stab === 0) { ptr.sp = [ux, uh]; penPush(); } }
+  if (ptr.mode === 'erase') eraseAt(ux, uh);
+  if (ptr.mode === 'grab' && Math.hypot(e.clientX - ptr.sx0, e.clientY - ptr.sy0) > 8) grabStart();
+  if (ptr.mode === 'move') grabMove((wx - G.cx) / G.u);
 });
 const up = e => {
   if (pinch || e.pointerId !== ptr.id || !ptr.down) return; ptr.down = false;
   if (ptr.mode === 'shelf' && !ptr.scroll && ptr.hit) {
     if (ptr.hit.tab !== undefined) { setTab(ptr.hit.tab); SFX.pick(); }
-    else if (ptr.hit.item) { S.sel = ptr.hit.item; SFX.pick(); }
+    else if (ptr.hit.item) { S.sel = ptr.hit.item; if (!isPen(S.sel)) S.eraser = false; SFX.pick(); }
   }
-  if (ptr.mode === 'pour') endPour();
+  if (ptr.mode === 'pour') { const wasMound = S.pour && S.pour.mound; endPour(); if (fillTop() >= 99.5 && S.tab === 0) { if (wasMound) flash(L4('こんもり！ 上に飾ろう', 'Heaped! Now decorate', '수북! 이제 꾸며 봐요', '堆好了！来装饰吧')); gotoTop(); } }
   if (ptr.mode === 'soft') { pourSound(false); rebuildSurface(); SFX.plop(.6); }
-  if (ptr.mode === 'cap' || ptr.mode === 'line' || ptr.mode === 'sauce0') pourSound(false);
-  if (ptr.mode === 'pen') { pourSound(false); if (ptr.item.pts.length === 1) ptr.item.pts.push([ptr.item.pts[0][0] + .05, ptr.item.pts[0][1]]); }
+  if (ptr.mode === 'cap' || ptr.mode === 'flow') pourSound(false);
+  if (ptr.mode === 'pen') { pourSound(false); penFinish(); }
+  if (ptr.mode === 'move') grabEnd();
+  if (ptr.mode === 'grab') { const [wx, wy] = ptr.gw, k = S.sel, T = TOP[k]; ptr.mode = null; if (T && !T.pen && !T.sauce && !T.ear && !T.face && !FILL[k] && !FRUIT[k]) placeTop(k, wx, wy); }
   ptr.mode = null; ptr.item = null;
 };
 cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
@@ -724,10 +853,15 @@ function drawEar(c, it) {
 function drawCap(c, it) { // ソースをとろーりかける
   const T = TOP[it.k], col = hex(it.col || T.sauce), u = G.u, X = G.cx + it.bx * u, Y = yOf(it.bh), R0 = it.br * u, Rr = rng(it.seed), amt = it.amt;
   c.save();
-  if (it.flat) {
-    const w = (5 + 8 * amt) * u; c.fillStyle = rgb(col); c.beginPath(); c.ellipse(X, Y - .6 * u, w, w * .22, 0, 0, 7); c.fill();
-    for (let i = 0; i < 4; i++) { const dx = (Rr() - .5) * w * 1.5, len = (1 + 4 * amt * Rr()) * u; c.beginPath(); c.roundRect(X + dx - .7 * u, Y - .5 * u, 1.4 * u, len, .7 * u); c.fill(); }
-    c.fillStyle = rgb(col, 1.7, .45); c.beginPath(); c.ellipse(X - w * .3, Y - 1 * u, w * .35, w * .06, 0, 0, 7); c.fill(); c.restore(); return;
+  if (it.flat) { // クリームの上のたまり：ふちが不ぞろいに広がって、ところどころ垂れる
+    const w = (3 + 7 * amt) * u, ry = w * .34, cy = Y - .4 * u, lobes = [];
+    for (let k = 0; k < 6; k++) { const a = k / 6 * 6.283 + Rr() * .6; lobes.push([X + Math.cos(a) * w * .45, cy + Math.sin(a) * ry * .4, w * (.45 + Rr() * .25), ry * (.55 + Rr() * .3)]); }
+    const fill = () => { c.beginPath(); c.ellipse(X, cy, w * .7, ry * .8, 0, 0, 7); for (const [x, y, a, b] of lobes) { c.moveTo(x + a, y); c.ellipse(x, y, a, b, 0, 0, 7); } };
+    c.fillStyle = rgb(col, .8); c.save(); c.translate(0, .35 * u); fill(); c.fill(); c.restore();
+    for (let k = 0; k < 3; k++) { const dx = (Rr() - .5) * w * 1.3, len = (1 + 3.5 * amt * Rr()) * u, ww = .6 * u, y0 = cy + ry * .5; c.beginPath(); c.moveTo(X + dx - ww, y0); c.lineTo(X + dx - ww * .8, y0 + len); c.arc(X + dx, y0 + len, ww * 1.05, Math.PI, 0, true); c.lineTo(X + dx + ww, y0); c.fill(); }
+    const g = c.createLinearGradient(0, cy - ry, 0, cy + ry); g.addColorStop(0, rgb(col, 1.25)); g.addColorStop(1, rgb(col, .9)); c.fillStyle = g; fill(); c.fill();
+    const h = c.createRadialGradient(X - w * .25, cy - ry * .35, 0, X - w * .25, cy - ry * .35, w * .45); h.addColorStop(0, 'rgba(255,255,255,.35)'); h.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = h; c.beginPath(); c.ellipse(X - w * .25, cy - ry * .35, w * .45, ry * .45, 0, 0, 7); c.fill();
+    c.restore(); return;
   }
   const R = R0 * 1.035, cover = lerp(-.62, .02, amt);
   c.beginPath(); c.arc(X, Y, R, 0, 7); c.clip();
@@ -739,14 +873,55 @@ function drawCap(c, it) { // ソースをとろーりかける
   for (const s0 of spots) { const dx = (s0 + (Rr() - .5) * .15) * R, by = Y + R * cover + R * .035 * Math.sin(dx / R * 5 + it.seed), len = R * (.06 + (.12 + .3 * Rr()) * amt), w = R * .075;
     c.beginPath(); c.moveTo(X + dx - w * 1.6, by - 1); c.quadraticCurveTo(X + dx - w, by + 1, X + dx - w * .85, by + len); c.arc(X + dx, by + len + w * .2, w * 1.1, Math.PI * .95, Math.PI * .05, true); c.quadraticCurveTo(X + dx + w, by + 1, X + dx + w * 1.6, by - 1); c.closePath(); c.fill(); }
   c.restore();
-  c.strokeStyle = rgb(col, 1.9, .5); c.lineWidth = Math.max(1, R * .07); c.lineCap = 'round'; c.beginPath(); c.arc(X, Y, R * .8, Math.PI * 1.18, Math.PI * 1.42); c.stroke();
-  c.fillStyle = 'rgba(255,255,255,.45)'; c.beginPath(); c.arc(X + R * .25, Y - R * .7, R * .05, 0, 7); c.fill();
+  { const g = c.createRadialGradient(X - R * .35, Y - R * .55, 0, X - R * .35, Y - R * .55, R * .5); g.addColorStop(0, 'rgba(255,255,255,.32)'); g.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = g; c.beginPath(); c.ellipse(X - R * .35, Y - R * .55, R * .5, R * .3, -.4, 0, 7); c.fill(); }
 }
 // ソースとペン：同じ色の線はひとつの形にまとめてから色をぬる（中に線が出ない・重なるとつながる）
-let layA = null, layB = null;
+let layA = null, layB = null, layC = null;
 function lay(c, L0) { const cw = c.canvas.width, ch = c.canvas.height; if (!L0 || L0.width !== cw || L0.height !== ch) { L0 = document.createElement('canvas'); L0.width = cw; L0.height = ch; } const x = L0.getContext('2d'); x.setTransform(1, 0, 0, 1, 0, 0); x.globalCompositeOperation = 'source-over'; x.globalAlpha = 1; x.clearRect(0, 0, cw, ch); return L0; }
 function strokesOf(items) {
-  const u = G.u; return items.map(it => it.line ? it.line.map(([x, h, w]) => [G.cx + x * u, yOf(h), w * u]) : it.pts.map(([x, h]) => [G.cx + x * u, yOf(h), (it.w || .42) * u]));
+  const u = G.u, out = [];
+  for (const it of items) {
+    if (!it.line) { out.push(it.pts.map(([x, h, m]) => [G.cx + x * u, yOf(h), (it.w || .42) * (m || 1) * u])); continue; }
+    out.push(it.line.map(([x, h, w]) => [G.cx + x * u, yOf(h), w * u]));
+    for (const d of dripsOf(it)) out.push(d.map(([x, h, w]) => [G.cx + x * u, yOf(h), w * u]));
+  }
+  return out;
+}
+// ソースは上から流しかける：落ちた所（いちばん上にある物の表面）に、液がたまって伝っていく
+function landAt(x, uh) {
+  const f = findBody(x, uh, 1.15); if (f) { const b = f.b, dx = x - b.x; if (Math.abs(dx) < b.r * .98) return { h: b.h + Math.sqrt(b.r * b.r - dx * dx) * .9, row: b.row, f }; }
+  let best = -999, row = S.row; for (let r = 2; r >= 0; r--) { const h = surfAt(x, r); if (h > -500 && h <= uh + 4 && h > best) { best = h; row = r; } }
+  if (best < -500) { const h = surfAt(x, S.row); if (h < -500) return null; best = h; }
+  return { h: best + .35, row, f: null };
+}
+function flowStep(dt) {
+  const L = landAt(ptr.fx, ptr.fh); ptr.land = L ? [ptr.fx, L.h] : null; if (!L) { ptr.item = null; return; }
+  // 線は残さない：アイスに落ちたらアイスごと包み、クリームに落ちたらそこにたまる
+  const col = TOP[S.sel].pick ? palCol() : undefined;
+  if (L.f) {
+    const b = L.f.b, onB = t => t.bx !== undefined && !t.flat && Math.abs(t.bx - b.x) < .01 && Math.abs(t.bh - b.h) < .01;
+    const same = S.tops.find(t => onB(t) && t.k === S.sel && t.col === col); if (same) { ptr.item = same; ptr.mode = 'cap'; return; }
+    let at = L.f.i + 1; while (at < S.tops.length && onB(S.tops[at])) at++; // あとからかけた色ほど上に
+    const it = { k: S.sel, bx: b.x, bh: b.h, br: b.r0, amt: .15, seed: seedN++, row: b.row }; if (col) it.col = col; S.tops.splice(at, 0, it); ptr.item = it; ptr.mode = 'cap'; return;
+  }
+  const near = S.tops.find(t => t.flat && t.k === S.sel && t.col === col && rowOf(t) === L.row && Math.hypot(t.bx - ptr.fx, t.bh - L.h) < 3);
+  if (near) { ptr.item = near; ptr.mode = 'cap'; return; }
+  const it = { k: S.sel, bx: ptr.fx, bh: L.h - .2, br: 6, amt: .1, flat: true, seed: seedN++, row: L.row }; if (col) it.col = col; S.tops.push(it); ptr.item = it; ptr.mode = 'cap';
+}
+// ソースのたれ：線のところどころから下へ流れ落ちる（ふちほど長く、時間をかけてのびる）
+function dripsOf(it) {
+  const L = it.line, R = rng(it.seed * 7 + 3), out = [], mul = it.mul || 1, row = Math.min(2, rowOf(it)); let acc = 0;
+  for (let i = 1; i < L.length; i++) {
+    const [x, h, w] = L[i]; acc += Math.hypot(x - L[i - 1][0], h - L[i - 1][1]); if (acc < 3.6) continue; acc = 0;
+    const r1 = R(), r2 = R(), r3 = R(); if (r1 > .62) continue;
+    const la = landAt(x - 1.2, h), lb = landAt(x + 1.2, h), hang = !la || !lb || Math.abs(la.h - lb.h) > 1.8, inG = Math.abs(x) < hw(100) + 1; if (!hang && r1 > .3) continue;
+    let len = (2.6 + r2 * 4.6) * Math.sqrt(mul) * (hang ? 2 : 1); if (inG) len = Math.min(len, Math.max(0, h - 98.5)); if (len < .8) continue;
+    const g = L[i][3] === undefined ? 1 : clamp((S.t - L[i][3]) / (1.1 + r3 * 1.2), 0, 1), e = 1 - Math.pow(1 - g, 2.2), ln = len * e; if (ln < .3) continue;
+    const ww = w * .42, P = [], n = 7, sway = (r3 - .5) * .7;
+    for (let j = 0; j <= n; j++) { const q = j / n; P.push([x + sway * q * q, h - ln * q, ww * (1 - .3 * q)]); }
+    P.push([x + sway, h - ln - ww * .15, ww * (.95 + .25 * e)]); out.push(P);
+  }
+  return out;
 }
 function paintStrokes(x, PS, style) {
   x.fillStyle = style; x.strokeStyle = style; x.lineCap = 'round'; x.lineJoin = 'round';
@@ -764,6 +939,15 @@ function drawStrokeGroup(c, items) {
   layB = lay(c, layB); const B = layB.getContext('2d'); const d = (T.sauce ? .32 : .16) * ud;
   B.drawImage(layA, 0, 0); B.globalCompositeOperation = 'destination-out'; B.drawImage(layA, d, d * 1.2);
   B.globalCompositeOperation = 'source-in'; B.fillStyle = '#ffffff'; B.fillRect(0, 0, layB.width, layB.height); B.globalCompositeOperation = 'source-over';
+  if (T.sauce) { // とろみのつや：線の中ほどに細い光の筋、ふちは少し濃く
+    layC = lay(c, layC); const C = layC.getContext('2d'); C.setTransform(m);
+    const thin = (k, dx, dy) => PS.map(P => P.map(p => [p[0] + dx, p[1] + dy, p[2] * k]));
+    C.globalAlpha = 1; paintStrokes(C, thin(.45, -.2 * G.u, -.25 * G.u), 'rgba(255,255,255,.4)');
+    C.setTransform(1, 0, 0, 1, 0, 0); C.globalCompositeOperation = 'destination-in'; C.drawImage(layA, 0, 0); C.globalCompositeOperation = 'source-over';
+    const lightC = colHex === '#fbf5e8' || colHex === '#fffaf0';
+    c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = lightC ? .25 : .4; c.filter = 'blur(' + (.45 * ud).toFixed(1) + 'px)'; c.drawImage(layC, 0, 0); c.filter = 'none';
+    c.restore();
+  }
   c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = colHex === '#fbf5e8' || colHex === '#fffaf0' || colHex === '#fbf7f0' ? .7 : .32; c.filter = 'blur(' + (.12 * ud).toFixed(1) + 'px)'; c.drawImage(layB, 0, 0); c.filter = 'none'; c.restore();
 }
 function drawTop(c, it) {
@@ -913,6 +1097,37 @@ function drawTop(c, it) {
   }
   c.restore();
 }
+// 盛った山：奥（高い段）とまん中（低い段）。重ねた順にしま模様
+function drawTier(c, r) {
+  const M = moundH(); if (M < .3 || fillTop() < 99.5 || !S.mound.length) return;
+  const u = G.u, W0 = hw(100), w = W0 * TIER_W[r], H = r === 0 ? M : M * .5, span = r === 0 ? M : M * .5;
+  const base = x => { const q = x / W0; return 100 + DOME * Math.sqrt(Math.max(0, 1 - q * q)) + .5 + ROW_OFF[r] - (r === 0 ? 1.2 : .6); };
+  const kd = FILL[S.mound[S.mound.length - 1].k].kind, amp = { grain: 1.1, balls: 1.2, ice: .8, cream: .45, sponge: .35 }[kd] || .5, sd = S.mound[0].seed + r * 5;
+  const bump = x => amp * (Math.sin(x * .62 + sd) * .55 + Math.sin(x * 1.37 + sd * 1.9) * .3 + Math.sin(x * 2.9 + sd * .4) * .15);
+  const top = (x, f) => base(x) + (H * tierProf(x / w) + (f >= 1 ? bump(x) * tierProf(x / w) ** .5 : 0)) * f;
+  const N = 48, xs = []; for (let i = 0; i <= N; i++) xs.push(-w + 2 * w * i / N);
+  const outline = c2 => { c2.beginPath(); xs.forEach((x, i) => { const y = yOf(top(x, 1)); i ? c2.lineTo(G.cx + x * u, y) : c2.moveTo(G.cx + x * u, y); }); for (let i = N; i >= 0; i--) c2.lineTo(G.cx + xs[i] * u, yOf(base(xs[i])) + 1.5 * u); c2.closePath(); };
+  // 接地の影
+  c.save(); c.fillStyle = 'rgba(40,20,8,.12)'; c.filter = 'blur(' + (1.2 * u).toFixed(1) + 'px)'; c.beginPath(); c.ellipse(G.cx, yOf(base(0)) + .4 * u, w * u, 1.4 * u, 0, 0, 7); c.fill(); c.filter = 'none'; c.restore();
+  c.save(); outline(c); c.clip();
+  let acc = 0;
+  for (const l of S.mound) {
+    const a = acc / span, b = Math.min(1, (acc + l.h) / span); acc += l.h; if (a >= 1) break;
+    const col = hex(l.col || FILL[l.k].col), R0 = rng(l.seed * 3 + r);
+    c.save(); c.beginPath();
+    xs.forEach((x, i) => { const y = yOf(top(x, b) + (b < 1 ? (Math.sin(x * .7 + l.seed) * .35) : 0)); i ? c.lineTo(G.cx + x * u, y) : c.moveTo(G.cx + x * u, y); });
+    for (let i = N; i >= 0; i--) c.lineTo(G.cx + xs[i] * u, a <= 0 ? yOf(base(xs[i])) + 2 * u : yOf(top(xs[i], a)));
+    c.closePath(); c.fillStyle = rgb(col); c.fill(); c.clip(); layerTex(c, l, base(0) - 2, base(0) + H + 2); c.restore();
+  }
+  // 丸み：上は明るく、すそと左右は少し暗く
+  let g = c.createLinearGradient(0, yOf(base(0) + H), 0, yOf(base(0))); g.addColorStop(0, 'rgba(255,250,240,.28)'); g.addColorStop(.35, 'rgba(255,250,240,0)'); g.addColorStop(1, 'rgba(40,20,8,.22)');
+  c.fillStyle = g; c.fillRect(G.cx - w * u - 2, yOf(base(0) + H + 2), w * u * 2 + 4, (H + 6) * u);
+  g = c.createLinearGradient(G.cx - w * u, 0, G.cx + w * u, 0); g.addColorStop(0, 'rgba(40,20,8,.22)'); g.addColorStop(.2, 'rgba(40,20,8,0)'); g.addColorStop(.8, 'rgba(40,20,8,0)'); g.addColorStop(1, 'rgba(40,20,8,.25)');
+  c.fillStyle = g; c.fillRect(G.cx - w * u - 2, yOf(base(0) + H + 2), w * u * 2 + 4, (H + 6) * u);
+  c.restore();
+  // つや：上のふちにそって細いハイライト
+  c.save(); c.strokeStyle = 'rgba(255,252,244,.35)'; c.lineWidth = .7 * u; c.beginPath(); xs.forEach((x, i) => { if (Math.abs(x) > w * .82) return; const y = yOf(top(x, 1)) + .9 * u; c.lineTo(G.cx + x * u, y); }); c.stroke(); c.restore();
+}
 function drawParfait(c, opt) {
   const u = G.u, F = fillTop();
   const sy = G.botY + 2 * u;
@@ -957,7 +1172,7 @@ function drawParfait(c, opt) {
   g = c.createLinearGradient(G.cx - 40 * u, 0, G.cx + 40 * u, 0); g.addColorStop(0, 'rgba(30,15,5,.38)'); g.addColorStop(.18, 'rgba(30,15,5,.05)'); g.addColorStop(.6, 'rgba(255,255,255,.05)'); g.addColorStop(.85, 'rgba(30,15,5,.08)'); g.addColorStop(1, 'rgba(30,15,5,.42)');
   c.fillStyle = g; c.fillRect(G.cx - 42 * u, G.rimY - 10, 84 * u, 104 * u + 10);
   c.restore();
-  if (S.pour && !(opt && opt.card)) { const p = S.pour, col = hex(FILL[p.k].col), x = G.cx + p.x * u, yb = yOf(F) - 1.5 * u, kind = FILL[p.k].kind, y0 = -V.ty / V.s;
+  if (S.pour && !(opt && opt.card)) { const p = S.pour, col = hex(FILL[p.k].col), x = G.cx + p.x * u, yb = yOf(p.mound ? rowBase(1, p.x) - 1 : F) - 1.5 * u, kind = FILL[p.k].kind, y0 = -V.ty / V.s;
     if (kind === 'grain' || kind === 'balls') { const R = rng(Math.floor(S.t * 30)); for (let i = 0; i < 14; i++) { c.fillStyle = rgb(col, .8 + R() * .4); c.fillRect(x + (R() - .5) * 6 * u, lerp(y0, yb, R()), 2.2 * u, 1.4 * u); } }
     else { const w = (kind === 'sauce' ? 1.4 : 3.2) * u; c.fillStyle = rgb(col); c.fillRect(x - w / 2, y0, w, yb - y0); c.fillStyle = rgb(col, 1.3, .5); c.fillRect(x - w * .25, y0, w * .2, yb - y0); } }
   c.save(); c.beginPath(); for (let i = 0; i <= 40; i++) { const h = 100 - 100 * i / 40; c.lineTo(G.cx - (hw(h) + 1.2) * G.u, yOf(h)); } for (let i = 0; i <= 40; i++) { const h = 100 * i / 40; c.lineTo(G.cx + (hw(h) + 1.2) * G.u, yOf(h)); }
@@ -971,15 +1186,23 @@ function drawParfait(c, opt) {
     c.strokeStyle = g2; c.lineWidth = 1.6; c.beginPath(); c.ellipse(G.cx, G.rimY, rimRx, ry0, 0, 0, Math.PI); c.stroke(); }
   c.fillStyle = 'rgba(255,255,255,.7)'; c.beginPath(); c.ellipse(G.cx - rimRx * .72, G.rimY + ry0 * .62, rimRx * .1, .9, -.12, 0, 7); c.fill();
   // 上の飾り：グラスより上・手前に。奥の列から順に
+  // グラスの口より下・グラスの内側にはみ出た分は、グラスの中に沈んで見えるよう隠す
+  c.save(); { const W = c.canvas.width * 4; c.beginPath(); c.rect(-W, -W, W * 2, W * 2);
+    c.moveTo(G.cx - rimRx, G.rimY); c.ellipse(G.cx, G.rimY, rimRx, ry0, 0, Math.PI, 0, true);
+    for (let h = 100; h >= 0; h -= 4) c.lineTo(G.cx + hw(h) * u, yOf(h)); for (let h = 0; h <= 100; h += 4) c.lineTo(G.cx - hw(h) * u, yOf(h));
+    c.closePath(); c.clip('evenodd'); }
   const ord = S.tops.map((t, i) => [t, i]).sort((a, b) => rowOf(a[0]) - rowOf(b[0]) || a[1] - b[1]), done = new Set();
+  let tierDone = -1; const tiersUpTo = r => { while (tierDone < Math.min(1, r)) { tierDone++; drawTier(c, tierDone); } };
   for (const [it] of ord) {
+    tiersUpTo(rowOf(it));
     const T = TOP[it.k], sc = ROW_SC[rowOf(it)] * (T.ear || T.sauce || T.face ? 1 : it.us || 1), rot = it.ur || 0;
     if (it.line || it.pts) { // 同じ色・同じ列のソースやペンはまとめて描く（重なるとひとつにつながる）
       if (done.has(it)) continue; const grp = ord.map(o => o[0]).filter(o => (o.line || o.pts) && o.k === it.k && o.col === it.col && rowOf(o) === rowOf(it)); grp.forEach(o => done.add(o)); drawStrokeGroup(c, grp); continue; }
     if (sc === 1 && !rot) { drawTop(c, it); continue; }
-    const ax = G.cx + (it.bx !== undefined ? it.bx : it.x || 0) * u, ay = yOf(it.bx !== undefined ? it.bh : T.ear ? it.h : it.y || 0);
+    const ax = G.cx + (it.bx !== undefined ? it.bx : it.x || 0) * u, ay = yOf(it.bx !== undefined ? it.bh : T.ear ? it.h : anchorH(it));
     c.save(); c.translate(ax, ay); c.rotate(rot); c.scale(sc, sc); c.translate(-ax, -ay); drawTop(c, it); c.restore();
   }
+  tiersUpTo(1); c.restore();
   if (opt && opt.extra) opt.extra(c);
 }
 
@@ -1229,18 +1452,16 @@ function step(dt) {
   S.t += dt; if (S.rowT > 0) S.rowT -= dt; if (S.msgT > 0) S.msgT -= dt; if (S.hintT > 0) S.hintT -= dt;
   pourStep(dt);
   if (ptr.down && ptr.mode === 'soft' && ptr.item) { ptr.item.hgt = ptr.item.k === 'soft' ? Math.min(48, ptr.item.hgt + dt * 16) : Math.min(24, ptr.item.hgt + dt * 10); rebuildSurface(); }
-  if (ptr.down && ptr.mode === 'cap' && ptr.item) ptr.item.amt = Math.min(1, ptr.item.amt + dt * .6);
-  if (ptr.down && ptr.mode === 'sauce0' && ptr.body && S.t - ptr.t0 > .35) { // アイスの上で長押し：とろーりかける
-    const b = ptr.body.b; S.tops.splice(S.tops.indexOf(ptr.item), 1);
-    const it = { k: S.sel, bx: b.x, bh: b.h, br: b.r0, amt: .05, seed: seedN++, row: b.row }; if (TOP[S.sel].pick) it.col = palCol(); S.tops.splice(ptr.body.i + 1, 0, it); ptr.item = it; ptr.mode = 'cap'; pourSound(true, 'sauce');
-  }
-  if (ptr.down && (ptr.mode === 'line' || ptr.mode === 'sauce0') && ptr.item && S.t - ptr.tm > .12) { const p = ptr.item.line, l = p[p.length - 1]; l[2] = Math.min(2.7 * (ptr.item.mul || 1), l[2] + dt * 2.2 * (ptr.item.mul || 1)); }
+  if (ptr.down && ptr.mode === 'grab' && TOP[S.sel] && TOP[S.sel].hold && S.t - ptr.gt > .28) { const it = placeTop(S.sel, ptr.gw[0], ptr.gw[1]); if (it) { ptr.mode = 'soft'; ptr.item = it; pourSound(true, 'soft'); } else ptr.mode = null; }
+  if (ptr.down && ptr.mode === 'pen' && ptr.item && S.stab > 0) { const k = 1 - Math.exp(-dt * STAB_K[S.stab]); ptr.sp = [lerp(ptr.sp[0], ptr.raw[0], k), lerp(ptr.sp[1], ptr.raw[1], k)]; penPush(); }
+  if (ptr.down && ptr.mode === 'cap' && ptr.item) ptr.item.amt = Math.min(1, ptr.item.amt + dt * 1.1);
+  if (ptr.down && ptr.mode === 'flow') flowStep(dt);
   const tg = viewTarget(), k = 1 - Math.exp(-dt * 7); V.s = lerp(V.s, tg.s, k); V.tx = lerp(V.tx, tg.tx, k); V.ty = lerp(V.ty, tg.ty, k);
 }
 const HINTS = [
   () => [L('下の棚から選んで、グラスを押す', 'Pick from the shelf, then press the glass'), L('「カラー」の材料は、好きな色を選べる', '“Color” items come in any colour you like')],
-  () => [L('タップでのせる。ソフトは長押しで絞る', 'Tap to place. Hold for soft serve'), L('「奥・手前」を切りかえると前後に盛れる', 'Switch Back / Front to arrange in depth')],
-  () => [L('ソースは指でかける。アイスの上で長押しでとろーり', 'Draw sauce with your finger. Hold on a scoop to coat'), L('「奥・手前」で、どの列のアイスにかざるか選べる', 'Pick Back / Front to choose which scoops to decorate')],
+  () => [L('タップでのせる。ソフトは長押しで絞る', 'Tap to place. Hold for soft serve'), L4('のせた具はドラッグで移動、二本指で大きさ・向き', 'Drag a topping to move it, pinch to resize/turn', '올린 재료는 드래그로 이동, 두 손가락으로 크기·방향', '拖动配料可移动，双指改大小和方向')],
+  () => [L4('ソースは押すと上から流れる。アイスの上で止めるとまるごとかかる', 'Press to pour sauce from above. Hold over a scoop to coat it', '소스는 누르면 위에서 흘러요. 아이스 위에서 멈추면 통째로', '按住酱汁会从上方淋下，停在冰淇淋上会整个淋满'), L4('ペンは手ぶれ補正・消しゴムつき。二本指でアップして細かく描ける', 'Pens have a stabilizer and eraser. Pinch to zoom for detail', '펜은 손떨림 보정·지우개 지원. 두 손가락으로 확대해 세밀하게', '画笔有防抖和橡皮擦，双指放大可画细节')],
 ];
 function render() {
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0); ctx.clearRect(0, 0, W, H);
@@ -1254,10 +1475,21 @@ function render() {
   ctx.fillStyle = 'rgba(20,10,4,.35)'; ctx.beginPath(); ctx.ellipse(G.cx, G.footY + 2, 22 * G.u, 4 * G.u, 0, 0, 7); ctx.fill();
   drawParfait(ctx, S.phase === 'make' && S.tab >= 1 && S.rowT > 0 && fillTop() >= 99.5 ? { extra: c => {
     const u = G.u; c.save(); c.globalAlpha = Math.min(1, S.rowT); c.setLineDash([2.5 * u, 2 * u]); c.strokeStyle = 'rgba(255,240,215,.75)'; c.lineWidth = .45 * u; c.beginPath();
-    for (let x = -34; x <= 34; x += 1) { const q = x / hw(100), y = yOf(100 + DOME * Math.sqrt(Math.max(0, 1 - q * q)) + .5 + ROW_OFF[S.row]); x === -34 ? c.moveTo(G.cx + x * u, y) : c.lineTo(G.cx + x * u, y); } c.stroke(); c.restore(); } } : null);
+    for (let x = -34; x <= 34; x += 1) { const y = yOf(rowBase(S.row, x)); x === -34 ? c.moveTo(G.cx + x * u, y) : c.lineTo(G.cx + x * u, y); } c.stroke(); c.restore(); } } : null);
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
   if (S.phase === 'title' || !fontsOK) return;
-  drawShelf(); if (S.tab >= 1) drawRowPicker(); if (lastOK()) drawAdjBtns(); if (S.tab === 2) drawZoomBtns(); if (S.tab === 2 && isStroke(S.sel)) drawPenBtns(); if (isPick(S.sel)) drawColorStrip();
+  const ringIt = pinch && pinch.item || (ptr.down && ptr.mode === 'move' && ptr.item);
+  if (ringIt) { const c0 = topCenter(ringIt); if (c0) { const [sx, sy] = [(G.cx + c0.x * G.u) * V.s + V.tx, yOf(c0.h) * V.s + V.ty], rr = (c0.r * 1.15 + 1.5) * G.u * V.s;
+    ctx.save(); ctx.setLineDash([5, 4]); ctx.strokeStyle = 'rgba(255,245,225,.9)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(sx, sy, rr, 0, 7); ctx.stroke(); ctx.restore(); } }
+  if (ptr.down && (ptr.mode === 'flow' || ptr.mode === 'cap') && TOP[S.sel] && TOP[S.sel].sauce) { const it = ptr.item || { k: S.sel, mul: 1.15 }, lp = ptr.mode === 'cap' && ptr.item ? [ptr.fx, ptr.item.flat ? ptr.item.bh : ptr.item.bh + Math.sqrt(Math.max(0, ptr.item.br ** 2 - (ptr.fx - ptr.item.bx) ** 2)) * .9] : ptr.land, ex = lp ? (G.cx + lp[0] * G.u) * V.s + V.tx : ptr.x, ey = lp ? yOf(lp[1]) * V.s + V.ty : ptr.y; // 上からとろーりと落ちてくる流れ
+    const col = hex(it.col || (TOP[S.sel].pick ? palCol() : TOP[it.k].sauce)), w = Math.max(3.2, 1.6 * G.u * V.s), y0 = Math.max(0, ey - 230), n = 14, P = [];
+    for (let j = 0; j <= n; j++) { const q = j / n, y = lerp(y0, ey, q); P.push([ex + Math.sin(S.t * 9 + q * 5) * 1.2 * q * q, y, w * (1.25 - .45 * q)]); }
+    ctx.save(); const gr = ctx.createLinearGradient(0, y0, 0, ey); gr.addColorStop(0, rgb(col, 1, 0)); gr.addColorStop(.25, rgb(col)); gr.addColorStop(1, rgb(col));
+    ctx.fillStyle = gr; ctx.beginPath(); P.forEach(([x, y, r], i) => i ? ctx.lineTo(x - r, y) : ctx.moveTo(x - r, y)); for (let j = n; j >= 0; j--) ctx.lineTo(P[j][0] + P[j][2], P[j][1]); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = rgb(col); ctx.beginPath(); ctx.ellipse(ex, ey, w * 1.5, w * .8, 0, 0, 7); ctx.fill(); ctx.restore();
+  }
+  if (ptr.down && ptr.mode === 'erase') { ctx.save(); ctx.strokeStyle = 'rgba(255,245,225,.9)'; ctx.lineWidth = 1.5; ctx.setLineDash([3, 3]); ctx.beginPath(); ctx.arc(ptr.x, ptr.y, Math.max(.7, PEN5[S.pen5] * 2.4) * G.u * V.s, 0, 7); ctx.stroke(); ctx.restore(); }
+  drawShelf(); if (S.tab === 2 && isPen(S.sel)) drawPenTools(); else if (S.tab >= 1) drawRowPicker(); if (lastOK()) drawAdjBtns(); if (S.tab === 2) drawZoomBtns(); else if (S.tab === 1 && ZM.z > 1.001) drawZoomReset(); if (S.tab === 2 && isPen(S.sel)) drawPenBtns(); if (isPick(S.sel)) drawColorStrip();
   if (S.hintT > 0 && S.hint !== null) { const [a, b] = HINTS[S.hint](); ctx.globalAlpha = Math.min(1, S.hintT); ctx.font = `700 15px ${UI}`; const bw = Math.min(W - 20, Math.max(ctx.measureText(a).width, ctx.measureText(b).width * .8) + 36);
     ctx.fillStyle = 'rgba(30,18,10,.82)'; ctx.beginPath(); ctx.roundRect(W / 2 - bw / 2, 60, bw, 62, 14); ctx.fill();
     ctx.fillStyle = '#fff2dc'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(a, W / 2, 81); ctx.font = `700 11.5px ${UI}`; ctx.fillStyle = '#f2dcc0'; ctx.fillText(b, W / 2, 103); ctx.globalAlpha = 1; }
@@ -1280,7 +1512,7 @@ resize(); rebuildSurface();
   S.tops.push({ k: 'capC', line: [-26, -23, -20, -17, -14].map((x, i) => [x, surfAt(x) + 1.5 + (i % 2 ? 1.6 : 0), 1.2]), seed: 9, row: 3 });
 })();
 requestAnimationFrame(frame);
-window.__p = { S, V, G: () => G, evaluate, rebuildSurface, fillTop, setPhase, setTab, surfAt, TOP, FILL, step, render, toScreen: (x, h) => [(G.cx + x * G.u) * V.s + V.tx, yOf(h) * V.s + V.ty] };
+window.__st = it => settle(it); window.__p = { S, V, G: () => G, evaluate, rebuildSurface, fillTop, setPhase, setTab, surfAt, TOP, FILL, step, render, toScreen: (x, h) => [(G.cx + x * G.u) * V.s + V.tx, yOf(h) * V.s + V.ty] };
 }
 </script>
 </body>

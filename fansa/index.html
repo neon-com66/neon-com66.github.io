@@ -115,7 +115,7 @@ input,textarea{-webkit-user-select:text;user-select:text}
     <p class="lab">きょく（タップで少し聴ける）</p>
     <div class="songs" id="ssel"></div>
     <button class="tune" id="syncBtn">⚙ タイミング調整</button>
-    <div id="ver" style="margin-top:10px;font:700 10px 'M PLUS Rounded 1c',sans-serif;color:rgba(255,255,255,.35)">ver 1229-p</div>
+    <div id="ver" style="margin-top:10px;font:700 10px 'M PLUS Rounded 1c',sans-serif;color:rgba(255,255,255,.35)">ver 1230-n</div>
     <button class="tune devb" id="tuneBtn">曲の区切りを合わせる（制作用）</button>
     <button class="tune devb" id="sabiBtn">サビの入りを合わせる（制作用）</button>
     <button class="tune devb" id="cntBtn">カウントを合わせる（制作用）</button>
@@ -313,7 +313,7 @@ const SONGS=[
   secs:[['イントロ',0,'intro'],['Aメロ',_b3(11),'A'],['Bメロ',_b3(21),'B'],['サビ',40.028,'S'],['間奏',_b3(47),'A'],['ラスサビ',73.455,'S'],['アウトロ',+(_b3(80)-60/184.768).toFixed(3),'B']]},
  {barOff:0,sv:11,off:0,nshift:[0,-0.01],cgap:0,csec:1,cearly:[0,1],ctadj:[0,0.01],runAtEnd:true,end:{type:'wave',lb:4,at:228},chart:[[[1,"point"],[3,"point"],[4,"point"],[5,"wave",1],[7,"wave",1],[9,"point"],[11,"point"],[12,"point"],[13,"wave",1],[15,"up"],[17,"point"],[19,"point"],[21,"point"],[22,"point"],[23,"wave",1],[26,"point"],[27,"point"],[28,"wave",2]],[[0,"point"],[2,"point"],[3,"point"],[4,"wave",1],[6,"wave",1],[8,"point"],[10,"point"],[11,"point"],[12,"up"],[14,"wave",1],[16,"point"],[18,"point"],[19,"point"],[20,"wave",1],[22,"point"],[24,"wave",1],[26,"wave",1],[28,"point"],[29,"point"],[30,"point"],[31,"point"],[35,"wave",1],[37,"point"],[38,"point"],[39,"wave",1],[41,"point"],[42,"point"],[43,"wave",2]]],g:'m',name:'キミ色シグナル',sub:'キラキラのボーイズアイドルソング',bpm:153,file:'music/kimiiro.mp3',t0:0.368,tempo:153.31,len:106.03,
   secs:[['イントロ',0,'intro'],['Aメロ',_b4(9),'A'],['Bメロ',_b4(17),'B'],['サビ',_b4(27),'S'],['間奏',_b4(35),'A'],['ラスサビ',_b4(44.25),'S'],['アウトロ',_b4(58),'B']]},
- {sv:3,off:0,csec:1,nshift:[-0.461,-0.461],runAtEnd:true,end:{type:'up',lb:0,at:203},marks:[[3.5,9,15,19.5],[3.5,9,15,19.5]],chart:[[[0,"wave",1],[4,"point"],[9,"point"],[10,"wave",1],[12,"point"],[13,"wave",1],[15,"point"],[16,"wave",1],[20,"point"],[25,"point"],[26,"wave",1],[28,"point"],[29,"wave",1]],[[0,"wave",1],[4,"point"],[9,"point"],[10,"wave",1],[12,"wave",1],[15,"point"],[16,"wave",1],[20,"point"],[25,"point"],[26,"wave",1],[28,"wave",1],[31,"point"],[32,"point"],[34,"wave",1],[36,"wave",1],[38,"point"],[39,"point"],[40,"point"],[41,"point"]]],g:'m',name:'ロックオン・ハート',sub:'かっこいいダンスナンバー',bpm:130,file:'music/lockon.mp3',t0:0.408,tempo:130.03,len:105.02,
+ {sv:3,off:0,csec:1,cgap:0/* GO! sits where the removed first note was, a beat before the chorus */,nshift:[-0.461,-0.461],runAtEnd:true,end:{type:'up',lb:0,at:203},marks:[[3.5,9,15,19.5],[3.5,9,15,19.5]],chart:[[[4,"point"],[9,"point"],[10,"wave",1],[12,"point"],[13,"wave",1],[15,"point"],[16,"wave",1],[20,"point"],[25,"point"],[26,"wave",1],[28,"point"],[29,"wave",1]],[[4,"point"],[9,"point"],[10,"wave",1],[12,"wave",1],[15,"point"],[16,"wave",1],[20,"point"],[25,"point"],[26,"wave",1],[28,"wave",1],[31,"point"],[32,"point"],[34,"wave",1],[36,"wave",1],[38,"point"],[39,"point"],[40,"point"],[41,"point"]]],g:'m',name:'ロックオン・ハート',sub:'かっこいいダンスナンバー',bpm:130,file:'music/lockon.mp3',t0:0.408,tempo:130.03,len:105.02,
   secs:[['イントロ',0,'intro'],['Aメロ',_b5(9),'A'],['Bメロ',_b5(18),'B'],['サビ',_b5(22),'S'],['間奏',_b5(30),'A'],['ラスサビ',_b5(39),'S'],['アウトロ',_b5(51),'B']]},
  {sv:6,off:0,nshift:[0,0],csec:1,cearly:[-1,-1],runAtEnd:true,end:{type:'point',lb:0,at:304,dbl:1},markType:'point',markLabel:'ウインク',marks:[[29.5, 30], [1.5, 2.0, 2.5, 3.0, 3.5, 4.0, 4.5, 32.0, 32.5, 33.0, 33.5, 34.0, 34.5, 35.0, 35.5, 36.0, 36.5]],chart:[[[1,"point"],[3,"point"],[5,"point"],[7,"wave",1],[9,"point"],[10,"point"],[11,"up"],[13,"point"],[15,"point"],[16,"up"],[17,"point"],[21,"point"],[22,"point"],[23,"point"],[24,"point"],[26,"point"],[27,"point"],[31,"wave",1],[33,"point"],[35,"point"],[37,"point"],[38,"point"],[39,"point"],[41,"up"],[42,"point"],[43,"point"],[45,"point"],[47,"point"],[48,"point"],[49,"up"],[50,"point"],[53,"point"],[57,"point"],[58,"wave",1],[61,"point"],[62,"wave",1]],[[0,"point"],[1,"point"],[3,"point"],[5,"point"],[7,"wave",1],[9,"up"],[10,"wave",1],[13,"point"],[14,"point"],[15,"point"],[17,"point"],[19,"up"],[21,"point"],[22,"point"],[23,"wave",1],[25,"point"],[26,"point"],[27,"point"],[29,"wave",1],[31,"point"],[32,"point"],[33,"point"],[35,"point"],[37,"point"],[39,"point"],[41,"point"],[42,"point"],[43,"point"],[45,"point"],[47,"up"],[48,"point"],[49,"wave",1],[51,"wave",1],[53,"point"],[55,"point"],[57,"point"],[60,"point"],[61,"up"],[62,"point"],[63,"point"],[67,"wave",1],[69,"point"],[70,"point"],[71,"point"],[72,"wave",1],[76,"up"],[77,"point"],[78,"wave",1]]],g:'m',name:'ウインク・パレード',sub:'楽しいパレードソング',bpm:179,file:'music/wink.mp3',t0:0.176,tempo:178.94,len:115.22,
   secs:[['イントロ',0,'intro'],['Aメロ',_b6(9),'A'],['Bメロ',_b6(17),'B'],['サビ',_b6(23),'S'],['間奏',_b6(39),'A'],['ラスサビ',_b6(57),'S'],['アウトロ',_b6(77),'B']]},
@@ -428,6 +428,9 @@ function buildChart(S){
   if(last&&S.end){// finale: one long move that closes the song
    const FO=(()=>{try{const o=JSON.parse(LSD('fansa_fin')||'{}')[SONGS.indexOf(S)];return o&&o.v===S.sv?o:null;}catch(_){return null;}})();
    const Lb=FO?FO.lb:S.end.lb,tf=FO?S.t0+FO.at*BEAT:S.end.at!=null?S.t0+S.end.at*BEAT+NS:BM?TB(XB(end)-Math.ceil(Lb)):S.t0+(Math.floor((end-S.t0)/BEAT+1e-3)-Math.ceil(Lb))*BEAT;RH=RH.filter(n=>n.si!==si||n.t+(n.len||0)<tf-BEAT*1.2);RH.push({t:tf,type:S.end.type,len:Lb*BEAT,si,j:null,fin:true});if(S.end.dbl)RH.push({t:tf-BEAT*.5,type:S.end.type,len:0,si,j:null});}
+  else if(last&&S.bm){// hand-measured beats: the closing streak keeps its place and its first 7 taps
+   const L=RH.filter(n=>n.si===si).sort((a,b)=>a.t-b.t);let st=L.length-1;while(st>0&&L[st-1].type==='point'&&Math.abs(L[st].t-L[st-1].t-BEAT)<BEAT*.25)st--;
+   RH=RH.filter(n=>n.si!==si).concat(L.slice(0,st+7));}
   else if(last){// the closing tap run: start where the tap streak before it starts, keep 8, cut the rest
    const L=RH.filter(n=>n.si===si).sort((a,b)=>a.t-b.t);let st=L.length-1;while(st>0&&L[st-1].type==='point'&&L[st].type==='point'&&Math.abs(L[st].t-L[st-1].t-BEAT)<.01)st--;
    const t0r=S.runAtEnd?S.t0+(Math.floor((end-S.t0)/BEAT+1e-3)-6)*BEAT:L[st].t-BEAT,keep=new Set((S.runAtEnd?L:L.slice(0,st)).filter(n=>n.t+(n.len||0)<t0r-BEAT*.4));RH=RH.filter(n=>n.si!==si||keep.has(n));for(let q=0;q<7;q++)RH.push({t:t0r+q*BEAT,type:'point',len:0,si,j:null});}
@@ -435,7 +438,7 @@ function buildChart(S){
  // dev marks: the player's own taps for a special move (e.g. ロックオン・ハートの「バーン！」)
  const MK=(()=>{try{const o=JSON.parse(LSD('fansa_mark')||'{}')[SONGS.indexOf(S)];return o&&o.v===S.sv?o.c:null;}catch(_){return null;}})()||S.marks;
  if(MK){SECS.filter(x=>x.k==='S').forEach((sec,ci)=>{const L=MK[ci];if(!L||!L.length)return;const si=SECS.indexOf(sec),kb=Math.round((sec.t-S.t0)/BEAT);RH=RH.filter(n=>!(n.si===si&&n.tag==='ban'));
-  for(const o of L){const t=S.t0+(kb+o)*BEAT+((S.nshift||[])[ci]||0),t2=S.markDouble?t+BEAT*.5:t;RH=RH.filter(n=>n.si!==si||n.fin||n.mk||!(n.t<t2+BEAT*.9&&n.t+(n.len||0)>t-BEAT*.9));RH.push({t,type:S.markType||'up',len:0,si,j:null,mk:1});if(S.markDouble)RH.push({t:t2,type:S.markType||'up',len:0,si,j:null,mk:1});}});}
+  for(const o of L){const t=S.t0+(kb+o)*BEAT/* marks are recorded on the real beat: nshift must not move them */,t2=S.markDouble?t+BEAT*.5:t;RH=RH.filter(n=>n.si!==si||n.fin||n.mk||!(n.t<t2+BEAT*.9&&n.t+(n.len||0)>t-BEAT*.9));RH.push({t,type:S.markType||'up',len:0,si,j:null,mk:1});if(S.markDouble)RH.push({t:t2,type:S.markType||'up',len:0,si,j:null,mk:1});}});}
  RH.sort((a,b)=>a.t-b.t);
 }
 loadSong(0);
@@ -1300,12 +1303,12 @@ function rhythmTick(dt){const tm=songNow();for(const n of RH){if(n.j)continue;if
  if(rhythmActive()&&rLv()>=2&&Math.random()<d*(rLv()*1.6)&&G.tapes)G.tapes.push({x:rnd(W),y:-20,vx:rnd(-30,30),vy:rnd(40,90),ang:rnd(6.28),va:rnd(-6,6),len:rnd(18,30),col:pick(['#e9e9f2','#f5d36b',COLORS[me.ci].c]),t:0});
  if(G.pose){G.pose.t+=d;if(G.pose.t>.7)G.pose=null;}if(G.rhPop){G.rhPop.t+=d;if(G.rhPop.t>(G.rhPop.big?1.8:.6))G.rhPop=null;}G.screenFlash=Math.max(0,(G.screenFlash||0)-d*3);G.missFx=Math.max(0,(G.missFx||0)-d*2.2);G.bump=Math.max(0,(G.bump||0)-d*5);}
 function rhNear(tm,w){let best=null,bd=1e9;for(const n of RH){if(n.j)continue;if(n.t>tm+w+.5)break;const c=n.type==='heart'?n.t+n.len*.5:n.t+(n.len||0)*.5,d=Math.abs(tm-c)-(n.len||0)*.5;if(d<w&&d<bd){bd=d;best=n;}}return best;}
-function rhTap(){const tm=songNow();let best=null,bd=1e9;for(const n of RH){if(n.j||(n.type!=='point'&&n.type!=='wink'))continue;if(n.t>tm+.4)break;const d=n.type==='wink'&&n.w1!=null?Math.max(0,tm-n.w1-.05):Math.abs(tm-n.t);if(d<bd){bd=d;best=n;}}
+function rhTap(){const tm=songNow();let best=null,bd=1e9;for(const n of RH){if(n.j||(n.type!=='point'&&n.type!=='wink'))continue;if(n.t>tm+Math.min(.35,BEAT*.55))break;/* a tap on the beat before (e.g. on GO!) must not eat this note */const d=n.type==='wink'&&n.w1!=null?Math.max(0,tm-n.w1-.05):Math.abs(tm-n.t);if(d<bd){bd=d;best=n;}}
  if(best&&best.type==='wink'){if(best.w1==null){if(bd<=.35){best.w1=tm;best.wd=bd;G.rhPop={txt:'もう1回！',col:'#fff',t:0,k:'g',sub:''};}return;}if(tm-best.w1<=.5){const q=best.wd;rhJudge(best,q<=.1?'p':q<=.2?'g':'o',tm);}return;}
  if(best&&bd<=.35){rhJudge(best,bd<=.1?'p':bd<=.2?'g':'o',tm);return;}
  }
 function rhGesture(g){const tm=songNow();
- for(const n of RH){if(n.j||n.type!==g)continue;
+ for(const n of RH){if(n.t>tm+Math.min(.35,BEAT*.55))break;if(n.j||n.type!==g)continue;
   if(g==='heart'){if(tm>=n.t-.35&&tm<=n.t+n.len+.45){rhJudge(n,(tm>=n.t+n.len-.45&&tm<=n.t+n.len+.25)?'p':'g',tm);return true;}}
   else if(n.len>BEAT*1.5){if(tm>=n.t-.2&&tm<=n.t+n.len+.45){rhJudge(n,tm>=n.t+n.len-.5?'p':tm>=n.t+n.len*.5?'g':'o',tm);return true;}}
   else{const e=tm-(n.t+(n.len||0)*.5),d=Math.abs(e);if(d<=.4){rhJudge(n,d<=.14?'p':d<=.26?'g':'o',tm);return true;}}
@@ -1335,14 +1338,15 @@ function drawRhythm(){
  for(const sc of SECS){if(sc.k!=='S')continue;const i=SECS.indexOf(sc),te=SECS[i+1]?SECS[i+1].t:SONG;a=Math.max(a,clamp((tm-sc.t+BEAT*4)/.4,0,1)*clamp((te-tm)/.5,0,1));}
  if(G.finHold)a=Math.max(a,clamp((G.finHold-G.t)/.5,0,1));
  const nxS0=SECS.find(sc=>sc.k==='S'&&sc.t>tm-BEAT*3),fn=nxS0&&RH.find(n=>n.si===SECS.indexOf(nxS0)),nxS=S.csec?(nxS0&&nxS0.t-BEAT*((S.cearly||[])[SECS.filter(x=>x.k==='S').indexOf(nxS0)]||0)>tm?{t:nxS0.t}:null):(fn&&fn.t>tm?{t:fn.t}:null);
- const CB=BEAT*(S.cnt||1);const drawCount=()=>{if(!nxS||G.t<2)return;const ki=SECS.filter(x=>x.k==='S').indexOf(nxS0),left=nxS.t-tm-((Array.isArray(S.ctadj)?S.ctadj[ki]:S.ctadj)||0)-BEAT*((S.cpre||0)+((S.cearly||[])[ki]||0));
+ const CB=BEAT*(S.cnt||1);const drawCount=()=>{if(!nxS||G.t<2)return;const tm=songNow()+.07;const ki=SECS.filter(x=>x.k==='S').indexOf(nxS0),left=nxS.t-tm-((Array.isArray(S.ctadj)?S.ctadj[ki]:S.ctadj)||0)-BEAT*((S.cpre||0)+((S.cearly||[])[ki]||0));
  const C=window._CNT&&_CNT[ki];let mode,n,ph,pa;
- if(C){if(tm>=C[3]||tm<C[0]-BEAT*8)return;if(tm<C[0]){mode='p';pa=clamp((tm-(C[0]-BEAT*8))/.4,0,1);}else{const e=[C[0],C[1],C[2],C[2]+(C[2]-C[1])];const q=[0,1,2].find(q=>tm>=e[q]&&tm<e[q+1]);if(q==null)return;n=3-q;ph=(tm-e[q])/(e[q+1]-e[q]);mode='n';}}
- else{const GP=S.cgap??1;if(left>CB*(3+GP)+BEAT*8)return;if(left>CB*(3+GP)){mode='p';pa=clamp((CB*(3+GP)+BEAT*8-left)/.4,0,1);}else{const n0=Math.ceil(left/CB);ph=1-(left/CB-(n0-1));n=n0-GP;if(n<1)return;mode='n';}}
+ if(C){const c0=C[0]-(C[1]-C[0]);if(tm>=C[3]||tm<c0-BEAT*8)return;if(tm<c0){mode='p';pa=clamp((tm-(c0-BEAT*8))/.4,0,1);}else{const e=[c0,C[0],C[1],C[2],C[2]+(C[2]-C[1])];const q=[0,1,2,3].find(q=>tm>=e[q]&&tm<e[q+1]);if(q==null)return;n=3-q;ph=(tm-e[q])/(e[q+1]-e[q]);mode='n';}}
+ else{const GP=S.cgap??1;if(left>CB*(4+GP)+BEAT*8)return;if(left>CB*(4+GP)){mode='p';pa=clamp((CB*(4+GP)+BEAT*8-left)/.4,0,1);}else{const n0=Math.ceil(left/CB);ph=1-(left/CB-(n0-1));n=n0-GP-1;if(n<0)return;mode='n';}}
+ if(n===0)n='GO!';
  const cy=H*.5;ctx.save();ctx.textAlign='center';ctx.textBaseline='middle';
  if(mode==='p'){ctx.globalAlpha=pa;ctx.fillStyle='rgba(20,10,40,.78)';rr(30,cy-44,W-60,88,30);ctx.fill();ctx.fillStyle='#fff';ctx.font="900 20px 'M PLUS Rounded 1c'";ctx.fillText('まもなくサビ！',W/2,cy-12);ctx.font="800 13px 'M PLUS Rounded 1c'";ctx.fillStyle='rgba(255,255,255,.8)';ctx.fillText('決めポーズタイムの準備を',W/2,cy+16);}
- else{const fs=110*(1+Math.max(0,.25-ph)*1.6);ctx.globalAlpha=Math.min(1,ph*5)*.95;ctx.font=`${fs}px 'Dela Gothic One'`;ctx.lineJoin='round';ctx.lineWidth=fs*.22;ctx.strokeStyle=INK;ctx.strokeText(n,W/2,cy);ctx.lineWidth=fs*.09;ctx.strokeStyle='#fff';ctx.strokeText(n,W/2,cy);ctx.fillStyle=COLORS[me.ci].c;ctx.fillText(n,W/2,cy);
-   ctx.font="900 16px 'M PLUS Rounded 1c'";ctx.lineWidth=5;ctx.strokeStyle=INK;ctx.strokeText('サビまで',W/2,cy-fs*.62);ctx.fillStyle='#fff';ctx.fillText('サビまで',W/2,cy-fs*.62);}
+ else{const go=n==='GO!',s=ph*CB,pk=go?.3:.1,s0=go?.6:.9,fs=(go?Math.min(130,W*.28):58)*(s<.08?s0+(1-s0+pk)*(s/.08):1+pk*Math.exp((.08-s)/.07));if(go&&s>.08){const k=Math.min(1,(s-.08)/(CB*.4));ctx.globalAlpha=(1-k)*.9;ctx.strokeStyle=COLORS[me.ci].c;ctx.lineWidth=12*(1-k)+1;ctx.beginPath();ctx.arc(W/2,cy,70+k*150,0,6.283);ctx.stroke();}/* grows in, is biggest .01 after the beat (.08 grow - .07 lead, tuned by ear), then settles */ctx.globalAlpha=Math.min(1,.4+s*12)*.95*(go?clamp((CB*.65-s)/(CB*.25),0,1):1);ctx.font=`${fs}px 'Dela Gothic One'`;ctx.lineJoin='round';ctx.lineWidth=fs*.22;ctx.strokeStyle=INK;ctx.strokeText(n,W/2,cy);ctx.lineWidth=fs*.09;ctx.strokeStyle='#fff';ctx.strokeText(n,W/2,cy);ctx.fillStyle=COLORS[me.ci].c;ctx.fillText(n,W/2,cy);
+   ctx.font="900 16px 'M PLUS Rounded 1c'";ctx.lineWidth=5;ctx.strokeStyle=INK;if(!go){ctx.strokeText('サビまで',W/2,cy-48);ctx.fillStyle='#fff';ctx.fillText('サビまで',W/2,cy-48);}}
  ctx.restore();};
  if(a<=0){drawCount();return;}
  const beatPh=((tm-S.t0)/BEAT%1+1)%1,lv=rLv();
@@ -1548,7 +1552,7 @@ function update(dt){
    if(bi%2===1)SND.clap(at,k===0?.12:.2);
    if(k===2&&bi%4===3)SND.hey(at);}
   if(G.mode==='practice'){practiceTick(dt);}
-  else{const SS=SECS.filter(x=>x.k==='S'),preS=SS.some((x,k)=>x.t>t&&x.t-t<(window._CNT&&_CNT[k]?Math.max(BEAT*4.5,x.t-_CNT[k][0]+BEAT*.5):BEAT*(4*(SONGS[SONGI].cnt||1)+.5+(SONGS[SONGI].cpre||0)+((SONGS[SONGI].cearly||[])[k]||0))));if(preS&&!G.preS)enterRhythm();G.preS=preS;
+  else{const SS=SECS.filter(x=>x.k==='S'),preS=SS.some((x,k)=>x.t>t&&x.t-t<(window._CNT&&_CNT[k]?Math.max(BEAT*4.5,x.t-_CNT[k][0]*2+_CNT[k][1]+BEAT*.5):BEAT*((4+(SONGS[SONGI].cgap??1))*(SONGS[SONGI].cnt||1)+.5+(SONGS[SONGI].cpre||0)+((SONGS[SONGI].cearly||[])[k]||0))));if(preS&&!G.preS)enterRhythm();G.preS=preS;
   G.nextSpawn-=dt;if(G.nextSpawn<=0&&t<SONG-4&&!G.bonus&&!preS){spawnUchi();G.nextSpawn=G.sec.spawn*rnd(.7,1.3);}
   G.chant=(G.chant||0)-dt;if(G.chant<=0&&t>0&&t<SONG){G.chant=rnd(.5,1.2)/(G.sec.jump+.4);const cand=fans.filter(f=>f.r<=3&&!f.say&&!f.react&&f.gx!=null);if(cand.length){const f=pick(cand);say(f,f.oshi===me.ci?pick([`${me.name}ー！`,`${me.name}${me.g==='f'?'ちゃーん':'くーん'}！`,me.g==='f'?'かわいいー！':'かっこいいー！','こっち見てー！','好きー！','最高ー！','こっち向いてー！','手ふってー！','大好きー！','天才ー！','顔がいいー！',me.g==='f'?'今日もかわいいー！':'今日もかっこいいー！','世界一ー！','ありがとー！']):pick([`${otherName(f.oshi)}ー！`,'フゥー！','最高ー！','ハイ！ハイ！','キャー！','いぇーい！','オイ！オイ！',`${otherName(f.oshi)}こっちー！`]),1.1,f.oshi===me.ci?'chant':null);}}}
   if(G.rhHelp>0){G.rhHelp-=dt;if((G.bhit||0)>=4&&G.rhHelp>.5)G.rhHelp=.5;}
@@ -2118,7 +2122,9 @@ function pauseGame(){if(!G||G.over||G.paused)return;G.paused=true;P=null;try{if(
 document.getElementById('pause').addEventListener('pointerdown',e=>e.stopPropagation());
 document.getElementById('pzGo').onclick=()=>{document.getElementById('pause').classList.add('hide');const go=()=>{if(G)G.paused=false;last=now();};try{AC&&AC.resume?AC.resume().then(go,go):go();}catch(_){go();}};
 document.getElementById('pzQuit').onclick=()=>{document.getElementById('pause').classList.add('hide');try{AC&&AC.resume&&AC.resume();}catch(_){}stopSong(.05);G=null;P=null;try{unlock&&0;}catch(_){}document.getElementById('adj').style.display='none';['lcard','pdone','result'].forEach(id=>{const el=document.getElementById(id);el&&el.classList.add('hide');});showTitle();};
+function verLine(){const v=document.getElementById('ver');v.dataset.v=v.dataset.v||v.textContent;v.textContent=v.dataset.v+'　タイミング調整 '+(LAT>0?'+':'')+LAT.toFixed(2)+'秒';}
 function showTitle(){
+ verLine();
  const T=document.getElementById('title');T.classList.remove('hide');
  const c=COLORS[me.ci];T.style.setProperty('--mc',c.c);document.documentElement.style.setProperty('--mc',c.c);
  const gs=document.getElementById('gsel');gs.innerHTML='';
@@ -2157,7 +2163,7 @@ function openTiming(){
  const ov=document.createElement('div');ov.id='tune';document.body.append(ov);
  let src=null,t0=0,from=0,raf=0;
  const v=()=>`${LAT>=0?'+':''}${LAT.toFixed(2)}秒`;
- const set=d=>{LAT=d===null?0:+(LAT+d).toFixed(3);try{localStorage.setItem('fansa_lat4',LAT);}catch(_){}ov.querySelector('#lv').textContent=v();};
+ const set=d=>{LAT=d===null?0:+(LAT+d).toFixed(3);try{localStorage.setItem('fansa_lat4',LAT);}catch(_){}verLine();ov.querySelector('#lv').textContent=v();};
  const stop=()=>{try{src&&src.stop();}catch(_){}src=null;cancelAnimationFrame(raf);const b=ov.querySelector('#lpl');if(b)b.textContent='▶ 曲を流して合わせる';};
  const close=()=>{stop();ov.remove();};
  ov.innerHTML=`<div style="font-size:18px;font-weight:900">タイミング調整</div>
@@ -2301,7 +2307,7 @@ function openSabi(i){
    const txt=S.name+'：'+names.map((n,j)=>n+' '+fmt(res[j])).join(' / ');
    ov.innerHTML=`<div style="font-size:18px;font-weight:900">記録しました</div><div style="font-size:13px;line-height:1.8">${esc(txt)}</div><div style="font-size:12px;opacity:.8">この端末ではもう反映されています。<br>コピーしてチャットに送ってください。</div><textarea readonly>${esc(txt)}</textarea><button class="sm" id="tc">コピー</button><button class="sm" id="tx">とじる</button>`;
    ov.querySelector('#tc').onclick=()=>{const ta=ov.querySelector('textarea');ta.select();try{navigator.clipboard.writeText(txt);}catch(_){document.execCommand('copy');}ov.querySelector('#tc').textContent='コピーしました';};ov.querySelector('#tx').onclick=close;return;}
-  if(!src){ov.innerHTML=`<div style="font-size:18px;font-weight:900">${esc(names[step])}の入りを合わせる</div><div style="font-size:13px;opacity:.85;line-height:1.8">${esc(names[step])}の少し前から曲が流れます。<br><b>1つ目の決めポーズを入れたい瞬間</b>（歌い出し）に<br>大きいボタンを押してね。<br>カウントはその前に 3・2・1・（0）と入ります。<br>今の位置：${fmt(cur[step])}</div><button class="big" id="tgo">再生</button><button class="sm" id="tk">今のままでいい</button><button class="sm" id="tx">やめる</button>`;
+  if(!src){ov.innerHTML=`<div style="font-size:18px;font-weight:900">${esc(names[step])}の入りを合わせる</div><div style="font-size:13px;opacity:.85;line-height:1.8">${esc(names[step])}の少し前から曲が流れます。<br><b>1つ目の決めポーズを入れたい瞬間</b>（歌い出し）に<br>大きいボタンを押してね。<br>カウントはその前に 3・2・1・GO! と入ります。<br>今の位置：${fmt(cur[step])}</div><button class="big" id="tgo">再生</button><button class="sm" id="tk">今のままでいい</button><button class="sm" id="tx">やめる</button>`;
    ov.querySelector('#tgo').onclick=play;ov.querySelector('#tk').onclick=()=>{step++;src=null;draw();};ov.querySelector('#tx').onclick=close;return;}
   ov.innerHTML=`<div style="font-size:13px;opacity:.85">${esc(names[step])}</div><div id="tclock" style="font-size:28px;font-weight:900">0:00</div><button class="big" id="tb">ここで<br>${esc(names[step])}！</button><button class="sm" id="tr">最初から</button>`;
   ov.querySelector('#tb').addEventListener('pointerdown',e=>{e.preventDefault();const t=AC.currentTime-t0-(AC.outputLatency||AC.baseLatency||0)-OFFI(i)+from;res[step]=snap(t);try{src.stop();}catch(_){}src=null;step++;draw();});

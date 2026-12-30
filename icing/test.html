@@ -1662,35 +1662,69 @@ function windowLight(g, W, H) { // 窓からの光：明るい窓ガラスの形
 }
 
 // ===== お皿・キッチンペーパー・飾り =====
-const PLATES = [['lace', 'レースのお皿'], ['flower', '花形のお皿'], ['gold', '金ふちのお皿'], ['heart', 'ハートのお皿'], ['fluted', 'しま模様のお皿'], ['glass', 'ガラスのお皿']];
+const PLATES = [['lace', 'レースのお皿'], ['flower', '花形のお皿'], ['gold', '金ふちのお皿'], ['fluted', 'しま模様のお皿'], ['glass', 'ガラスのお皿']];
 const PAPERS = [['none', 'なし'], ['plain', '無地'], ['dot', 'ドット'], ['gingham', 'ギンガム'], ['stripe', 'ストライプ'], ['flowers', '花柄'], ['hearts', 'ハート柄'], ['lace', 'レースペーパー']];
 const PAPER_COLS = ['#ff9cbf', '#ffc7da', '#f26d7d', '#8cc8f0', '#9fdcc4', '#c4b0f2', '#ffd86b', '#ffffff'];
-function plateShadow(g, path) { g.save(); g.shadowColor = 'rgba(120,60,80,.28)'; g.shadowBlur = 38; g.shadowOffsetX = 14; g.shadowOffsetY = 22; g.fillStyle = '#fff'; path(); g.fill(); g.restore(); }
+function plateShadow(g, path) { // 左上からの光：大きくやわらかい影と、接地のくっきりした影
+  g.save(); g.shadowColor = 'rgba(130,60,85,.22)'; g.shadowBlur = 46; g.shadowOffsetX = 18; g.shadowOffsetY = 26; g.fillStyle = '#fff'; path(g); g.fill(); g.restore();
+  g.save(); g.shadowColor = 'rgba(110,50,70,.28)'; g.shadowBlur = 7; g.shadowOffsetX = 3; g.shadowOffsetY = 5; g.fillStyle = '#fff'; path(g); g.fill(); g.restore(); }
 function scallop(g, cx, cy, r, n, d) { g.beginPath(); for (let a = 0; a <= 6.2832 + .001; a += .01) { const rr = r - d + d * Math.abs(Math.cos(a * n / 2)); g.lineTo(cx + Math.cos(a) * rr, cy + Math.sin(a) * rr); } g.closePath(); }
 function heartPath(g, cx, cy, r) { g.beginPath(); for (let t = 0; t <= 6.29; t += .02) { const x = 16 * Math.sin(t) ** 3, y = -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t)); g.lineTo(cx + x * r / 16.5, cy + (y + 2) * r / 16.5); } g.closePath(); }
-function ceramic(g, cx, cy, r, base) { const rg = g.createRadialGradient(cx - r * .35, cy - r * .4, r * .1, cx, cy, r * 1.05); rg.addColorStop(0, wsh(base, .6)); rg.addColorStop(.6, base); rg.addColorStop(1, wsh(base, -.07)); return rg; }
+// 形の内側に影（またはつや）を落とす：形の外側だけを別の紙に塗り、その影を形の中に重ねる
+function innerShade(g, path, col, dx, dy, blur) {
+  const W = g.canvas.width, H = g.canvas.height, m = document.createElement('canvas'); m.width = W; m.height = H; const d = m.getContext('2d');
+  d.fillStyle = '#000'; d.fillRect(0, 0, W, H); d.globalCompositeOperation = 'destination-out'; path(d); d.fill();
+  g.save(); path(g); g.clip(); g.shadowColor = col; g.shadowBlur = blur; g.shadowOffsetX = dx; g.shadowOffsetY = dy; g.globalCompositeOperation = 'source-over'; g.drawImage(m, 0, 0); g.restore();
+  // drawImage で外側の黒そのものは clip の外なので見えず、内側には影だけが残る
+}
+// 浮き彫り・彫り：溝には釉薬がたまって少し濃く、光の当たる側のふちが白く光る
+function relief(g, draw, depth = 1) { g.save(); g.translate(1.6 * depth, 2 * depth); g.globalAlpha = .55; draw('rgba(160,120,130,.55)'); g.restore(); g.save(); g.translate(-1.2 * depth, -1.5 * depth); g.globalAlpha = .9; draw('rgba(255,255,255,.95)'); g.restore(); }
+function ceramic(g, cx, cy, r, base) { const rg = g.createRadialGradient(cx - r * .45, cy - r * .5, r * .05, cx, cy, r * 1.1); rg.addColorStop(0, wsh(base, .7)); rg.addColorStop(.55, base); rg.addColorStop(1, wsh(base, -.06)); return rg; }
+function glazeSpec(g, path, cx, cy, r) { // 釉薬のつや：ふちに沿ったやわらかい光と、小さな光の点
+  g.save(); path(g); g.clip(); g.filter = 'blur(9px)'; g.strokeStyle = 'rgba(255,255,255,.85)'; g.lineWidth = r * .07; g.lineCap = 'round'; g.beginPath(); g.arc(cx, cy, r * .86, 3.62, 4.18); g.stroke();
+  g.filter = 'blur(4px)'; g.strokeStyle = 'rgba(255,255,255,.8)'; g.lineWidth = r * .02; g.beginPath(); g.arc(cx, cy, r * .86, .6, .95); g.stroke(); g.restore(); }
+function ringShade(g, cx, cy, r0, r1, concave, amt) { if (!g.createConicGradient) return; const cg = g.createConicGradient(0, cx, cy);
+  for (let i = 0; i <= 24; i++) { const a = i / 24 * 6.2832, f = Math.cos(a - 3.93); const v = concave ? -f : f; cg.addColorStop(i / 24, v > 0 ? `rgba(255,255,255,${v * amt * 1.4})` : `rgba(150,95,110,${-v * amt})`); }
+  g.save(); g.filter = 'blur(6px)'; g.fillStyle = cg; g.beginPath(); g.arc(cx, cy, r1, 0, 6.2832); g.arc(cx, cy, r0, 0, 6.2832, true); g.fill('evenodd'); g.restore(); }
 function drawPlate(g, k, cx, cy, r) {
-  if (k === 'heart') { const col = '#fffafb'; plateShadow(g, () => heartPath(g, cx, cy + 10, r * 1.05)); g.fillStyle = ceramic(g, cx, cy, r, col); heartPath(g, cx, cy + 10, r * 1.05); g.fill(); g.save(); heartPath(g, cx, cy + 10, r * .84); g.fillStyle = 'rgba(255,235,242,.5)'; g.fill(); g.strokeStyle = 'rgba(240,120,160,.55)'; g.lineWidth = 4; g.stroke(); g.restore(); g.strokeStyle = 'rgba(240,120,160,.5)'; g.lineWidth = 3; heartPath(g, cx, cy + 10, r * 1.0); g.stroke(); g.strokeStyle = 'rgba(255,255,255,.9)'; g.lineWidth = 5; g.lineCap = 'round'; g.beginPath(); g.arc(cx - r * .45, cy - r * .35, r * .35, 3.6, 4.4); g.stroke(); return; }
-  const shape = k === 'flower' ? () => scallop(g, cx, cy, r, 12, 26) : k === 'lace' ? () => scallop(g, cx, cy, r, 48, 9) : () => { g.beginPath(); g.arc(cx, cy, r, 0, 6.2832); };
-  if (k === 'glass') { g.save(); g.shadowColor = 'rgba(120,60,80,.18)'; g.shadowBlur = 30; g.shadowOffsetX = 12; g.shadowOffsetY = 18; g.fillStyle = 'rgba(255,255,255,.32)'; shape(); g.fill(); g.restore(); g.fillStyle = 'rgba(255,255,255,.18)'; g.beginPath(); g.arc(cx, cy, r * .73, 0, 6.2832); g.fill();
-    for (let q = 0; q < 36; q++) { const a = q / 36 * 6.2832; g.strokeStyle = q % 2 ? 'rgba(255,255,255,.55)' : 'rgba(170,190,210,.25)'; g.lineWidth = 3; g.beginPath(); g.moveTo(cx + Math.cos(a) * r * .74, cy + Math.sin(a) * r * .74); g.lineTo(cx + Math.cos(a) * r * .99, cy + Math.sin(a) * r * .99); g.stroke(); }
-    g.strokeStyle = 'rgba(255,255,255,.9)'; g.lineWidth = 4; g.beginPath(); g.arc(cx, cy, r, 0, 6.2832); g.stroke(); g.beginPath(); g.arc(cx, cy, r * .73, 0, 6.2832); g.strokeStyle = 'rgba(255,255,255,.7)'; g.lineWidth = 2.5; g.stroke();
-    g.strokeStyle = 'rgba(255,255,255,.95)'; g.lineWidth = 8; g.lineCap = 'round'; g.beginPath(); g.arc(cx, cy, r * .9, 3.5, 4.2); g.stroke(); return; }
-  const base = k === 'flower' ? '#ffe3ec' : '#fbf8f4';
-  plateShadow(g, shape); g.fillStyle = ceramic(g, cx, cy, r, base); shape(); g.fill();
-  const iw = r * .7; // 見込み（くぼみ）
-  const wg = g.createRadialGradient(cx + iw * .15, cy + iw * .18, iw * .55, cx, cy, iw * 1.04); wg.addColorStop(0, 'rgba(0,0,0,0)'); wg.addColorStop(.9, 'rgba(140,90,100,.06)'); wg.addColorStop(1, 'rgba(140,90,100,.15)'); g.fillStyle = wg; g.beginPath(); g.arc(cx, cy, iw, 0, 6.2832); g.fill();
-  if (k === 'lace') { // ふちにレースの浮き彫り：小さな穴の輪と、花びらの連なり
-    g.save(); g.strokeStyle = 'rgba(190,160,165,.45)'; g.lineWidth = 2; for (let q = 0; q < 48; q++) { const a = q / 48 * 6.2832; g.beginPath(); g.ellipse(cx + Math.cos(a) * r * .87, cy + Math.sin(a) * r * .87, r * .055, r * .03, a, 0, 6.2832); g.stroke(); }
-    for (let q = 0; q < 96; q++) { const a = q / 96 * 6.2832; g.fillStyle = 'rgba(200,170,175,.45)'; g.beginPath(); g.arc(cx + Math.cos(a) * r * .95, cy + Math.sin(a) * r * .95, 3.2, 0, 6.2832); g.fill(); g.fillStyle = 'rgba(255,255,255,.9)'; g.beginPath(); g.arc(cx + Math.cos(a) * r * .95 - 1, cy + Math.sin(a) * r * .95 - 1, 1.6, 0, 6.2832); g.fill(); }
-    for (let q = 0; q < 24; q++) { const a = q / 24 * 6.2832 + .13; g.strokeStyle = 'rgba(190,160,165,.35)'; g.lineWidth = 1.6; g.beginPath(); g.arc(cx + Math.cos(a) * r * .78, cy + Math.sin(a) * r * .78, r * .035, 0, 6.2832); g.stroke(); }
-    g.restore(); }
-  if (k === 'fluted') { g.save(); for (let q = 0; q < 72; q++) { const a = q / 72 * 6.2832; const lg = g.createLinearGradient(cx + Math.cos(a) * iw, cy + Math.sin(a) * iw, cx + Math.cos(a) * r, cy + Math.sin(a) * r); g.strokeStyle = q % 2 ? 'rgba(255,255,255,.9)' : 'rgba(170,140,140,.22)'; g.lineWidth = 3; g.beginPath(); g.moveTo(cx + Math.cos(a) * (iw + 8), cy + Math.sin(a) * (iw + 8)); g.lineTo(cx + Math.cos(a) * (r - 6), cy + Math.sin(a) * (r - 6)); g.stroke(); } g.restore(); }
-  if (k === 'gold') { const gg = (r1) => { const lg = g.createLinearGradient(cx - r1, cy - r1, cx + r1, cy + r1); lg.addColorStop(0, '#f8e3a0'); lg.addColorStop(.4, '#c9a04a'); lg.addColorStop(.7, '#f4d98a'); lg.addColorStop(1, '#a7802f'); return lg; };
-    g.strokeStyle = gg(r); g.lineWidth = 9; g.beginPath(); g.arc(cx, cy, r - 6, 0, 6.2832); g.stroke(); g.lineWidth = 3; g.beginPath(); g.arc(cx, cy, iw + 6, 0, 6.2832); g.stroke();
-    for (let q = 0; q < 8; q++) { const a = q / 8 * 6.2832 + .2, fx = cx + Math.cos(a) * r * .85, fy = cy + Math.sin(a) * r * .85; for (let pp = 0; pp < 5; pp++) { const b = pp / 5 * 6.2832; g.fillStyle = q % 2 ? '#f4a9bd' : '#a9c6ee'; g.beginPath(); g.ellipse(fx + Math.cos(b) * 8, fy + Math.sin(b) * 8, 7, 4.5, b, 0, 6.2832); g.fill(); } g.fillStyle = '#e8c45a'; g.beginPath(); g.arc(fx, fy, 4, 0, 6.2832); g.fill(); g.strokeStyle = '#8fb38a'; g.lineWidth = 2.4; g.beginPath(); g.arc(fx, fy, 22, a + 1.9, a + 2.9); g.stroke(); } }
-  if (k === 'flower') { g.strokeStyle = 'rgba(230,140,170,.35)'; g.lineWidth = 2.5; scallop(g, cx, cy, r - 16, 12, 22); g.stroke(); }
-  g.strokeStyle = 'rgba(255,255,255,.95)'; g.lineWidth = 6; g.lineCap = 'round'; g.beginPath(); g.arc(cx, cy, r * .86, 3.55, 4.25); g.stroke(); // つや
+  if (k === 'glass') { const shape = d => { d.beginPath(); d.arc(cx, cy, r, 0, 6.2832); };
+    g.save(); g.shadowColor = 'rgba(130,60,85,.14)'; g.shadowBlur = 30; g.shadowOffsetX = 14; g.shadowOffsetY = 20; g.fillStyle = 'rgba(255,255,255,.22)'; shape(g); g.fill(); g.restore();
+    const cg = g.createRadialGradient(cx + r * .3, cy + r * .35, r * .1, cx, cy, r); cg.addColorStop(0, 'rgba(255,255,255,.05)'); cg.addColorStop(1, 'rgba(255,255,255,.28)'); g.fillStyle = cg; shape(g); g.fill();
+    for (let q = 0; q < 48; q++) { const a = q / 48 * 6.2832, lit = .5 + .5 * Math.cos(a + 2.36); g.strokeStyle = `rgba(255,255,255,${.12 + lit * .55})`; g.lineWidth = 3.5; g.beginPath(); g.moveTo(cx + Math.cos(a) * r * .75, cy + Math.sin(a) * r * .75); g.lineTo(cx + Math.cos(a) * r * .97, cy + Math.sin(a) * r * .97); g.stroke(); g.strokeStyle = `rgba(120,140,170,${.05 + (1 - lit) * .12})`; g.lineWidth = 2; g.beginPath(); g.moveTo(cx + Math.cos(a + .03) * r * .75, cy + Math.sin(a + .03) * r * .75); g.lineTo(cx + Math.cos(a + .03) * r * .97, cy + Math.sin(a + .03) * r * .97); g.stroke(); }
+    g.strokeStyle = 'rgba(255,255,255,.95)'; g.lineWidth = 3; shape(g); g.stroke(); g.strokeStyle = 'rgba(150,170,200,.25)'; g.lineWidth = 2; g.beginPath(); g.arc(cx + 2, cy + 3, r - 3, 0, 6.2832); g.stroke();
+    g.strokeStyle = 'rgba(255,255,255,.8)'; g.lineWidth = 2.5; g.beginPath(); g.arc(cx, cy, r * .74, 0, 6.2832); g.stroke();
+    g.save(); g.filter = 'blur(4px)'; g.strokeStyle = 'rgba(255,255,255,.9)'; g.lineWidth = 12; g.lineCap = 'round'; g.beginPath(); g.arc(cx, cy, r * .87, 3.45, 4.15); g.stroke(); g.restore();
+    g.fillStyle = 'rgba(255,255,255,.95)'; g.beginPath(); g.arc(cx + r * .62, cy + r * .62, 5, 0, 6.2832); g.fill(); return; }
+  const shape = k === 'heart' ? d => heartPath(d, cx, cy + 14, r * 1.15) : k === 'flower' ? d => scallop(d, cx, cy, r, 12, 26) : k === 'lace' ? d => scallop(d, cx, cy, r, 48, 9) : k === 'fluted' ? d => scallop(d, cx, cy, r, 32, 7) : d => { d.beginPath(); d.arc(cx, cy, r, 0, 6.2832); };
+  const base = k === 'flower' ? '#ffe6ee' : k === 'heart' ? '#fffafb' : '#fcf9f5';
+  plateShadow(g, shape); g.fillStyle = ceramic(g, cx, cy, r, base); shape(g); g.fill();
+  // ふちの丸み：右下のふちは影、左上のふちは光
+  innerShade(g, shape, 'rgba(150,95,110,.32)', -7, -9, 16); innerShade(g, shape, 'rgba(255,255,255,.95)', 5, 6, 8);
+  // 見込み（くぼみ）：左上の壁が床に影を落とし、右下の壁は光る
+  const iw = r * .7, well = k === 'heart' ? d => heartPath(d, cx, cy + 14, r * .88) : d => { d.beginPath(); d.arc(cx, cy, iw, 0, 6.2832); };
+  innerShade(g, well, 'rgba(150,95,110,.2)', 5, 7, 12);
+  if (k !== 'heart') { ringShade(g, cx, cy, iw - 4, iw + 40, true, .22); ringShade(g, cx, cy, r - 22, r - 2, false, .3); }
+  if (k === 'heart') { g.save(); g.filter = 'blur(2px)'; g.strokeStyle = 'rgba(255,255,255,.7)'; g.lineWidth = 4; g.translate(2, 2.5); well(g); g.stroke(); g.restore(); }
+  if (k === 'lace') relief(g, col => { g.strokeStyle = col; g.fillStyle = col; g.lineWidth = 1.8; // レース：外向きの小さな波のふち飾り、波ごとの点、内側の点の輪
+    const n = 40, rr = r * .885; for (let q = 0; q < n; q++) { const a = (q + .5) / n * 6.2832, x = cx + Math.cos(a) * rr, y = cy + Math.sin(a) * rr, w = 6.2832 * rr / n / 2; g.beginPath(); g.arc(x, y, w * .95, a - Math.PI / 2, a + Math.PI / 2); g.stroke(); g.beginPath(); g.arc(cx + Math.cos(a) * (rr + w * .35), cy + Math.sin(a) * (rr + w * .35), 2.3, 0, 6.2832); g.fill(); }
+    g.beginPath(); g.arc(cx, cy, rr, 0, 6.2832); g.stroke();
+    for (let q = 0; q < 80; q++) { const a = q / 80 * 6.2832; g.beginPath(); g.arc(cx + Math.cos(a) * r * .8, cy + Math.sin(a) * r * .8, 1.9, 0, 6.2832); g.fill(); } }, .9);
+  if (k === 'fluted') { g.save(); g.beginPath(); g.arc(cx, cy, r - 4, 0, 6.2832); g.arc(cx, cy, iw + 26, 0, 6.2832, true); g.clip('evenodd'); g.filter = 'blur(1.5px)'; const n = 32, sub = 10; // 磁器のフルート：数の少ない丸いうねり。光の当たる面だけにつやの筋
+    for (let q = 0; q < n * sub; q++) { const a0 = q / (n * sub) * 6.2832, a1 = (q + 1.2) / (n * sub) * 6.2832, ph = (q % sub) / sub * 6.2832, slope = Math.sin(ph), f = Math.cos(a0 - 3.93), v = slope * (.55 + .45 * f);
+      g.fillStyle = v > 0 ? `rgba(255,255,255,${v * .55})` : `rgba(150,105,118,${-v * .16})`; g.beginPath(); g.moveTo(cx, cy); g.arc(cx, cy, r, a0, a1); g.closePath(); g.fill(); }
+    g.filter = 'blur(2px)'; g.strokeStyle = 'rgba(255,255,255,.95)'; g.lineWidth = 3; g.lineCap = 'round'; for (let q = 0; q < n; q++) { const a = (q + .3) / n * 6.2832, f = Math.cos(a - 3.93); if (f < .55) continue; g.beginPath(); g.moveTo(cx + Math.cos(a) * (iw + 50), cy + Math.sin(a) * (iw + 50)); g.lineTo(cx + Math.cos(a) * (r - 30), cy + Math.sin(a) * (r - 30)); g.stroke(); } g.restore(); }
+  if (k === 'flower') relief(g, col => { g.strokeStyle = col; g.lineWidth = 1.8; scallop(g, cx, cy, r - 20, 12, 20); g.stroke(); }, .8);
+  
+  if (k === 'gold') { const gold = r1 => { const cg2 = g.createConicGradient ? g.createConicGradient(-.6, cx, cy) : null; if (!cg2) return '#d4ae5a'; [[0, '#fff3c4'], [.12, '#c9a04a'], [.25, '#f6dc8e'], [.4, '#9c742a'], [.55, '#e9c870'], [.7, '#b38a35'], [.85, '#fbe8a8'], [1, '#fff3c4']].forEach(([p, c]) => cg2.addColorStop(p, c)); return cg2; };
+    g.save(); g.strokeStyle = gold(r); g.lineWidth = 10; g.beginPath(); g.arc(cx, cy, r - 7, 0, 6.2832); g.stroke(); g.lineWidth = 3.5; g.beginPath(); g.arc(cx, cy, iw + 7, 0, 6.2832); g.stroke(); g.restore();
+    for (let q = 0; q < 12; q++) { const a = q / 12 * 6.2832, fx = cx + Math.cos(a) * r * .855, fy = cy + Math.sin(a) * r * .855; g.save(); g.translate(fx, fy); g.rotate(a + Math.PI / 2); // 同じ小花のガーランドを等間隔に
+      g.strokeStyle = 'rgba(140,175,130,.85)'; g.lineWidth = 2; g.beginPath(); g.moveTo(-26, 0); g.quadraticCurveTo(0, -6, 26, 0); g.stroke(); g.fillStyle = 'rgba(150,185,135,.9)'; for (const sx of [-16, 16]) { g.beginPath(); g.ellipse(sx, -2, 6, 2.6, sx > 0 ? -.4 : .4, 0, 6.2832); g.fill(); }
+      const rg2 = g.createRadialGradient(-1, -2, 1, 0, 0, 8); rg2.addColorStop(0, '#fbd3de'); rg2.addColorStop(1, '#e98fa8'); g.fillStyle = rg2; g.beginPath(); g.arc(0, -1, 7, 0, 6.2832); g.fill(); g.strokeStyle = 'rgba(190,90,120,.55)'; g.lineWidth = 1; g.beginPath(); g.arc(0, -1, 3.5, .5, 5); g.stroke(); g.restore(); } }
+  // 釉薬の細かいムラ
+  g.save(); shape(g); g.clip(); for (let q = 0; q < 900; q++) { g.fillStyle = hash(q, 41) > .5 ? 'rgba(255,255,255,.18)' : 'rgba(150,110,120,.05)'; const z = 2 + hash(q, 44) * 5; g.fillRect(cx - r + hash(q, 42) * 2 * r, cy - r + hash(q, 43) * 2 * r, z, z); } g.restore();
+  g.save(); g.strokeStyle = 'rgba(150,105,118,.35)'; g.lineWidth = 1.5; shape(g); g.stroke(); g.restore(); // ふちの厚み
+  glazeSpec(g, shape, cx, cy, r);
+  g.save(); shape(g); g.clip(); g.filter = 'blur(1.5px)'; g.strokeStyle = 'rgba(255,255,255,.95)'; g.lineWidth = 5; g.lineCap = 'round'; for (const [a0, a1, rr] of [[3.72, 3.86, .9], [3.92, 4.02, .9], [3.78, 3.9, .79]]) { g.beginPath(); g.arc(cx, cy, r * rr, a0, a1); g.stroke(); } g.restore(); // 窓の映り込み（くっきり）
 }
 function paperPattern(g, k, col, w) {
   const ink = col === '#ffffff' ? '#ff9cbf' : 'rgba(255,255,255,.92)';

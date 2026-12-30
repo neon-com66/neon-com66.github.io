@@ -115,7 +115,7 @@ input,textarea{-webkit-user-select:text;user-select:text}
     <p class="lab">きょく（タップで少し聴ける）</p>
     <div class="songs" id="ssel"></div>
     <button class="tune" id="syncBtn">⚙ タイミング調整</button>
-    <div id="ver" style="margin-top:10px;font:700 10px 'M PLUS Rounded 1c',sans-serif;color:rgba(255,255,255,.35)">ver 1230-n</div>
+    <div id="ver" style="margin-top:10px;font:700 10px 'M PLUS Rounded 1c',sans-serif;color:rgba(255,255,255,.35)">ver 1230-o</div>
     <button class="tune devb" id="tuneBtn">曲の区切りを合わせる（制作用）</button>
     <button class="tune devb" id="sabiBtn">サビの入りを合わせる（制作用）</button>
     <button class="tune devb" id="cntBtn">カウントを合わせる（制作用）</button>
@@ -1184,6 +1184,8 @@ function doGesture(g){
  setTimeout(()=>resolve(f,g),330);
 }
 function nearby(f,n=2){return fans.filter(o=>o!==f&&o.r===f.r&&Math.abs(o.x-f.x)<90*f.s*n&&!o.react).slice(0,3);}
+// the penlight decides whose fan someone is: in the chorus people switch to your color
+function penCi(f){return f.pl!=null?f.pl:f.oshi;}
 function resolve(f,g){
  if(!G||G.over)return;
  const at=AC?AC.currentTime:0;
@@ -1200,7 +1202,7 @@ function resolve(f,g){
   }
  }else{
   if(f.numa){say(f,pick(['もう沼です','これ以上は無理…','（すでに死んでる）','致死量こえてる','もう落ちてます','おかわりは毒…']));stampOn(f,'もう沼落ち済み',false);}
-  else if(f.oshi===me.ci){G.surp++;success(f,true);}
+  else if(penCi(f)===me.ci){G.surp++;success(f,true);}
   else{G.combo=0;const r=Math.random();
    stampOn(f,'他メン推しでした',false,'メンバーカラーの人を狙おう');
    if(r<.35){f.react='shake';f.rt=0;say(f,pick([`ごめん、${otherName(f.oshi)}推しなの…`,'推しが見てるので…','浮気はしません！','心はもう決まってるので','ときめいてない、ときめいてない',`${otherName(f.oshi)}一筋なので！`]),2);G.sfx.push({txt:'ブンブン',f,t:0,dx:40,dy:-120,rot:.2,size:22,col:'#fff'});}
@@ -1554,7 +1556,7 @@ function update(dt){
   if(G.mode==='practice'){practiceTick(dt);}
   else{const SS=SECS.filter(x=>x.k==='S'),preS=SS.some((x,k)=>x.t>t&&x.t-t<(window._CNT&&_CNT[k]?Math.max(BEAT*4.5,x.t-_CNT[k][0]*2+_CNT[k][1]+BEAT*.5):BEAT*((4+(SONGS[SONGI].cgap??1))*(SONGS[SONGI].cnt||1)+.5+(SONGS[SONGI].cpre||0)+((SONGS[SONGI].cearly||[])[k]||0))));if(preS&&!G.preS)enterRhythm();G.preS=preS;
   G.nextSpawn-=dt;if(G.nextSpawn<=0&&t<SONG-4&&!G.bonus&&!preS){spawnUchi();G.nextSpawn=G.sec.spawn*rnd(.7,1.3);}
-  G.chant=(G.chant||0)-dt;if(G.chant<=0&&t>0&&t<SONG){G.chant=rnd(.5,1.2)/(G.sec.jump+.4);const cand=fans.filter(f=>f.r<=3&&!f.say&&!f.react&&f.gx!=null);if(cand.length){const f=pick(cand);say(f,f.oshi===me.ci?pick([`${me.name}ー！`,`${me.name}${me.g==='f'?'ちゃーん':'くーん'}！`,me.g==='f'?'かわいいー！':'かっこいいー！','こっち見てー！','好きー！','最高ー！','こっち向いてー！','手ふってー！','大好きー！','天才ー！','顔がいいー！',me.g==='f'?'今日もかわいいー！':'今日もかっこいいー！','世界一ー！','ありがとー！']):pick([`${otherName(f.oshi)}ー！`,'フゥー！','最高ー！','ハイ！ハイ！','キャー！','いぇーい！','オイ！オイ！',`${otherName(f.oshi)}こっちー！`]),1.1,f.oshi===me.ci?'chant':null);}}}
+  G.chant=(G.chant||0)-dt;if(G.chant<=0&&t>0&&t<SONG){G.chant=rnd(.5,1.2)/(G.sec.jump+.4);const cand=fans.filter(f=>f.r<=3&&!f.say&&!f.react&&f.gx!=null);if(cand.length){const f=pick(cand);say(f,penCi(f)===me.ci?pick([`${me.name}ー！`,`${me.name}${me.g==='f'?'ちゃーん':'くーん'}！`,me.g==='f'?'かわいいー！':'かっこいいー！','こっち見てー！','好きー！','最高ー！','こっち向いてー！','手ふってー！','大好きー！','天才ー！','顔がいいー！',me.g==='f'?'今日もかわいいー！':'今日もかっこいいー！','世界一ー！','ありがとー！']):pick([`${otherName(f.oshi)}ー！`,'フゥー！','最高ー！','ハイ！ハイ！','キャー！','いぇーい！','オイ！オイ！',`${otherName(f.oshi)}こっちー！`]),1.1,penCi(f)===me.ci?'chant':null);}}}
   if(G.rhHelp>0){G.rhHelp-=dt;if((G.bhit||0)>=4&&G.rhHelp>.5)G.rhHelp=.5;}
   if(G.bonus&&Math.random()<dt*(G.sec.n==='ラスサビ'?14:6))G.confetti.push({x:rnd(W),y:-20,vx:rnd(-20,20),vy:rnd(80,160),r:rnd(6.28),vr:rnd(-3,3),heart:Math.random()<.6,c:Math.random()<.4?'#ffe3f1':COLORS[me.ci].c});
   if(G.mode!=='practice'&&t>=SONG+2.5)return endGame();
@@ -1636,7 +1638,7 @@ function render(){
  }
  // penlight glows
  ctx.save();ctx.globalCompositeOperation='lighter';
- for(const f of fans){if(f.gx==null)continue;const r=(f.numa?34:26)*f.s,gi=glow(COLORS[f.oshi].c);ctx.drawImage(gi,f.gx-r,f.gy-r,r*2,r*2);if(f.gx2!=null)ctx.drawImage(gi,f.gx2-r,f.gy2-r,r*2,r*2);}
+ for(const f of fans){if(f.gx==null)continue;const r=(f.numa?34:26)*f.s,gi=glow(COLORS[penCi(f)].c);ctx.drawImage(gi,f.gx-r,f.gy-r,r*2,r*2);if(f.gx2!=null)ctx.drawImage(gi,f.gx2-r,f.gy2-r,r*2,r*2);}
  ctx.restore();
  // lock highlight
  if(G.lock){const f=G.lock;ctx.save();ctx.strokeStyle=COLORS[me.ci].c;ctx.lineWidth=3/G.z;ctx.shadowColor=COLORS[me.ci].c;ctx.shadowBlur=14;

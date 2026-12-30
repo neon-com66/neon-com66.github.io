@@ -52,31 +52,6 @@ window.GAMES = [
   ]
  },
  {
-  "path": "parfait/",
-  "img": "parfait/ogp.png",
-  "ja": [
-   "カサネパフェ",
-   "層を重ね、盛りつけ、飾る。仕上がった一杯に、喫茶店の店主が名前と値段をつけてくれます。"
-  ],
-  "en": [
-   "Kasane Parfait",
-   "Layer it, pile it high, decorate it. The café owner names and prices every glass you make."
-  ],
-  "date": "2026-12-20",
-  "ko": [
-   "카사네 파르페",
-   "층을 쌓고, 담고, 꾸미기. 완성된 한 잔에 카페 주인이 이름과 가격을 붙여 줍니다."
-  ],
-  "zh": [
-   "层层芭菲",
-   "叠层、装盘、装饰。做好的芭菲，咖啡店老板会为它取名并定价。"
-  ],
-  "tw": [
-   "層層芭菲",
-   "疊層、裝盤、裝飾。做好的芭菲，咖啡廳老闆會為它取名並定價。"
-  ]
- },
- {
   "path": "tawaman/",
   "img": "tawaman/ogp.png",
   "ja": [

@@ -94,6 +94,46 @@ textarea.wi{height:64px;resize:none}
 #tag .edhint{font:500 10.5px 'Zen Maru Gothic',sans-serif;color:#a08a74;margin-top:6px}
 #tag .say{font:500 13px/1.8 "Shippori Mincho",serif;color:#4a3628;margin-top:6px;text-align:left}
 #tag .stars{color:#c08a3a;letter-spacing:.2em;font-size:14px}
+/* ===== パステル（ころんとかわいく） ===== */
+html,body{background:#ffe6ee;color:#6b3f52}
+#ttl{font:700 19px "Zen Maru Gothic",sans-serif;letter-spacing:.18em;color:#f0789c;text-shadow:0 2px 0 #fff,0 -1px 0 #fff,2px 0 0 #fff,-2px 0 0 #fff,0 4px 6px #f0789c44}
+#hint{color:#7a4a5e;text-shadow:0 0 6px #fff,0 0 3px #fff}
+#steps span{color:#c98aa0;background:#fff;border:0;box-shadow:0 2px 0 #f6c9d6}
+#steps span.on{color:#fff;background:linear-gradient(#ffa3bf,#f37ea2);box-shadow:0 2px 0 #d9638a}
+#steps span.done{color:#e07a9a;background:#fff4f8}
+select{color:#b4577a;background:#fff;border:0;box-shadow:0 2px 0 #f6c9d6}
+#panel{background:linear-gradient(#ffe6ee00,#ffe9f0f0 24%)}
+.b{color:#a44f72;background:linear-gradient(#fff,#fff1f6);border:0;border-radius:999px;box-shadow:inset 0 -3px 0 #ffd3e1,0 3px 0 #f2b3c8,0 6px 10px #e98aa833}
+.b:active{transform:translateY(2px);box-shadow:inset 0 -2px 0 #ffd3e1,0 1px 0 #f2b3c8}
+.b.go{color:#fff;background:linear-gradient(#ffa9c3,#f47fa3);box-shadow:inset 0 2px 0 #ffd0de,inset 0 -3px 0 #e0648c,0 3px 0 #c9557b,0 6px 10px #e0648c44;text-shadow:0 1px 0 #d55a83}
+.tool{background:linear-gradient(#fff,#fff3f7);border:0;border-radius:20px;color:#a44f72;box-shadow:inset 0 -3px 0 #ffd6e3,0 3px 0 #f2b8cb,0 6px 10px #e98aa82e}
+.tool.on{color:#fff;background:linear-gradient(#b9a2ff,#9a7ff2);box-shadow:inset 0 2px 0 #d9ccff,inset 0 -3px 0 #7e63d9,0 3px 0 #6a51c4,0 6px 10px #7e63d944;text-shadow:0 1px 0 #6a51c4}
+.sw{border:3px solid #fff;box-shadow:inset 0 -4px 5px #0002,inset 0 3px 4px #fffa,0 3px 0 #f2b8cb}
+.sw.on{outline:3px solid #f47fa3;outline-offset:2px}
+.topb{background:linear-gradient(#fff,#fff3f7);border:0;border-radius:18px;color:#a44f72;box-shadow:inset 0 -3px 0 #ffd6e3,0 3px 0 #f2b8cb}
+.topb.on{box-shadow:inset 0 0 0 3px #9a7ff2,0 3px 0 #f2b8cb;background:#fff}
+#toast{background:linear-gradient(#ffa9c3,#f47fa3);color:#fff;box-shadow:0 3px 0 #c9557b}
+/* ===== ボタンまわり（キャンディみたいな道具） ===== */
+#panel{background:#fff7fa;padding-top:14px;gap:9px}
+#panel::before{content:"";position:absolute;left:0;right:0;top:-11px;height:12px;background:radial-gradient(circle at 10px 12px,#fff7fa 9.5px,transparent 10px) 0 0/20px 12px repeat-x}
+#panel::after{content:"";position:absolute;left:10px;right:10px;top:4px;height:0;border-top:2px dotted #f6c4d4;pointer-events:none}
+.tool{min-width:62px;padding:8px 6px 6px;gap:3px;border-radius:22px;color:var(--tc);background:#fff;box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--tc) 22%,#fff),0 3px 0 color-mix(in srgb,var(--tc) 30%,#fff)}
+.tool i{display:flex;width:34px;height:34px;align-items:center;justify-content:center;border-radius:50%;background:color-mix(in srgb,var(--tc) 14%,#fff)}
+.tool span{font:700 10.5px "Zen Maru Gothic",sans-serif;color:color-mix(in srgb,var(--tc) 70%,#5a2f40);letter-spacing:.02em}
+.tool.on{background:var(--tc);color:#fff;transform:translateY(-3px);box-shadow:inset 0 2px 0 #fff6,inset 0 -3px 0 #0002,0 5px 0 color-mix(in srgb,var(--tc) 70%,#000),0 8px 14px color-mix(in srgb,var(--tc) 40%,transparent);text-shadow:none}
+.tool.on i{background:#fff3}
+#panel .row.scroll{padding-top:6px;padding-bottom:6px}
+.tool.on span{color:#fff}
+.row.acts{gap:4px;align-items:flex-start;flex-wrap:nowrap}
+.ib{display:flex;flex-direction:column;align-items:center;gap:2px;width:56px;flex:0 0 auto;background:none;border:0;padding:0;cursor:pointer;color:#c2668a}
+.ib i{display:flex;width:42px;height:42px;align-items:center;justify-content:center;border-radius:50%;background:#fff;box-shadow:inset 0 -3px 0 #ffd9e5,0 3px 0 #f2b8cb}
+.ib span{font:700 9.5px/1.2 "Zen Maru Gothic",sans-serif;color:#b0607f;text-align:center;white-space:nowrap}
+.ib.on i{background:linear-gradient(#b9a2ff,#9a7ff2);color:#fff;box-shadow:inset 0 2px 0 #fff6,0 3px 0 #6a51c4}
+.ib:active i{transform:translateY(2px);box-shadow:0 1px 0 #f2b8cb}
+.ib[disabled]{opacity:.4}
+.donep{display:flex;align-items:center;gap:4px;margin-left:2px;white-space:nowrap;flex:0 0 auto;align-self:center;height:46px;padding:0 16px 0 12px;border:0;border-radius:999px;cursor:pointer;color:#fff;font:700 14px "Zen Maru Gothic",sans-serif;letter-spacing:.06em;background:linear-gradient(#ffa9c3,#f47fa3);box-shadow:inset 0 2px 0 #ffd0de,inset 0 -3px 0 #e0648c,0 4px 0 #c9557b,0 8px 14px #e0648c44;text-shadow:0 1px 0 #d55a83}
+.donep:active{transform:translateY(3px);box-shadow:inset 0 -2px 0 #e0648c,0 1px 0 #c9557b}
+.sw{width:32px;height:32px}
 </style>
 </head>
 <body>
@@ -542,19 +582,19 @@ function render(time) {
   if (dirtyStatic) uploadStatic(); if (dirty) uploadDyn();
   const w = glc.width, hh = glc.height; ensureFbo(w, hh); camUpdate();
   gl.bindFramebuffer(gl.FRAMEBUFFER, fbo); gl.viewport(0, 0, w, hh);
-  gl.clearColor(.6, .55, .5, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL);
+  gl.clearColor(.98, .8, .86, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL);
   // メッシュ類
   gl.useProgram(P_M.p); const u = P_M.u; gl.uniformMatrix4fv(u.uPV, false, CAM.PV); gl.uniform3fv(u.uEye, CAM.eye); gl.uniform1f(u.uFar, CAM.far);
   gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tC); gl.uniform1i(u.tC, 0);
   gl.enableVertexAttribArray(0); gl.enableVertexAttribArray(1);
   gl.uniform3fv(u.uLC, SCENE.lc); gl.uniform1f(u.uShadow, SCENE.shadow);
-  if (SCENE.oven) drawMesh(meshes.table, mT(0, 0, -.02), [.16, .12, .1], .5, 0); else drawMesh(meshes.table, mT(0, 0, 0), [.86, .81, .74], .85, 2);
-  if (SCENE.plate) drawMesh(meshes.plate, mT(0, 0, 0), [.95, .94, .92], .13, 1);
+  if (SCENE.oven) drawMesh(meshes.table, mT(0, 0, -.02), [.16, .12, .1], .5, 0); else drawMesh(meshes.table, mT(0, 0, 0), [1, .68, .79], .85, 2);
+  if (SCENE.plate) drawMesh(meshes.plate, mT(0, 0, 0), [.7, .95, .87], .13, 1);
   if (SCENE.tray) drawMesh(meshes.tray, mT(0, 0, 0, 1, 0, Math.PI / 4), [.36, .33, .31], .35, 0);
   if (SCENE.paper) drawMesh(meshes.paper, mT(0, 0, 0), [.97, .95, .9], .6, 0);
   if (SCENE.bowl) drawMesh(meshes.bowl, mT(0, 0, 0), [.93, .91, .88], .12, 0);
   if (SCENE.sticks) { drawMesh(meshes.stick, mAxis([-1.32, -1.6, CK / 2 - .05 + .055], [0, 1, 0], 1), [.78, .62, .44], .6, 0); drawMesh(meshes.stick, mAxis([1.32, -1.6, CK / 2 - .05 + .055], [0, 1, 0], 1), [.78, .62, .44], .6, 0); }
-  if (!SCENE.oven) { drawMesh(meshes.cup, mT(1.9, 3.3, 0), [.93, .9, .86], .2, 0); drawMesh(meshes.cookie2, mT(-1.75, 3.0, 0, .9), [.85, .62, .36], .7, 0); drawMesh(meshes.cookie2, mT(-2.6, 4.4, 0, .95), [.84, .6, .34], .7, 0); }
+  if (!SCENE.oven) { drawMesh(meshes.cup, mT(1.9, 3.3, 0), [.86, .8, .99], .2, 0); drawMesh(meshes.cookie2, mT(-1.75, 3.0, 0, .9), [.85, .62, .36], .7, 0); drawMesh(meshes.cookie2, mT(-2.6, 4.4, 0, .95), [.84, .6, .34], .7, 0); }
   if (SCENE.pin) drawMesh(meshes.pin, mAxis(SCENE.pin.p, SCENE.pin.dir, 1), [.86, .7, .5], .55, 0);
   if (SCENE.cutter) drawMesh(SCENE.cutter.mesh, mT(SCENE.cutter.x, SCENE.cutter.y, SCENE.cutter.z), [.8, .8, .82], .2, 0, [1, 1, 1], 0);
   if (tool) {
@@ -665,6 +705,17 @@ const COLORS = [
 const TOOLS = [
   ['line', '細い線', '✎'], ['bold', '太い線', '〰'], ['fill', 'ぬりつぶし', '◼'], ['flood', 'しぼって流す', '◐'], ['dot', '点', '•'], ['pick', 'つまようじ', '⟋'], ['shape', '図形', '△'], ['erase', 'けしごむ', '◻'], ['topping', 'トッピング', '✦'],
 ];
+const ICON = { // 道具の絵（線で描くやわらかいアイコン）
+  line: '<path d="M3 15c3-6 5 6 9 0s6 6 9 0" stroke-width="1.8"/>', bold: '<path d="M3 14c3-6 5 6 9 0s6 6 9 0" stroke-width="4"/>',
+  fill: '<rect x="4" y="4" width="16" height="16" rx="5"/><rect x="8" y="8" width="8" height="8" rx="2.5" fill="currentColor" stroke="none"/>', flood: '<path d="M12 3c4 5 6 8 6 11a6 6 0 0 1-12 0c0-3 2-6 6-11z" fill="currentColor" fill-opacity=".35"/>',
+  dot: '<circle cx="6" cy="12" r="2.2" fill="currentColor"/><circle cx="12" cy="12" r="2.2" fill="currentColor"/><circle cx="18" cy="12" r="2.2" fill="currentColor"/>', pick: '<path d="M5 19L18 6"/><path d="M18 6l2-2"/><circle cx="5" cy="19" r="1.4" fill="currentColor"/>',
+  shape: '<path d="M12 20s-7-4.4-7-9.5A3.8 3.8 0 0 1 12 8a3.8 3.8 0 0 1 7 2.5C19 15.6 12 20 12 20z"/>', erase: '<path d="M8 19h11"/><path d="M4.5 14.5l8-8a2 2 0 0 1 2.8 0l2.2 2.2a2 2 0 0 1 0 2.8L11 18H7.5z"/><path d="M8.5 10.5l5 5"/>',
+  topping: '<path d="M5 8l3-1M14 5l1 3M17 13l3 1M8 16l-1 3M12 11l2 1"/>',
+  undo: '<path d="M9 7L5 11l4 4"/><path d="M5 11h9a5 5 0 0 1 0 10h-2"/>', zin: '<circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5M8.5 11h5M11 8.5v5"/>', zout: '<circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5M8.5 11h5"/>',
+  ruler: '<rect x="3" y="9" width="18" height="6" rx="2"/><path d="M7 9v3M11 9v3M15 9v3"/>', hand: '<path d="M8 13V6.5a1.5 1.5 0 0 1 3 0V12M11 11V5a1.5 1.5 0 0 1 3 0v6M14 11V6.5a1.5 1.5 0 0 1 3 0V14a6 6 0 0 1-6 6h-.5A5.5 5.5 0 0 1 6 17.4L4.5 14a1.5 1.5 0 0 1 2.6-1.4L8 14"/>',
+  done: '<path d="M5 12.5l4.5 4.5L19 7.5"/>' };
+const svgI = (k, sz = 24) => `<svg viewBox="0 0 24 24" width="${sz}" height="${sz}" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${ICON[k] || ''}</svg>`;
+const TOOLC = { line: '#f47fa3', bold: '#f0809b', fill: '#9a7ff2', flood: '#5ab8e0', dot: '#f2a33a', pick: '#c9925a', shape: '#ee6f8e', erase: '#8a9bb0', topping: '#3fb58f' };
 const TOPS = [['spr', 'スプリンクル'], ['non', 'ノンパレル'], ['heart', 'ハート'], ['star', '星'], ['flower', 'お花'], ['pearl', 'パール'], ['arazan', 'アラザン'], ['gold', '金アラザン'], ['choco', 'チョコ']];
 const custom = [];   // 自分で作った色
 const curColor = () => curCol < COLORS.length ? COLORS[curCol][1] : custom[curCol - COLORS.length];
@@ -845,7 +896,7 @@ function buildPanel() {
   const btn = (r, label, fn, cls = '') => { const b = document.createElement('button'); b.className = 'b ' + cls; b.textContent = label; b.onclick = e => { e.stopPropagation(); audioInit(); fn(); }; r.append(b); return b; };
   if (stage === 'ice') {
     const r1 = row('scroll');
-    TOOLS.forEach(([k, n, ic]) => { const b = document.createElement('button'); b.className = 'tool' + (k === curTool ? ' on' : ''); b.innerHTML = `<i>${ic}</i>${T(n)}`; b.onclick = () => { curTool = k; snd.tap(); buildPanel(); }; r1.append(b); });
+    TOOLS.forEach(([k, n, ic]) => { const b = document.createElement('button'); b.className = 'tool' + (k === curTool ? ' on' : ''); b.style.setProperty('--tc', TOOLC[k] || '#f47fa3'); b.innerHTML = `<i>${svgI(k)}</i><span>${T(n)}</span>`; b.onclick = () => { curTool = k; snd.tap(); buildPanel(); }; r1.append(b); });
     if (curTool === 'topping') { const rt = row('scroll'); TOPS.forEach(([k, n], i) => { const b = document.createElement('button'); b.className = 'topb' + (i === curTop ? ' on' : ''); const im = new Image(); im.src = topIcon(k); b.append(im, document.createTextNode(T(n))); b.onclick = () => { curTop = i; snd.tap(); buildPanel(); }; rt.append(b); }); }
     if (curTool === 'shape') { const rs = row('scroll'); FIGS.forEach(([k, n]) => { const b = document.createElement('button'); b.className = 'b sm' + (k === curFig ? ' go' : ''); b.textContent = T(n); b.onclick = () => { curFig = k; snd.tap(); buildPanel(); }; rs.append(b); }); const b = document.createElement('button'); b.className = 'b sm'; b.textContent = figBold ? T('太い線') : T('細い線'); b.onclick = () => { figBold = !figBold; snd.tap(); buildPanel(); }; rs.append(b); }
     if (curTool === 'erase') { const re = row('scroll'); for (const [v, n] of [[true, '上に描いたものだけ'], [false, 'ぜんぶ']]) { const b = document.createElement('button'); b.className = 'b sm' + (eraseTop === v ? ' go' : ''); b.textContent = T(n); b.onclick = () => { eraseTop = v; snd.tap(); buildPanel(); }; re.append(b); } }
@@ -856,7 +907,9 @@ function buildPanel() {
       const add = document.createElement('label'); add.className = 'sw plus'; add.textContent = '＋'; const inp = document.createElement('input'); inp.type = 'color'; inp.value = '#f2b8c6';
       inp.onchange = () => { const v = inp.value, c = [1, 3, 5].map(i => parseInt(v.substr(i, 2), 16) / 255); custom.push(c); if (custom.length > 8) custom.shift(); curCol = COLORS.length + custom.length - 1; snd.tap(); buildPanel(); };
       add.append(inp); r2.append(add); }
-    const r3 = row(); btn(r3, T('ひとつ戻す'), () => doUndo()).disabled = !undo.length; btn(r3, CAM.zoomT < .9 ? T('引きで見る') : T('アップで描く'), toggleZoom); btn(r3, T('直線'), () => { straight = !straight; snd.tap(); buildPanel(); }, straight ? 'go' : ''); btn(r3, T('手ブレ補正') + '：' + T(STEADY[steady][0]), () => { steady = (steady + 1) % STEADY.length; snd.tap(); buildPanel(); }, steady ? 'go' : ''); btn(r3, T('できあがり'), finishIcing, 'go');
+    const r3 = row('acts'); const ib = (ic, label, fn, on, dis) => { const b = document.createElement('button'); b.className = 'ib' + (on ? ' on' : ''); b.innerHTML = `<i>${svgI(ic, 22)}</i><span>${label}</span>`; b.onclick = e => { e.stopPropagation(); audioInit(); fn(); }; if (dis) b.disabled = true; r3.append(b); return b; };
+    ib('undo', T('ひとつ戻す'), () => doUndo(), false, !undo.length); ib(CAM.zoomT < .9 ? 'zout' : 'zin', CAM.zoomT < .9 ? T('引きで見る') : T('アップで描く'), toggleZoom); ib('ruler', T('直線'), () => { straight = !straight; snd.tap(); buildPanel(); }, straight); ib('hand', T('手ブレ補正') + (steady ? '・' + T(STEADY[steady][0]) : ''), () => { steady = (steady + 1) % STEADY.length; snd.tap(); buildPanel(); }, steady);
+    { const b = document.createElement('button'); b.className = 'donep'; b.innerHTML = `${svgI('done', 20)}<span>${T('できあがり')}</span>`; b.onclick = e => { e.stopPropagation(); audioInit(); finishIcing(); }; r3.append(b); }
     $('hint').textContent = HINTS[curTool] ? T(HINTS[curTool]) : '';
   } else if (stagePanel) stagePanel(row, btn);
 }

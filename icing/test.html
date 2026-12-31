@@ -1920,7 +1920,7 @@ function buildStart() {
   $('sLead').textContent = T('ボウルで生地を混ぜて、めん棒でのばし、型で抜いて焼きます。焼けたら、アイシングで好きな絵を描きましょう。流したアイシングは、じわっと広がって平らになります。最後に、焼き菓子店の店主が名前と値段をつけてくれます。');
   const r = $('startRow'); r.innerHTML = ''; const b = document.createElement('button'); b.className = 'b go'; b.textContent = T('生地から作る'); b.onclick = () => { audioInit(); $('start').classList.remove('on'); startDough(); }; r.append(b);
   const q = document.createElement('div'); q.className = 'quick'; q.textContent = T('すぐアイシングする'); r.append(q);
-  const qr = document.createElement('div'); qr.className = 'row'; [['maru', '丸'], ['square', '四角'], ['heart', 'ハート'], ['star', '星'], ['kuma', 'くま']].forEach(([k, n]) => { const bb = document.createElement('button'); bb.className = 'b sm'; bb.textContent = T(n); bb.onclick = () => quickIcing(k); qr.append(bb); }); r.append(qr);
+  const qr = document.createElement('div'); qr.className = 'row'; [['maru', '丸'], ['square', '四角'], ['rect', '長方形'], ['heart', 'ハート'], ['star', '星'], ['kuma', 'くま']].forEach(([k, n]) => { const bb = document.createElement('button'); bb.className = 'b sm'; bb.textContent = T(n); bb.onclick = () => quickIcing(k); qr.append(bb); }); r.append(qr);
   $('ttl').textContent = T('アイシング'); $('home').textContent = '‹ ' + T('タイトル');
   document.title = T('アイシング') + (LANG === 'en' || LANG === 'ko' ? ' | ' : '｜') + 'NEON GAMES';
 }

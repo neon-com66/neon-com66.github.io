@@ -766,7 +766,7 @@ function surfaceAt(x, y) { const i = clamp(Math.round((x + EXT) / CELL - .5), 0,
 function aimFrom(e, up = AIM_UP) { const r = glc.getBoundingClientRect(), sx = e.clientX - r.left, sy = e.clientY - r.top; const p = pick(sx, sy - up); return { x: p[0], y: p[1], sx, sy }; }
 glc.addEventListener('pointerdown', e => {
   e.preventDefault(); audioInit(); try { glc.setPointerCapture(e.pointerId); } catch (_) { }
-  if (e.pointerType === 'pen') penMode = true;
+  if (e.pointerType === 'pen') { penMode = true; penHover = null; }
   // ペンで描いているときは、画面に触れた手のひらや指で線を止めない
   if (penMode && e.pointerType === 'touch' && ptr && ptr.pen) return;
   if (stage !== 'ice') { stageDown && stageDown(e); return; }
@@ -789,7 +789,11 @@ glc.addEventListener('pointermove', e => {
   if (stage !== 'ice') { stageMove && stageMove(e); return; }
   if (touches.has(e.pointerId)) touches.set(e.pointerId, { x: e.clientX, y: e.clientY });
   if (pinch) { movePinch(); return; }
-  if (!ptr || e.pointerId !== ptr.id) { if (stage === 'ice' && e.pointerType === 'mouse') { const a = aimFrom(e); hover = a; } return; }
+  if (!ptr || e.pointerId !== ptr.id) {
+    if (stage === 'ice' && e.pointerType === 'mouse') { glc.style.cursor = ''; const a = aimFrom(e); hover = a; }
+    // ペンを近づけたとき：iPad が出す点はペン先とずれることがあるので消して、描く位置に小さな輪を出す
+    else if (stage === 'ice' && e.pointerType === 'pen' && !ptr && !pinch) { glc.style.cursor = 'none'; penHover = aimFrom(e); penHoverT = performance.now(); hoverRing(penHover); }
+    return; }
   // ペン（Apple Pencil など）は1コマの間に何度も位置を送ってくるので、ぜんぶ使う
   const ce = e.getCoalescedEvents ? e.getCoalescedEvents() : null, evs = ce && ce.length ? ce : [e];
   if (!ptr.q) ptr.q = [];
@@ -808,7 +812,13 @@ glc.addEventListener('pointermove', e => {
   if (inkable()) inkDraw([[ptr.lx, ptr.ly], ...ptr.q, ...(ptr.pred ? [ptr.pred] : [])]);
 });
 // ---- ペン先にすぐ出す仮の線（アイシングの計算が追いついたら消す） ----
-const inkC = $('ink'), inkG = inkC.getContext('2d'); let inkOn = false;
+const inkC = $('ink'), inkG = inkC.getContext('2d'); let inkOn = false, penHover = null, penHoverT = 0;
+function hoverRing(p) {
+  inkClear(); const cw = Math.round(W * DPR), ch = Math.round(H * DPR); if (inkC.width !== cw || inkC.height !== ch) { inkC.width = cw; inkC.height = ch; }
+  const P = ICE[curTool] || ICE.line, s0 = project([p.x, p.y, CK + .02]), s1 = project([p.x + P.rad, p.y, CK + .02]), r = Math.max(3, Math.hypot(s1[0] - s0[0], s1[1] - s0[1]) * .9), c = curTool === 'erase' || curTool === 'pick' ? [.55, .45, .4] : curColor();
+  inkG.setTransform(DPR, 0, 0, DPR, 0, 0); inkG.beginPath(); inkG.arc(s0[0], s0[1], r + 2, 0, 6.2832); inkG.lineWidth = 1.5; inkG.strokeStyle = '#fff'; inkG.stroke();
+  inkG.beginPath(); inkG.arc(s0[0], s0[1], r, 0, 6.2832); inkG.strokeStyle = `rgb(${c.map(v => Math.round(clamp(v, 0, 1) * 255)).join(',')})`; inkG.stroke(); inkOn = true;
+}
 const inkable = () => ptr && !ptr.straight && !ptr.fig && !pinch && ICE[curTool] && curTool !== 'flood' && !steady;
 function inkClear() { if (!inkOn) return; inkG.setTransform(1, 0, 0, 1, 0, 0); inkG.clearRect(0, 0, inkC.width, inkC.height); inkOn = false; }
 function inkDraw(pts) {
@@ -876,6 +886,7 @@ function addBubbles(cells, n) { for (let q = 0; q < n && cells.length; q++) { co
 function popBubbles(x0, y0, x1, y1, rad) { let n = 0; const ex = x1 - x0, ey = y1 - y0, L2 = ex * ex + ey * ey || 1e-9; for (let i = BUB.length - 1; i >= 0; i--) { const b = BUB[i], t = clamp(((b.x - x0) * ex + (b.y - y0) * ey) / L2, 0, 1); if (Math.hypot(b.x - x0 - ex * t, b.y - y0 - ey * t) < rad + b.r) { BUB.splice(i, 1); n++; popFx.push({ p: project([b.x, b.y, b.z]), t: 0 }); } } if (n) { topDirty = true; stats.popped = (stats.popped || 0) + n; if (ac) burst(ac.currentTime, 'bandpass', 650 + Math.random() * 150, 3, .12, .008, .06); } }
 function iceTick(dt) {
   tool = null;
+  if (penHover && !ptr && performance.now() - penHoverT > 250) { penHover = null; inkClear(); }
   const show = ptr || hover; if (!show) return;
   const x = show.x, y = show.y, z = surfaceAt(x, y);
   if (curTool === 'pick') tool = { kind: 'pick', x, y, z: z + .002 };
@@ -980,7 +991,7 @@ const HINTS = {
   dot: 'ぬれているうちに点を落とすと、平らに沈む。長押しで大きく', pick: 'ぬれたアイシングを押して動かす・広げる・ならす。ぬれた点をなぞるとハート模様', topping: '下で種類を選んで、タップでのせる',
 };
 function startIcing() { stage = 'ice'; CAM.shiftT = 0; CAM.elT = 1.5; /* アイシング中は真上から */ undo.length = 0; TOPS3D.length = 0; BUB.length = 0; topDirty = true; stats = { strokes: 0, colors: new Set(), tools: new Set(), toppings: 0, pickDist: 0, drops: 0 }; buildPanel(); }
-function finishIcing() { CAM.elT = .93; CAM.shiftT = -.06; CAM.zoomT = 1; CAM.txT = 0; CAM.tyT = 0; stage = 'dry'; ptr = null; hover = null; tool = null; snd.paper(); evaluate(); }
+function finishIcing() { CAM.elT = .93; CAM.shiftT = -.06; CAM.zoomT = 1; CAM.txT = 0; CAM.tyT = 0; stage = 'dry'; ptr = null; hover = null; tool = null; penHover = null; inkClear(); snd.paper(); evaluate(); }
 
 // ---- トッピングの見本（小さな絵） ----
 const TOPICON = {};

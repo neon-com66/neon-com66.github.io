@@ -799,8 +799,8 @@ glc.addEventListener('pointermove', e => {
   if (pinch) { movePinch(); return; }
   if (!ptr || e.pointerId !== ptr.id) {
     if (stage === 'ice' && e.pointerType === 'mouse') { glc.style.cursor = ''; const a = aimFrom(e); hover = a; }
-    // ペンを近づけたとき：iPad が出す点はペン先とずれることがあるので消して、描く位置に小さな輪を出す
-    else if (stage === 'ice' && e.pointerType === 'pen' && !ptr && !pinch) { glc.style.cursor = 'none'; penHover = aimFrom(e); penHoverT = performance.now(); hoverRing(penHover); }
+    // ペンを近づけたとき：iPad が出す点はペン先とずれることがあるので出さない（近づけた位置と触れた位置はずれるので、輪も出さない）
+    else if (stage === 'ice' && e.pointerType === 'pen') { glc.style.cursor = 'none'; }
     return; }
   // ペン（Apple Pencil など）は1コマの間に何度も位置を送ってくるので、ぜんぶ使う
   const ce = e.getCoalescedEvents ? e.getCoalescedEvents() : null, evs = ce && ce.length ? ce : [e];
